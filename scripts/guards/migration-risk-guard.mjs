@@ -10,6 +10,81 @@ const root = join(scriptDir, '..', '..')
 const preferredBaseRef = process.env.GUARD_MIGRATION_BASE || 'origin/main_v8'
 const baseCandidates = [preferredBaseRef, 'main_v8', 'origin/main', 'main']
 
+const riskyPatterns = [
+  { label: 'drop column', regex: /->dropColumn\s*\(/g },
+  { label: 'rename table', regex: /Schema::rename\s*\(/g },
+  { label: 'rename column', regex: /->renameColumn\s*\(/g },
+  { label: 'change column', regex: /->change\s*\(/g },
+]
+
+const dropTableRegex = /Schema::drop(?!Column)(?:IfExists)?\s*\(\s*['"]([^'"]+)['"]/g
+const createTableRegex = /Schema::create\s*\(\s*['"]([^'"]+)['"]/g
+
+export const extractMethodBody = (content, methodName) => {
+  const signature = new RegExp(`function\\s+${methodName}\\s*\\([^)]*\\)[^{]*\\{`, 'm')
+  const match = signature.exec(content)
+
+  if (!match) {
+    return null
+  }
+
+  let index = match.index + match[0].length - 1
+  let depth = 0
+  const bodyStart = index + 1
+
+  for (; index < content.length; index++) {
+    const char = content[index]
+
+    if (char === '{') {
+      depth++
+    } else if (char === '}') {
+      depth--
+
+      if (depth === 0) {
+        return content.slice(bodyStart, index)
+      }
+    }
+  }
+
+  return null
+}
+
+const tableNamesFrom = (body, regex) => {
+  const names = new Set()
+  const pattern = new RegExp(regex.source, regex.flags)
+
+  for (const match of body.matchAll(pattern)) {
+    names.add(match[1])
+  }
+
+  return names
+}
+
+export const findRiskyOperationsInUp = upBody => {
+  if (!upBody) {
+    return [{ risk: 'missing up() method' }]
+  }
+
+  const findings = []
+  const recreatedTables = tableNamesFrom(upBody, createTableRegex)
+
+  for (const match of upBody.matchAll(dropTableRegex)) {
+    if (!recreatedTables.has(match[1])) {
+      findings.push({ risk: 'drop table', detail: match[1] })
+    }
+  }
+
+  for (const pattern of riskyPatterns) {
+    pattern.regex.lastIndex = 0
+
+    if (pattern.regex.test(upBody)) {
+      findings.push({ risk: pattern.label })
+    }
+  }
+
+  return findings
+}
+
 const resolveBaseRef = () => {
   for (const candidate of baseCandidates) {
     try {
@@ -31,40 +106,34 @@ const changedFiles = execSync(`git -C "${root}" diff --name-only ${baseRef}...HE
   .filter(Boolean)
   .filter(file => file.startsWith('database/migrations/') && file.endsWith('.php'))
 
-const riskyPatterns = [
-  { label: 'drop table', regex: /Schema::drop(?:IfExists)?\s*\(/g },
-  { label: 'drop column', regex: /->dropColumn\s*\(/g },
-  { label: 'rename table', regex: /Schema::rename\s*\(/g },
-  { label: 'rename column', regex: /->renameColumn\s*\(/g },
-  { label: 'change column', regex: /->change\s*\(/g },
-]
-
 const allowLabel = process.env.GUARD_MIGRATION_ACK === '1'
 const findings = []
 
 for (const relativePath of changedFiles) {
   const absolutePath = join(root, relativePath)
   const content = readFileSync(absolutePath, 'utf8')
+  const upBody = extractMethodBody(content, 'up')
 
-  for (const pattern of riskyPatterns) {
-    if (pattern.regex.test(content)) {
-      findings.push({ file: relativePath, risk: pattern.label })
-    }
+  for (const finding of findRiskyOperationsInUp(upBody)) {
+    findings.push({
+      file: relativePath,
+      risk: finding.detail ? `${finding.risk} (${finding.detail})` : finding.risk,
+    })
   }
 }
 
 if (findings.length === 0) {
-  console.log(`No risky migration operations found against ${baseRef}.`)
+  console.log(`No risky migration up() operations found against ${baseRef}.`)
   process.exit(0)
 }
 
-console.error(`Risky migration operations detected against ${baseRef}:`)
+console.error(`Risky migration up() operations detected against ${baseRef}:`)
 for (const finding of findings) {
   console.error(`- ${finding.file}: ${finding.risk}`)
 }
 
 if (!allowLabel) {
-  console.error('\nSet GUARD_MIGRATION_ACK=1 to acknowledge intentional risky migrations.')
+  console.error('\nRollback-only drops in down() are ignored. Set GUARD_MIGRATION_ACK=1 only for intentional risky up() changes.')
   process.exit(1)
 }
 
