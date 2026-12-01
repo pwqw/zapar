@@ -596,6 +596,11 @@ class SongRepository extends Repository implements ScoutableRepository
             ->find($id);
     }
 
+    public function findPublic(string $id): ?Song
+    {
+        return Song::query()->whereKey($id)->where('is_public', true)->first();
+    }
+
     public function countSongs(?User $scopedUser = null): int
     {
         return Song::query(type: PlayableType::SONG, user: $scopedUser ?? $this->auth->user())
