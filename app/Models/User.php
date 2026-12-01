@@ -200,6 +200,11 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
         return $this->role === RoleEnum::GUEST;
     }
 
+    public function isAnonymous(): bool
+    {
+        return (bool) $this->is_anonymous;
+    }
+
     public function shouldIncludePublicMedia(): bool
     {
         return $this->isGuest() || $this->isAnonymous() || $this->preferences->includePublicMedia;
