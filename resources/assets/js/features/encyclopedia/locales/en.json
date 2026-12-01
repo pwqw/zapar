@@ -1,0 +1,27 @@
+{
+  "encyclopedia": {
+    "title": "About",
+    "load": "Load information",
+    "clear": "Clear encyclopedia data",
+    "source": "Source",
+    "loading": "Loading information…",
+    "error": "We couldn't load the information.",
+    "noResults": {
+      "artist": "We couldn't find information for this artist.",
+      "album": "We couldn't find information for this album."
+    },
+    "retry": "Try again",
+    "confirm": {
+      "title": "Clear encyclopedia data?",
+      "body": "This removes the text, source and cover added by the provider. Your own description and uploaded images are kept.",
+      "action": "Clear data"
+    },
+    "cancel": "Cancel",
+    "cleared": "Encyclopedia data cleared.",
+    "loaded": "Information loaded.",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "tracks": "Tracks",
+    "newTab": "Opens in a new tab"
+  }
+}
