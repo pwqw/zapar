@@ -1,0 +1,8 @@
+{
+  "mySongs": {
+    "title": "My Songs",
+    "empty": "You haven't uploaded any songs yet.",
+    "error": "We couldn't load your songs.",
+    "retry": "Try again"
+  }
+}
