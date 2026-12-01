@@ -22,6 +22,7 @@ class RadioStationNowPlayingTest extends TestCase
         $this
             ->getAs("/api/radio/stations/{$station->id}/now-playing", $user)
             ->assertOk()
+            ->assertJsonStructure(['stream_title', 'updated_at'])
             ->assertJsonFragment([
                 'stream_title' => 'Artist - Great Song',
             ]);
@@ -31,12 +32,15 @@ class RadioStationNowPlayingTest extends TestCase
     public function getNowPlayingWhenNoCachedData(): void
     {
         $user = create_user();
-        $station = RadioStation::factory()->createOne(['user_id' => $user->id]);
+        $station = RadioStation::factory()->createOne([
+            'user_id' => $user->id,
+            'url' => 'http://127.0.0.1:1/stream',
+        ]);
 
         $this
             ->getAs("/api/radio/stations/{$station->id}/now-playing", $user)
             ->assertOk()
-            ->assertJsonFragment([
+            ->assertExactJson([
                 'stream_title' => null,
                 'updated_at' => null,
             ]);

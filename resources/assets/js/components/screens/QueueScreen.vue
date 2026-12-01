@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Current Queue
+        {{ $t('screens.currentQueue') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails />
@@ -26,7 +26,7 @@
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     <PlayableList
       v-else-if="playables.length"
       ref="playableList"
@@ -41,11 +41,11 @@
         <Icon :icon="faCoffee" />
       </template>
 
-      No songs queued.
+      {{ $t('screens.noSongsQueued') }}
       <span v-if="libraryNotEmpty" class="block secondary">
-        How about
+        {{ $t('screens.howAboutPlayingRandom') }}
         <LinkButton class="start" variant="highlight" @click.prevent="shuffleSome">
-          playing some random songs</LinkButton
+          {{ $t('screens.playingSomeRandomSongs') }}</LinkButton
         >?
       </span>
     </ScreenEmptyState>

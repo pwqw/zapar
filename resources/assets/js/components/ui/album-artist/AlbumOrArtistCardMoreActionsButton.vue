@@ -5,7 +5,7 @@
     @click.stop="emit('click', $event)"
   >
     <Icon :icon="faEllipsis" />
-    <span class="sr-only">More actions</span>
+    <span class="sr-only">{{ $t('ui.moreActions') }}</span>
   </button>
 </template>
 

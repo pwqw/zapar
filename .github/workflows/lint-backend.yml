@@ -2,22 +2,15 @@ name: Backend Lint and Static Analysis
 
 on:
   pull_request:
-    branches:
-      - master
-    paths-ignore:
-      - resources/assets/**
-      - docs/**
-  push:
-    branches:
-      - master
     paths-ignore:
       - resources/assets/**
       - docs/**
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.run_id || github.ref }}
-  cancel-in-progress: true
+  group: lint-backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -25,6 +18,9 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    # Fixed CI-only key: Larastan boots the app and needs APP_KEY, and the runner has no .env.
+    env:
+      APP_KEY: base64:AFGxE/ZW67kyEVRXSmgvc27vLmaNsoSemCqZc2tdn3A=
     strategy:
       matrix:
         php-version: [ 8.3 ]

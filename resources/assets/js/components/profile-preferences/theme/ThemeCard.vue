@@ -23,13 +23,14 @@
 
     <span v-if="isCurrentTheme" class="absolute z-10 -top-1 right-3 text-k-highlight">
       <Icon :icon="faBookmark" size="xl" />
-      <span class="sr-only">Current theme</span>
+      <span class="sr-only">{{ t('preferences.theme.current') }}</span>
     </span>
   </article>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { faBookmark } from '@fortawesome/free-solid-svg-icons'
 import { themeStore } from '@/stores/themeStore'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -43,6 +44,7 @@ const ContextMenu = defineAsyncComponent(() => import('@/components/profile-pref
 
 const { theme } = toRefs(props)
 
+const { t } = useI18n()
 const { openContextMenu } = useContextMenu()
 
 const isCurrentTheme = computed(() => themeStore.isCurrentTheme(theme.value))

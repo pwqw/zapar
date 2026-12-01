@@ -43,7 +43,6 @@ use App\Http\Controllers\API\FetchInitialDataController;
 use App\Http\Controllers\API\FetchLibraryStatisticsController;
 use App\Http\Controllers\API\FetchListeningStatisticsController;
 use App\Http\Controllers\API\FetchOverviewController;
-use App\Http\Controllers\API\FetchRadioStationStreamUrlController;
 use App\Http\Controllers\API\FetchRandomAlbumsController;
 use App\Http\Controllers\API\FetchRandomArtistsController;
 use App\Http\Controllers\API\FetchRecentlyPlayedSongController;
@@ -326,7 +325,7 @@ Route::prefix('api')
             Route::get('search/albums', AlbumSearchController::class);
             Route::get('search/artists', ArtistSearchController::class);
 
-            Route::post('invitations', [UserInvitationController::class, 'invite']);
+            Route::post('invitations', [UserInvitationController::class, 'invite'])->middleware('throttle:10,1');
             Route::delete('invitations', [UserInvitationController::class, 'revoke']);
 
             Route::put('songs/publicize', PublicizeSongsController::class);
@@ -356,7 +355,6 @@ Route::prefix('api')
             Route::group(['prefix' => 'radio', 'middleware' => 'radio.enabled'], static function (): void {
                 Route::apiResource('stations', RadioStationController::class);
                 Route::get('stations/{radioStation}/now-playing', RadioStationNowPlayingController::class);
-                Route::get('stations/{radioStation}/stream-url', FetchRadioStationStreamUrlController::class);
             });
 
             // AI assistant

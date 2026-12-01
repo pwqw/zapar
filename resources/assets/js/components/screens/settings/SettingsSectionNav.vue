@@ -1,7 +1,7 @@
 <template>
-  <nav aria-label="Settings sections">
+  <nav :aria-label="t('settings.sectionsAria')">
     <div class="md:hidden px-6 py-4 border-b border-k-fg-5">
-      <SelectBox v-model="selectedId" aria-label="Settings section" data-testid="settings-section-picker">
+      <SelectBox v-model="selectedId" :aria-label="t('settings.sectionAria')" data-testid="settings-section-picker">
         <template v-if="showsGroupNames">
           <optgroup v-for="group in groups" :key="group.id" :label="group.label">
             <option v-for="section in group.sections" :key="section.id" :value="section.id">{{ section.label }}</option>
@@ -46,6 +46,7 @@
 
 <script lang="ts" setup>
 import { computed, nextTick, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { SettingsSection, SettingsSectionGroup } from '@/components/screens/SettingsScreen.vue'
 
 import SelectBox from '@/components/ui/form/SelectBox.vue'
@@ -57,6 +58,8 @@ const props = defineProps<{
 }>()
 
 const selectedId = defineModel<string>({ required: true })
+
+const { t } = useI18n()
 
 const groups = computed(() =>
   props.sectionGroups

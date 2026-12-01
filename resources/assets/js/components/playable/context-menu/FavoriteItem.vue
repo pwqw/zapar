@@ -1,8 +1,8 @@
 <template>
   <template v-if="!isCurrentScreen('Favorites')">
     <Separator />
-    <MenuItem v-if="allFavorite" @click="removeFromFavorites">Undo Favorite</MenuItem>
-    <MenuItem v-else @click="addToFavorites">Favorite</MenuItem>
+    <MenuItem v-if="allFavorite" @click="removeFromFavorites">{{ $t('menu.artist.undoFavorite') }}</MenuItem>
+    <MenuItem v-else @click="addToFavorites">{{ $t('menu.artist.favorite') }}</MenuItem>
   </template>
 </template>
 

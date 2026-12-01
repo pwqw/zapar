@@ -1,7 +1,6 @@
 import type { Reactive } from 'vue'
 import { reactive, ref } from 'vue'
 import { http } from '@/services/http'
-import { signedUrlService } from '@/services/signedUrlService'
 import { logger } from '@/utils/logger'
 import { merge } from 'lodash-es'
 import { arrayify } from '@/utils/helpers'
@@ -27,6 +26,7 @@ export const radioStationStore = {
   // Keep it simple by using state.stations only (without the vault/local cache algorithm).
   state: reactive({
     stations: [] as RadioStation[],
+    playbackError: null as RadioPlaybackErrorCode | null,
   }),
 
   nowPlaying: ref<string | null>(null),
@@ -51,9 +51,6 @@ export const radioStationStore = {
       return local
     })
   },
-
-  resolveSourceUrl: async (station: RadioStation) =>
-    await signedUrlService.fetch(`radio/stations/${station.id}/stream-url`),
 
   // Unlike playable/playable, we don't support queueing radio stations and thus don't need a dedicated queue for them.
   // Rather, we keep track of the currently playing station inside the radio station store itself.

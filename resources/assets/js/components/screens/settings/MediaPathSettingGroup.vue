@@ -3,11 +3,11 @@
     <SettingGroup>
       <FormRow>
         <template #help>
-          <span id="mediaPathHelp">
-            The <em>absolute</em> path to the server directory containing your media. Koel will scan this directory for
-            songs and extract any available information.<br />
-            Scanning may take a while, especially if you have a lot of songs, so be patient.
-          </span>
+          <i18n-t keypath="settings.mediaPathDescription" scope="global" tag="span" id="mediaPathHelp">
+            <template #0>
+              <em>{{ $t('settings.mediaPathEmphasizedWord') }}</em>
+            </template>
+          </i18n-t>
         </template>
 
         <TextInput
@@ -15,12 +15,12 @@
           aria-describedby="mediaPathHelp"
           class="md:w-2/3"
           name="media_path"
-          placeholder="/path/to/your/music"
+          :placeholder="t('settings.mediaPathPlaceholder')"
         />
       </FormRow>
 
       <template #footer>
-        <Btn :disabled="scanning" data-testid="submit" type="submit">Save &amp; Scan</Btn>
+        <Btn :disabled="scanning" data-testid="submit" type="submit">{{ t('settings.saveAndScan') }}</Btn>
       </template>
     </SettingGroup>
   </form>
@@ -28,6 +28,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { settingStore } from '@/stores/settingStore'
 import { useRouter } from '@/composables/useRouter'
 import { useDialogBox } from '@/composables/useDialogBox'
@@ -43,6 +44,7 @@ import SettingGroup from '@/components/screens/settings/SettingGroup.vue'
 const { toastPromise } = useMessageToaster()
 const { showConfirmDialog } = useDialogBox()
 const { go, url } = useRouter()
+const { t } = useI18n()
 
 const mediaPath = ref(settingStore.state.media_path)
 const originalMediaPath = mediaPath.value
@@ -61,8 +63,8 @@ const save = async () => {
   scanning.value = true
   const updating = settingStore.updateMediaPath(mediaPath.value!)
   toastPromise(updating, {
-    loading: 'Scanning…',
-    success: 'Settings saved.',
+    loading: t('settings.scanning'),
+    success: t('settings.saved'),
     error: getHttpErrorMessage,
   })
 
@@ -79,11 +81,7 @@ const save = async () => {
 
 const confirmThenSave = async () => {
   if (shouldWarn.value) {
-    ;(await showConfirmDialog(
-      'Changing the media path will essentially remove all existing local data – songs, artists, \
-      albums, favorites, etc. Sure you want to proceed?',
-      'Confirm',
-    )) && (await save())
+    ;(await showConfirmDialog(t('settings.changedMediaPath'), t('settings.confirm'))) && (await save())
   } else {
     await save()
   }

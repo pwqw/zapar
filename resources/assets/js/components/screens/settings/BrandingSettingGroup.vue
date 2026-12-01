@@ -4,31 +4,32 @@
       <div class="flex flex-col gap-2">
         <section class="flex flex-col gap-3">
           <div>
-            <label class="text-k-fg" for="brandingName">App name</label>
-            <p class="text-[.95rem] text-k-fg-50">Shown in the browser tab and around the app.</p>
+            <label class="text-k-fg" for="brandingName">{{ t('settings.appName') }}</label>
+            <p class="text-[.95rem] text-k-fg-50">{{ t('settings.appNameHelp') }}</p>
           </div>
-          <TextInput id="brandingName" v-model="data.name" name="name" placeholder="Koel" />
+          <TextInput id="brandingName" v-model="data.name" name="name" :placeholder="t('settings.appNameDefault')" />
         </section>
 
         <BrandingImageField v-model="data.logo" :default="koelBirdLogo" name="logo">
-          <template #label>App logo</template>
-          <template #help>Favicon, app icon and logo.</template>
+          <template #label>{{ t('settings.appLogo') }}</template>
+          <template #help>{{ t('settings.appLogoHelp') }}</template>
         </BrandingImageField>
 
         <BrandingImageField v-model="data.cover" :default="koelBirdCover" name="cover">
-          <template #label>App cover</template>
-          <template #help>For albums, artists and playlists without an image.</template>
+          <template #label>{{ t('settings.appCover') }}</template>
+          <template #help>{{ t('settings.appCoverHelp') }}</template>
         </BrandingImageField>
       </div>
 
       <template #footer>
-        <Btn type="submit" :disabled="loading">Save</Btn>
+        <Btn type="submit" :disabled="loading">{{ t('ui.buttons.save') }}</Btn>
       </template>
     </SettingGroup>
   </form>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useForm } from '@/composables/useForm'
 import { useBranding } from '@/composables/useBranding'
 import { settingStore } from '@/stores/settingStore'
@@ -44,11 +45,12 @@ const props = defineProps<{ currentBranding: Branding }>()
 
 const { showConfirmDialog } = useDialogBox()
 const { koelBirdCover, koelBirdLogo, isKoelBirdCover, isKoelBirdLogo } = useBranding()
+const { t } = useI18n()
 
 const { data, loading, handleSubmit } = useForm<Branding>({
   initialValues: { ...props.currentBranding },
   toast: {
-    loading: 'Saving branding…',
+    loading: t('settings.savingBranding'),
   },
   onSubmit: async data => {
     const submittedData: Partial<Branding> = { ...data }
@@ -64,7 +66,7 @@ const { data, loading, handleSubmit } = useForm<Branding>({
     await settingStore.updateBranding(submittedData)
   },
   onSuccess: async () => {
-    if (await showConfirmDialog('Settings saved. Reload to apply the changes?')) {
+    if (await showConfirmDialog(t('settings.reloadToApply'))) {
       forceReloadWindow()
     }
   },

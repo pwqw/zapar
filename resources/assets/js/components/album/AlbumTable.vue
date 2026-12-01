@@ -17,14 +17,14 @@
         <ScreenHeaderPinned>
           <div class="album-table-header sortable flex bg-k-fg-3 pl-5">
             <SortableColumnHeader :active="field === 'name'" :order class="name" @sort="onSort('name')">
-              Name
+              {{ $t('ui.table.name') }}
             </SortableColumnHeader>
             <SortableColumnHeader
               v-if="shouldShowColumn('artist')"
               :active="field === 'artist_name'"
               :order
               class="artist max-md:hidden"
-              label="Artist"
+              :label="$t('ui.table.artist')"
               @sort="onSort('artist_name')"
             />
             <SortableColumnHeader
@@ -32,7 +32,7 @@
               :active="field === 'length'"
               :order
               class="time"
-              label="Time"
+              :label="$t('ui.table.time')"
               @sort="onSort('length')"
             />
             <SortableColumnHeader
@@ -40,7 +40,7 @@
               :active="field === 'year'"
               :order
               class="year"
-              label="Year"
+              :label="$t('ui.table.year')"
               @sort="onSort('year')"
             />
             <SortableColumnHeader
@@ -48,7 +48,7 @@
               :active="field === 'rating'"
               :order
               class="rating"
-              label="Rating"
+              :label="$t('ui.table.rating')"
               @sort="onSort('rating')"
             />
             <SortableColumnHeader
@@ -59,7 +59,7 @@
               @sort="onSort('favorite')"
             >
               <Icon :icon="faHeart" />
-              <span class="sr-only">Favorite</span>
+              <span class="sr-only">{{ $t('ui.table.favorite') }}</span>
             </SortableColumnHeader>
             <span class="extra">
               <TableHeaderActionMenu

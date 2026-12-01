@@ -1,9 +1,8 @@
 <template>
   <section>
     <p>
-      Use this key to connect Subsonic-compatible clients (Symfonium, Feishin, substreamer, etc.) to your
-      {{ appName }} library. <br />
-      Configure the client with your email as the username and this key in the API-key or password field.
+      {{ t('preferences.subsonic.description', { appName }) }} <br />
+      {{ t('preferences.subsonic.instructions') }}
     </p>
 
     <div
@@ -15,24 +14,26 @@
         :model-value="key"
         :type="revealed ? 'text' : 'password'"
         readonly
-        aria-label="Subsonic API key"
+        :aria-label="t('preferences.subsonic.apiKey')"
         class="flex-1 rounded-none border-0 focus-visible:outline-hidden px-4 font-mono read-only:!bg-transparent read-only:!text-current"
         @focus="onFocus"
       />
       <button type="button" class="px-3 hover:bg-k-fg-5" @click.prevent="revealed = !revealed">
         <EyeOffIcon v-if="revealed" :size="16" />
         <EyeIcon v-else :size="16" />
-        <span class="sr-only">{{ revealed ? 'Hide key' : 'Reveal key' }}</span>
+        <span class="sr-only">{{
+          revealed ? t('preferences.subsonic.hideKey') : t('preferences.subsonic.revealKey')
+        }}</span>
       </button>
       <button type="button" class="px-3 hover:bg-k-fg-5 border-l border-k-fg-10" @click.prevent="copyKey">
         <CopyIcon :size="16" />
-        <span class="sr-only">{{ copied ? 'Copied' : 'Copy' }}</span>
+        <span class="sr-only">{{ copied ? t('preferences.subsonic.copied') : t('preferences.subsonic.copy') }}</span>
       </button>
     </div>
 
     <div class="mt-4">
       <Btn variant="destructive" type="button" :disabled="regenerating" @click.prevent="regenerate">
-        Regenerate Key
+        {{ t('preferences.subsonic.regenerate') }}
       </Btn>
     </div>
   </section>
@@ -41,6 +42,7 @@
 <script lang="ts" setup>
 import { CopyIcon, EyeIcon, EyeOffIcon } from 'lucide-vue-next'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { userStore } from '@/stores/userStore'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useBranding } from '@/composables/useBranding'
@@ -56,6 +58,7 @@ const { currentUser } = useAuthorization()
 const { name: appName } = useBranding()
 const { showConfirmDialog } = useDialogBox()
 const { toastSuccess, toastWarning } = useMessageToaster()
+const { t } = useI18n()
 
 const copied = ref(false)
 const regenerating = ref(false)
@@ -63,11 +66,11 @@ const revealed = ref(false)
 
 const key = computed(() => currentUser.value.subsonic_api_key)
 
-let copiedResetTimer: ReturnType<typeof window.setTimeout> | null = null
+let copiedResetTimer: ReturnType<typeof setTimeout> | null = null
 
 const clearCopiedResetTimer = () => {
   if (copiedResetTimer !== null) {
-    window.clearTimeout(copiedResetTimer)
+    clearTimeout(copiedResetTimer)
     copiedResetTimer = null
   }
 }
@@ -77,19 +80,17 @@ const onFocus = (event: FocusEvent) => (event.target as HTMLInputElement).select
 const copyKey = async () => {
   await copyText(key.value)
   copied.value = true
-  toastSuccess('Subsonic API key copied to clipboard.')
+  toastSuccess(t('preferences.subsonic.copiedToast'))
 
   clearCopiedResetTimer()
-  copiedResetTimer = window.setTimeout(() => {
+  copiedResetTimer = setTimeout(() => {
     copied.value = false
     copiedResetTimer = null
   }, 2000)
 }
 
 const regenerate = async () => {
-  const confirmed = await showConfirmDialog(
-    'Regenerate Subsonic API key? Any client using the old key will stop working until reconfigured.',
-  )
+  const confirmed = await showConfirmDialog(t('preferences.subsonic.regenerateConfirm'))
 
   if (!confirmed) {
     return
@@ -99,10 +100,10 @@ const regenerate = async () => {
 
   try {
     await userStore.regenerateSubsonicApiKey()
-    toastSuccess('Subsonic API key regenerated.')
+    toastSuccess(t('preferences.subsonic.regeneratedToast'))
   } catch (error: unknown) {
     logger.error(error)
-    toastWarning('Failed to regenerate Subsonic API key.')
+    toastWarning(t('preferences.subsonic.regenerateFailed'))
   } finally {
     regenerating.value = false
   }

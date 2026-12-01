@@ -1,6 +1,6 @@
 <template>
   <ExcerptResultBlock>
-    <template #header>Radio Stations</template>
+    <template #header>{{ $t('screens.radioStations') }}</template>
 
     <ul v-if="searching" class="results">
       <li v-for="i in 6" :key="i">
@@ -13,13 +13,14 @@
           <RadioStationCard :station layout="compact" />
         </li>
       </ul>
-      <p v-else>None found.</p>
+      <p v-else>{{ t('screens.noneFound') }}</p>
     </template>
   </ExcerptResultBlock>
 </template>
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import ExcerptResultBlock from '@/components/screens/search/ExcerptResultBlock.vue'
 import RadioStationCardSkeleton from '@/components/radio/RadioStationCardSkeleton.vue'
@@ -29,7 +30,7 @@ const props = withDefaults(defineProps<{ stations?: RadioStation[]; searching?: 
   stations: () => [],
   searching: false,
 })
-
+const { t } = useI18n()
 const { stations, searching } = toRefs(props)
 </script>
 

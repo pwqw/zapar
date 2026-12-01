@@ -3,9 +3,9 @@
     <template #header>
       <ScreenHeader layout="collapsed">
         <span v-if="q"
-          >Searching for <span class="font-thin">{{ q }}</span></span
+          >{{ $t('content.screening.searchingFor') }} <span class="font-thin">{{ q }}</span></span
         >
-        <span v-else>Search</span>
+        <span v-else>{{ $t('content.screening.search') }}</span>
       </ScreenHeader>
     </template>
 
@@ -36,8 +36,8 @@
       <template #icon>
         <Icon :icon="faSearch" />
       </template>
-      Find songs, artists, and albums,
-      <span class="secondary block">all in one place.</span>
+      {{ $t('content.screening.findSongs') }}
+      <span class="secondary block">{{ $t('content.screening.inOnePlace') }}</span>
     </ScreenEmptyState>
   </ScreenBase>
 </template>

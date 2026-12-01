@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\API;
 
-use App\Facades\License;
 use App\Models\Song;
 use Illuminate\Validation\Rule;
 
@@ -17,10 +16,5 @@ class ChangeSongsVisibilityRequest extends Request
         return [
             'songs' => [Rule::required(), Rule::array(), Rule::exists(Song::class, 'id')],
         ];
-    }
-
-    public function authorize(): bool
-    {
-        return License::isPlus();
     }
 }

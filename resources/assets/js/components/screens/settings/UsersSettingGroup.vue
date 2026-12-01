@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
       <SegmentedControl v-if="prospects.length" v-model="currentFilter" :options="filterOptions" name="user-filter">
         <template #default="{ option }">
-          {{ option.label }}
+          {{ $t(option.label) }}
           <span
             :data-testid="`user-filter-count-${option.value}`"
             class="inline-flex items-center justify-center h-[16px] min-w-[16px] px-[5px] rounded-full bg-k-fg-10 text-[.8rem] leading-none tabular-nums"
@@ -17,23 +17,25 @@
       <BtnGroup class="ml-auto" uppercase>
         <Btn variant="success" @click="showAddUserForm">
           <Icon :icon="faPlus" />
-          Add
+          {{ $t('screens.add') }}
         </Btn>
-        <Btn variant="highlight" v-if="canInvite" @click="showInviteUserForm">Invite</Btn>
+        <Btn variant="highlight" v-if="canInvite" @click="showInviteUserForm">{{ $t('users.inviteButton') }}</Btn>
       </BtnGroup>
     </div>
 
-    <ul class="space-y-3">
+    <ul v-if="usersByFilter[currentFilter].length" class="space-y-3">
       <li v-for="user in usersByFilter[currentFilter]" :key="user.id">
         <UserCard :user />
       </li>
     </ul>
+    <p v-else class="text-k-fg-50" data-testid="users-empty-state">{{ emptyState }}</p>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, toRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { userStore } from '@/stores/userStore'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useAuthorization } from '@/composables/useAuthorization'
@@ -72,15 +74,21 @@ const usersByFilter = computed<Record<UserFilter, User[]>>(() => ({
 }))
 
 const filterOptions: { value: UserFilter; label: string; testId: string }[] = [
-  { value: 'active', label: 'Active', testId: 'user-filter-active' },
-  { value: 'invited', label: 'Invited', testId: 'user-filter-invited' },
+  { value: 'active', label: 'users.filter.active', testId: 'user-filter-active' },
+  { value: 'invited', label: 'users.filter.invited', testId: 'user-filter-invited' },
 ]
 
-watch(prospects, () => {
-  if (!prospects.value.length) {
-    currentFilter.value = 'active'
-  }
-})
+watch(
+  [users, prospects],
+  ([activeUsers, invitedProspects]) => {
+    if (!invitedProspects.length) {
+      currentFilter.value = 'active'
+    } else if (!activeUsers.length) {
+      currentFilter.value = 'invited'
+    }
+  },
+  { immediate: true },
+)
 
 const canInvite = window.KOEL.mailer_configured
 

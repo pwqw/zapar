@@ -2,12 +2,12 @@
   <span id="volume" :class="level" class="hidden md:flex relative items-center gap-2">
     <FooterExtraControlBtn v-show="level === 'muted'" tabindex="0" @click="unmute">
       <Icon :icon="faVolumeMute" fixed-width />
-      <span class="sr-only">Unmute</span>
+      <span class="sr-only">{{ $t('ui.tooltips.unmute') }}</span>
     </FooterExtraControlBtn>
 
     <FooterExtraControlBtn v-show="level !== 'muted'" tabindex="0" @click="mute">
       <Icon :icon="level === 'discreet' ? faVolumeLow : faVolumeHigh" fixed-width />
-      <span class="sr-only">Mute</span>
+      <span class="sr-only">{{ $t('ui.tooltips.mute') }}</span>
     </FooterExtraControlBtn>
 
     <input
@@ -16,7 +16,7 @@
       max="10"
       role="slider"
       step="0.1"
-      aria-label="Volume"
+      :aria-label="$t('ui.tooltips.volume')"
       type="range"
       @input="setVolume"
     />

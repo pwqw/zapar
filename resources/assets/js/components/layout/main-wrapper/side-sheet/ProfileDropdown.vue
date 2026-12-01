@@ -31,10 +31,12 @@ import { useAuthorization } from '@/composables/useAuthorization'
 import { useRouter } from '@/composables/useRouter'
 import { useNewVersionNotification } from '@/composables/useNewVersionNotification'
 import { useBranding } from '@/composables/useBranding'
+import { useI18n } from 'vue-i18n'
 import { useModal } from '@/composables/useModal'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import ContextMenuItem from '@/components/ui/context-menu/ContextMenuItem.vue'
 import UserAvatar from '@/components/user/UserAvatar.vue'
@@ -45,6 +47,7 @@ const { go, url } = useRouter()
 const { currentUser } = useAuthorization()
 const { shouldNotifyNewVersion } = useNewVersionNotification()
 const { name: appName } = useBranding()
+const { t } = useI18n()
 const { openModal } = useModal()
 
 const containerEl = ref<HTMLDivElement>()
@@ -55,15 +58,10 @@ const close = () => (open.value = false)
 const openAbout = () => openModal<'ABOUT_KOEL'>(AboutKoelModal)
 
 const items = computed(() =>
-  applyFilters<ContextMenuAction[]>(Filter.PROFILE_MENU_ITEMS, [
-    { id: 'profile', label: () => 'Settings', action: () => go(url('settings')) },
-    { id: 'logout', label: () => 'Log Out', action: () => eventBus.emit('LOG_OUT') },
-    {
-      id: 'about',
-      label: () => (shouldNotifyNewVersion.value ? 'New version available!' : `About ${appName}`),
-      action: openAbout,
-    },
-  ]),
+  applyFilters<ContextMenuAction[]>(
+    Filter.PROFILE_MENU_ITEMS,
+    buildProfileMenuItems().filter(item => !isAnonymous.value || item.id !== 'profile'),
+  ),
 )
 
 const choose = (item: ContextMenuAction) => {

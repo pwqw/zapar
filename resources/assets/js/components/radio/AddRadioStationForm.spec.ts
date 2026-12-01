@@ -8,6 +8,7 @@ describe('addRadioStationForm.vue', () => {
   const h = createHarness()
 
   it('adds a radio station without a logo', async () => {
+    h.actingAsUser()
     const storeMock = h.mock(radioStationStore, 'store').mockResolvedValue(h.factory('radio-station').make())
 
     h.render(Component)
@@ -28,6 +29,7 @@ describe('addRadioStationForm.vue', () => {
   })
 
   it('adds a radio station with a logo', async () => {
+    h.actingAsUser()
     const storeMock = h.mock(radioStationStore, 'store').mockResolvedValue(h.factory('radio-station').make())
 
     h.render(Component)
@@ -53,5 +55,13 @@ describe('addRadioStationForm.vue', () => {
       logo: 'data:image/png;base64,Ynl0ZXM=',
       is_public: true,
     })
+  })
+
+  it('hides the visibility option from unverified users', () => {
+    h.actingAsUser(h.factory('user').state('current').make({ verified: false }) as CurrentUser)
+
+    h.render(Component)
+
+    expect(screen.queryByLabelText('Accessible to all users')).toBeNull()
   })
 })

@@ -7,11 +7,7 @@
         v-koel-focus
         :readonly="disabled"
         class="block w-full bg-k-bg-input text-k-fg-input border border-k-fg-10 resize-none focus:outline-hidden focus:border-k-highlight"
-        :placeholder="
-          mode === 'initial'
-            ? 'Ask Koel to play songs, create playlists, add radio stations, and more.'
-            : 'Send a message…'
-        "
+        :placeholder="mode === 'initial' ? t('ai.placeholderInitial') : t('ai.placeholderChat')"
         :rows="mode === 'chat' ? 1 : undefined"
         name="prompt"
         @keydown.enter.exact.prevent="submit"
@@ -24,7 +20,7 @@
         type="submit"
       >
         <ArrowUpIcon :class="mode === 'initial' ? 'w-5 h-5' : 'w-4 h-4'" />
-        <span class="sr-only">Send</span>
+        <span class="sr-only">{{ t('ai.send') }}</span>
       </button>
     </div>
   </form>
@@ -33,6 +29,7 @@
 <script lang="ts" setup>
 import { ArrowUpIcon } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(
   defineProps<{
@@ -46,6 +43,8 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ (e: 'submit', text: string): void }>()
+
+const { t } = useI18n()
 
 const textareaEl = ref<HTMLTextAreaElement>()
 const text = ref('')

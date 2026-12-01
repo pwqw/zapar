@@ -17,7 +17,7 @@ class RadioStreamConnector
      *
      * @return resource|false
      */
-    public function connect(string $url): mixed
+    public function connect(string $url, int $timeoutSeconds = 5): mixed
     {
         $publicIps = $this->network->resolveUrlToPublicIps($url);
 
@@ -37,7 +37,7 @@ class RadioStreamConnector
         $pinnedUrl = (string) $uri->withHost(self::formatHostForUrl($publicIps[0]));
 
         $httpOptions = [
-            'timeout' => 5,
+            'timeout' => $timeoutSeconds,
             'follow_location' => 0,
             'max_redirects' => 0,
         ];

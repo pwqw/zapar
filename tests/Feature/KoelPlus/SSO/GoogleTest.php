@@ -1,8 +1,6 @@
 <?php
 
 namespace Tests\Feature\KoelPlus\SSO;
-
-use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Mockery;
@@ -13,52 +11,19 @@ use function Tests\create_user;
 
 class GoogleTest extends PlusTestCase
 {
+
     #[Test]
-    public function callbackWithNewUser(): void
+    public function loginPageOmitsGoogleWhenItIsNotConfigured(): void
     {
-        $googleUser = Mockery::mock(GoogleUser::class, [
-            'getEmail' => 'bruce@iron.com',
-            'getName' => 'Bruce Dickinson',
-            'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
-            'getId' => Str::random(),
-        ]);
+        config(['services.google.client_id' => null]);
 
-        Socialite::expects('driver->user')->andReturn($googleUser);
+        self::assertSame([], collect_sso_providers());
 
-        $response = $this->get('auth/google/callback');
-        $response->assertOk();
-        $response->assertViewIs('sso-callback');
-        $response->assertViewHas(
-            'loginResponse',
-            static fn (array $loginResponse): bool => isset($loginResponse['token']),
-        );
+        $this->get('/')->assertOk()->assertDontSee('auth/google', false);
     }
 
     #[Test]
-    public function callbackWithExistingEmail(): void
-    {
-        create_user(['email' => 'bruce@iron.com']);
-
-        $googleUser = Mockery::mock(GoogleUser::class, [
-            'getEmail' => 'bruce@iron.com',
-            'getName' => 'Bruce Dickinson',
-            'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
-            'getId' => Str::random(),
-        ]);
-
-        Socialite::expects('driver->user')->andReturn($googleUser);
-
-        $response = $this->get('auth/google/callback');
-        $response->assertOk();
-        $response->assertViewIs('sso-callback');
-        $response->assertViewHas(
-            'loginResponse',
-            static fn (array $loginResponse): bool => isset($loginResponse['token']),
-        );
-    }
-
-    #[Test]
-    public function callbackWithExistingSSOUser(): void
+    public function callbackWithLinkedAccountLogsInAndRestoresTheDestination(): void
     {
         create_user([
             'sso_provider' => 'Google',
@@ -66,22 +31,121 @@ class GoogleTest extends PlusTestCase
             'email' => 'bruce@iron.com',
         ]);
 
-        $googleUser = Mockery::mock(GoogleUser::class, [
-            'getEmail' => 'bruce@iron.com',
-            'getName' => 'Bruce Dickinson',
-            'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
-            'getId' => '123',
+        $this->mockGoogleUser();
+
+        $this->withSession(['sso.redirect' => '/music/browse'])->get('auth/google/callback')->assertRedirect(
+            '/music/browse',
+        );
+
+        self::assertArrayHasKey('token', session(SsoSessionStore::LOGIN_RESPONSE));
+
+        $this->get('/')->assertOk()->assertSee('window.KOEL.auth_token', false);
+    }
+
+    #[Test]
+    public function callbackWithExistingEmailLinksTheAccountWithoutDuplicatingIt(): void
+    {
+        $user = create_user(['email' => 'bruce@iron.com']);
+        $userCount = User::query()->count();
+
+        $this->mockGoogleUser(['getId' => 'google-456']);
+
+        $this->get('auth/google/callback')->assertRedirect('/');
+
+        self::assertSame($userCount, User::query()->count());
+        self::assertArrayHasKey('token', session(SsoSessionStore::LOGIN_RESPONSE));
+
+        $user->refresh();
+
+        self::assertSame('google-456', $user->sso_id);
+        self::assertSame('Google', $user->sso_provider);
+    }
+
+    #[Test]
+    public function rejectingConsentLeavesNoAccountAndNoSession(): void
+    {
+        $this->configureLegalSettings();
+        $this->mockGoogleUser();
+
+        $this->get('auth/google/callback')->assertRedirect('auth/google/consent');
+
+        $this->post('auth/google/consent/cancel')->assertRedirect('/?sso_notice=consent_cancelled');
+
+        self::assertSame(0, User::query()->count());
+        self::assertNull(session(SsoSessionStore::LOGIN_RESPONSE));
+        self::assertNull(session(SsoSessionStore::PENDING_IDENTITY));
+    }
+
+    #[Test]
+    public function googleAvatarIsStoredOnFirstSignInAndRefreshedOnLaterOnes(): void
+    {
+        $user = create_user([
+            'sso_provider' => 'Google',
+            'sso_id' => '123',
+            'email' => 'bruce@iron.com',
         ]);
 
-        Socialite::expects('driver->user')->andReturn($googleUser);
+        $this->mockGoogleUser(['getAvatar' => 'https://lh3.googleusercontent.com/first']);
+        $this->get('auth/google/callback');
+        $user->refresh();
 
-        $response = $this->get('auth/google/callback');
-        $response->assertOk();
-        $response->assertViewIs('sso-callback');
-        $response->assertViewHas(
-            'loginResponse',
-            static fn (array $loginResponse): bool => isset($loginResponse['token']),
+        self::assertSame('https://lh3.googleusercontent.com/first', $user->getRawOriginal('avatar'));
+        self::assertSame(User::AVATAR_SOURCE_GOOGLE, $user->avatar_source);
+
+        $this->mockGoogleUser(['getAvatar' => 'https://lh3.googleusercontent.com/second']);
+        $this->get('auth/google/callback');
+        $user->refresh();
+
+        self::assertSame('https://lh3.googleusercontent.com/second', $user->getRawOriginal('avatar'));
+    }
+
+    #[Test]
+    public function googleNeverOverwritesAManualAvatar(): void
+    {
+        $user = create_user([
+            'sso_provider' => 'Google',
+            'sso_id' => '123',
+            'email' => 'bruce@iron.com',
+            'avatar' => 'uploaded.webp',
+            'avatar_source' => User::AVATAR_SOURCE_MANUAL,
+        ]);
+
+        $this->mockGoogleUser();
+        $this->get('auth/google/callback');
+
+        $user->refresh();
+
+        self::assertSame('uploaded.webp', $user->getRawOriginal('avatar'));
+        self::assertSame(User::AVATAR_SOURCE_MANUAL, $user->avatar_source);
+    }
+
+    #[Test]
+    public function mobileUserAgentRunsTheSameConsentFlow(): void
+    {
+        $this->configureLegalSettings();
+        $this->mockGoogleUser();
+
+        $mobileUserAgent =
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
+            . '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+
+        $this->withHeaders(['User-Agent' => $mobileUserAgent])->get('auth/google/callback')->assertRedirect(
+            'auth/google/consent',
         );
+
+        $this
+            ->withHeaders(['User-Agent' => $mobileUserAgent])
+            ->get('auth/google/consent')
+            ->assertOk()
+            ->assertViewIs('sso-consent');
+
+        $this
+            ->withHeaders(['User-Agent' => $mobileUserAgent])
+            ->post('auth/google/consent', ['accepted' => true])
+            ->assertRedirect('/');
+
+        self::assertSame(1, User::query()->count());
+        self::assertArrayHasKey('token', session(SsoSessionStore::LOGIN_RESPONSE));
     }
 
     #[Test]
@@ -94,25 +158,31 @@ class GoogleTest extends PlusTestCase
             'two_factor_confirmed_at' => now(),
         ]);
 
-        $googleUser = Mockery::mock(GoogleUser::class, [
+        $this->mockGoogleUser();
+
+        $this->withSession(['sso.redirect' => '/music/browse'])->get('auth/google/callback')->assertRedirect(
+            '/music/browse',
+        );
+
+        $loginResponse = session(SsoSessionStore::LOGIN_RESPONSE);
+
+        self::assertTrue($loginResponse['two_factor']);
+        self::assertArrayHasKey('login_token', $loginResponse);
+
+        $this->get('/')->assertOk()->assertSee('window.KOEL.two_factor_login_token', false);
+    }
+
+    private function mockGoogleUser(array $overrides = []): void
+    {
+        $attributes = [
             'getEmail' => 'bruce@iron.com',
             'getName' => 'Bruce Dickinson',
             'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
             'getId' => '123',
-        ]);
+            'getRaw' => [],
+            ...$overrides,
+        ];
 
-        Socialite::expects('driver->user')->andReturn($googleUser);
-
-        $response = $this->get('auth/google/callback');
-        $response->assertOk();
-        $response->assertViewIs('sso-callback');
-        $response->assertViewHas(
-            'loginResponse',
-            static fn (array $loginResponse): bool => (
-                $loginResponse['two_factor'] === true
-                && isset($loginResponse['login_token'])
-                && !isset($loginResponse['token'])
-            ),
-        );
+        Socialite::expects('driver->user')->andReturn(Mockery::mock(GoogleUser::class, $attributes));
     }
 }

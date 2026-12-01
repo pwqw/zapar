@@ -19,6 +19,8 @@ class RadioServiceTest extends TestCase
     {
         parent::setUp();
 
+        Http::fake(['*' => Http::response('', 200, ['Content-Type' => 'audio/mpeg'])]);
+
         $this->service = app(RadioService::class);
     }
 
@@ -43,6 +45,7 @@ class RadioServiceTest extends TestCase
         self::assertSame('A test radio station', $station->description);
         self::assertSame($user->id, $station->user_id);
         self::assertNull($station->logo);
+        self::assertSame(['https://example.com'], $station->stream_origins);
     }
 
     #[Test]
@@ -60,5 +63,6 @@ class RadioServiceTest extends TestCase
         self::assertSame('https://example.com/new-stream', $updatedStation->url);
         self::assertFalse($updatedStation->is_public);
         self::assertSame('An updated test radio station', $updatedStation->description);
+        self::assertSame(['https://example.com'], $updatedStation->stream_origins);
     }
 }

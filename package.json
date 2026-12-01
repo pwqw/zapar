@@ -17,6 +17,16 @@
   "scripts": {
     "check": "vp check resources/assets",
     "check:fix": "vp check --fix resources/assets",
+    "guard:routes-baseline": "node scripts/guards/routes-baseline-guard.mjs",
+    "guard:migrations": "node scripts/guards/migration-risk-guard.mjs",
+    "guard:endpoints": "node scripts/guards/endpoints-contract.mjs",
+    "guard:purity": "node scripts/guards/feature-purity-guard.mjs",
+    "guard:agentic-docs": "node scripts/guards/agentic-docs-guard.mjs",
+    "guard:all": "pnpm run guard:routes-baseline && pnpm run guard:migrations && pnpm run guard:endpoints && pnpm run guard:purity && pnpm run guard:agentic-docs",
+    "layers:check": "bun scripts/guards/layer-manifest-guard.mjs",
+    "worktrees": "bash scripts/worktree.sh list",
+    "worktrees:doctor": "bash scripts/worktree.sh doctor",
+    "test:guards": "node --test scripts/guards/*.test.mjs scripts/ci/*.test.mjs",
     "typecheck": "vue-tsc --noEmit -p resources/assets/tsconfig.typecheck.json",
     "test": "vp test",
     "test:unit": "vp test",
@@ -59,6 +69,7 @@
     "vue": "^3.5.44",
     "vue-advanced-cropper": "^2.8.9",
     "vue-chartjs": "^5.3.4",
+    "vue-i18n": "^10.0.0",
     "youtube-player": "^5.6.0"
   },
   "devDependencies": {

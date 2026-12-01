@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 class RadioStreamMetadata
 {
+
     /**
      * Parse an ICY metadata block from raw bytes.
      * The metadata format is: StreamTitle='Artist - Title';StreamUrl='...';
@@ -31,12 +32,25 @@ class RadioStreamMetadata
     /**
      * Cache the latest ICY metadata for a radio station.
      */
-    public static function cache(RadioStation $station, string $streamTitle): void
+    public static function cache(RadioStation $station, string $streamTitle, ?int $ttlSeconds = null): void
     {
         Cache::put(
             self::cacheKey($station),
             ['stream_title' => $streamTitle, 'updated_at' => now()->toISOString()],
-            now()->addMinutes(10),
+            now()->addSeconds($ttlSeconds ?? self::DEFAULT_CACHE_TTL_SECONDS),
+        );
+    }
+
+    /**
+     * Remember that a station does not currently report ICY metadata, so probing it again
+     * is skipped until the short-lived entry expires.
+     */
+    public static function cacheNoMetadata(RadioStation $station, ?int $ttlSeconds = null): void
+    {
+        Cache::put(
+            self::cacheKey($station),
+            ['stream_title' => null, 'updated_at' => null],
+            now()->addSeconds($ttlSeconds ?? self::DEFAULT_CACHE_TTL_SECONDS),
         );
     }
 

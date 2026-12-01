@@ -1,28 +1,29 @@
 <template>
   <form name="edit-artist" class="md:w-[560px]" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Artist</h1>
+      <h1>{{ t('artists.edit') }}</h1>
     </header>
 
     <main class="flex flex-col">
       <AlbumOrArtistEditTabs v-model:description="data.description">
         <FormRow>
-          <template #label>Name</template>
-          <TextInput v-model="data.name" v-koel-focus name="name" placeholder="Artist name" required />
+          <template #label>{{ t('artists.name') }}</template>
+          <TextInput v-model="data.name" v-koel-focus name="name" :placeholder="t('artists.artistName')" required />
         </FormRow>
-        <ArtworkField v-model="data.image">Pick or paste an image (optional)</ArtworkField>
+        <ArtworkField v-model="data.image">{{ t('artists.pickOrPasteImage') }}</ArtworkField>
       </AlbumOrArtistEditTabs>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('artists.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('artists.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
 import { pick } from 'lodash-es'
+import { useI18n } from 'vue-i18n'
 
 import type { ArtistUpdateData } from '@/stores/artistStore'
 import { artistStore } from '@/stores/artistStore'
@@ -39,6 +40,8 @@ import AlbumOrArtistEditTabs from '@/components/ui/album-artist/AlbumOrArtistEdi
 const props = defineProps<{ artist: Artist }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
+const { t } = useI18n()
+
 const { artist } = props
 
 const close = () => emit('close')
@@ -48,11 +51,11 @@ const { data, loading, handleSubmit, maybeClose } = useAlbumOrArtistEditForm<Art
   artworkField: 'image',
   fetchOnlineDescription: async () => (await encyclopediaService.fetchForArtist(artist))?.bio?.full ?? '',
   onSubmit: async data => await artistStore.update(artist, data),
-  mergeConfirmation: 'An artist with the same name already exists. Merge them?',
+  mergeConfirmation: t('artists.mergeConfirmation'),
   onMerge: async data => {
     eventBus.emit('ARTIST_MERGED', artist, await artistStore.update(artist, { ...data, merge: true }))
   },
-  successMessage: 'Artist updated.',
+  successMessage: t('artists.updated'),
   onSuccess: close,
   onClose: close,
 })

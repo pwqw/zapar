@@ -1,29 +1,33 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
+    <MenuItem @click="play">{{ t('menu.artist.playAll') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('menu.artist.shuffleAll') }}</MenuItem>
     <Separator />
     <template v-if="!isOnArtistScreen">
-      <MenuItem @click="viewDetails">View Details</MenuItem>
+      <MenuItem @click="viewDetails">{{ t('ui.viewDetails') }}</MenuItem>
       <Separator />
     </template>
-    <MenuItem @click="toggleFavorite">{{ artist.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
-    <ContextMenuRatingItem :rateable="artist" />
-    <MenuItem v-if="allowEdit" @click="requestEditForm">Edit…</MenuItem>
-    <template v-if="isStandardArtist && allowDownload">
+    <MenuItem v-if="!isAnonymous" @click="toggleFavorite">
+      {{ artist.favorite ? t('menu.artist.undoFavorite') : t('menu.artist.favorite') }}
+    </MenuItem>
+    <ContextMenuRatingItem v-if="!isAnonymous" :rateable="artist" />
+    <MenuItem v-if="allowEdit" @click="requestEditForm">{{ t('menu.playable.edit') }}</MenuItem>
+    <template v-if="isStandardArtist && allowDownload && !isAnonymous">
       <Separator />
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="download">{{ t('menu.artist.download') }}</MenuItem>
     </template>
     <template v-if="allowEmbedding">
       <Separator />
-      <MenuItem @click="showEmbedModal">Embed…</MenuItem>
+      <MenuItem @click="showEmbedModal">{{ t('menu.artist.embed') }}</MenuItem>
     </template>
+    <HookSlot name="resource.context-menu" :context="{ resource: artist, resourceType: 'artist' }" />
     <ContextMenuMusicBrainzItem entity-type="artist" :mbid="artist.mbid" />
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRef, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'
@@ -34,9 +38,11 @@ import { useModal } from '@/composables/useModal'
 import { useRouter } from '@/composables/useRouter'
 import { usePolicies } from '@/composables/usePolicies'
 import { usePlayCollection } from '@/composables/usePlayCollection'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import ContextMenuRatingItem from '@/components/ui/context-menu/ContextMenuRatingItem.vue'
 import ContextMenuMusicBrainzItem from '@/components/ui/context-menu/ContextMenuMusicBrainzItem.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const props = defineProps<{ artist: Artist }>()
 const { artist } = toRefs(props)
@@ -44,15 +50,16 @@ const { artist } = toRefs(props)
 const EditArtistForm = defineAsyncComponent(() => import('@/components/artist/EditArtistForm.vue'))
 const CreateEmbedForm = defineAsyncComponent(() => import('@/components/embed/CreateEmbedForm.vue'))
 
+const { t } = useI18n()
 const { getRouteParam, go, isCurrentScreen, url } = useRouter()
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
+const allowDownload = toRef(commonStore.state, 'allows_download')
 
 const isOnArtistScreen = computed(() => isCurrentScreen('Artist') && getRouteParam('id') === artist.value.id)
 const viewDetails = () => trigger(() => go(url('artists.show', { id: artist.value.id })))
 
-const allowDownload = toRef(commonStore.state, 'allows_download')
 const allowEmbedding = computed(() => commonStore.state.allows_embedding && currentUserCan.createEmbeds())
 const allowEdit = computed(() => currentUserCan.editArtist(artist.value))
 
@@ -64,7 +71,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchSongsForArtist(artist.value), {
       shuffle,
-      emptyMessage: 'The artist has no songs.',
+      emptyMessage: t('artists.empty'),
     }),
   )
 

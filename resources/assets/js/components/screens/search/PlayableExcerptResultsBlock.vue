@@ -11,7 +11,7 @@
         rounded
         @click.prevent="goToSongResults"
       >
-        View All
+        {{ $t('ui.buttons.viewAll') }}
       </Btn>
     </template>
 
@@ -20,7 +20,7 @@
       class="border border-k-fg-5 rounded-lg"
       role="status"
       aria-busy="true"
-      aria-label="Loading"
+      :aria-label="$t('ui.loading')"
     />
     <template v-else>
       <PlayableList
@@ -29,13 +29,14 @@
         class="border border-k-fg-5 rounded-lg overflow-hidden"
         @press:enter="onPressEnter"
       />
-      <p v-else>Nothing found.</p>
+      <p v-else>{{ $t('screens.nothingFound') }}</p>
     </template>
   </ExcerptResultBlock>
 </template>
 
 <script lang="ts" setup>
 import { computed, provide, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { ScrollAwayHeaderKey } from '@/config/symbols'
 import { useRouter } from '@/composables/useRouter'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
@@ -67,14 +68,16 @@ const {
   },
 )
 
+const { t } = useI18n()
+
 const headingText = computed(() => {
   switch (getPlayableCollectionContentType(props.playables)) {
     case 'episodes':
-      return 'Episodes'
+      return t('messages.episodesPlural')
     case 'songs':
-      return 'Songs'
+      return t('messages.songPlural')
     default:
-      return 'Songs & Episodes'
+      return t('content.screening.songsAndEpisodes')
   }
 })
 

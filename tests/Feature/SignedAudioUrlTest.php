@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\RadioStation;
 use App\Models\Song;
 use App\Services\DownloadService;
 use App\Services\Streamer\Adapters\LocalStreamerAdapter;
@@ -142,25 +141,5 @@ class SignedAudioUrlTest extends TestCase
 
         self::assertStringContainsString('download/songs?', $url);
         self::assertStringContainsString('signature=', $url);
-    }
-
-    #[Test]
-    public function fetchRadioStationStreamUrl(): void
-    {
-        $user = create_user();
-        $station = RadioStation::factory()->for($user)->createOne();
-
-        $url = $this->getAs("api/radio/stations/{$station->id}/stream-url", $user)->assertOk()->json('url');
-
-        self::assertStringContainsString("radio/stream/{$station->id}?", $url);
-        self::assertStringContainsString('signature=', $url);
-    }
-
-    #[Test]
-    public function cannotFetchStreamUrlForInaccessibleRadioStation(): void
-    {
-        $station = RadioStation::factory()->createOne(['is_public' => false]);
-
-        $this->getAs("api/radio/stations/{$station->id}/stream-url")->assertForbidden();
     }
 }

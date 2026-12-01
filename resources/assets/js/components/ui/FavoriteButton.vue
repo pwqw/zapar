@@ -1,5 +1,5 @@
 <template>
-  <button v-koel-tooltip :title class="relative" @click.prevent.stop="emit('toggle')">
+  <button v-if="!isAnonymous" v-koel-tooltip :title class="relative" @click.prevent.stop="emit('toggle')">
     <Icon :icon="favorite ? faHeart : faEmptyHeart" :size="iconSize" />
     <span class="sr-only">{{ title }}</span>
   </button>
@@ -9,6 +9,7 @@
 import { faHeart } from '@fortawesome/free-solid-svg-icons'
 import { faHeart as faEmptyHeart } from '@fortawesome/free-regular-svg-icons'
 import { computed } from 'vue'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 const props = withDefaults(defineProps<{ favorite: boolean; size?: 'sm' | 'md' }>(), { size: 'sm' })
 const emit = defineEmits<{ (e: 'toggle'): void }>()

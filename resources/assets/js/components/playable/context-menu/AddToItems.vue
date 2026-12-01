@@ -1,23 +1,17 @@
 <template>
   <MenuItem>
-    Add To
+    {{ $t('menu.playable.addTo') }}
     <template #subMenuItems>
       <template v-if="queue.length">
-        <MenuItem v-if="currentSong" @click="queueAfterCurrent">After Current</MenuItem>
-        <MenuItem @click="queueToBottom">Bottom of Queue</MenuItem>
-        <MenuItem @click="queueToTop">Top of Queue</MenuItem>
+        <MenuItem v-if="currentSong" @click="queueAfterCurrent">{{ $t('menu.playable.afterCurrent') }}</MenuItem>
+        <MenuItem @click="queueToBottom">{{ $t('menu.playable.bottomOfQueue') }}</MenuItem>
+        <MenuItem @click="queueToTop">{{ $t('menu.playable.topOfQueue') }}</MenuItem>
       </template>
-      <MenuItem v-else @click="queueToBottom">Queue</MenuItem>
-      <Separator v-if="normalPlaylists.length" />
-      <template class="block">
-        <ul v-if="normalPlaylists.length" class="scroll-mask-y relative max-h-48 overflow-y-auto">
-          <MenuItem v-for="playlist in normalPlaylists" :key="playlist.id" @click="addToExistingPlaylist(playlist)">
-            {{ playlist.name }}
-          </MenuItem>
-        </ul>
+      <MenuItem v-else @click="queueToBottom">{{ $t('menu.playable.queue') }}</MenuItem>
+      
+        <Separator />
+        <MenuItem @click="addToNewPlaylist">{{ $t('menu.playable.newPlaylist') }}</MenuItem>
       </template>
-      <Separator />
-      <MenuItem @click="addToNewPlaylist">New Playlist…</MenuItem>
     </template>
   </MenuItem>
 </template>
@@ -28,6 +22,7 @@ import { playlistStore } from '@/stores/playlistStore'
 import { queueStore } from '@/stores/queueStore'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { usePlayableMenuMethods } from '@/composables/usePlayableMenuMethods'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 const props = defineProps<{ playables: Playable[] }>()
 const { playables } = toRefs(props)
