@@ -17,6 +17,14 @@ use Throwable;
 #[RequiresPlus]
 class ProxyAuthService
 {
+    /** @param array<int, string> $allowList */
+    public function __construct(
+        private readonly SsoUserProvisioner $provisioner,
+        #[Config('koel.proxy_auth.allow_list')]
+        private readonly array $allowList,
+        #[Config('koel.proxy_auth.user_header')]
+        private readonly string $userHeader,
+    ) {}
 
     public function tryGetProxyAuthenticatedUserFromRequest(Request $request): ?User
     {

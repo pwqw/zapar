@@ -120,6 +120,9 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
     public const string DEMO_USER_DOMAIN = 'demo.koel.dev';
     public const int INVITATION_LIFETIME_DAYS = 7;
 
+    public const string AVATAR_SOURCE_MANUAL = 'manual';
+    public const string AVATAR_SOURCE_GOOGLE = 'google';
+
     protected array $auditExclude = ['password', 'remember_token', 'invitation_token'];
     protected $with = ['roles', 'permissions'];
 
