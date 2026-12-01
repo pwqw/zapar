@@ -8,6 +8,8 @@ use App\Providers\ITunesServiceProvider;
 use App\Providers\LicenseServiceProvider;
 use App\Providers\MacroProvider;
 use App\Providers\ObjectStorageServiceProvider;
+use App\Providers\PodcastDirectPlaybackServiceProvider;
+use App\Providers\RadioDirectPlaybackServiceProvider;
 use App\Providers\SocialiteServiceProvider;
 use App\Providers\SongStorageServiceProvider;
 use App\Providers\StreamerServiceProvider;
@@ -43,6 +45,8 @@ return [
     MacroProvider::class,
     LicenseServiceProvider::class,
     SocialiteServiceProvider::class,
+    RadioDirectPlaybackServiceProvider::class,
+    PodcastDirectPlaybackServiceProvider::class,
 
     ...$featureProviders,
 ];
