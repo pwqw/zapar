@@ -32,6 +32,8 @@ class GuestTest extends PlusTestCase
     #[Test]
     public function cannotSubscribeToPodcasts(): void
     {
+        Http::fake(['*' => Http::response('', 200, ['Content-Type' => 'application/rss+xml'])]);
+
         $this->mock(PodcastService::class)->expects('addPodcast')->never();
 
         $this->postAs('api/podcasts', ['url' => 'https://example.com/feed.xml'], create_guest())->assertForbidden();

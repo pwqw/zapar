@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Requests\API;
-
 use Illuminate\Validation\Rule;
 
 /**
@@ -9,6 +8,7 @@ use Illuminate\Validation\Rule;
  */
 class RevokeUserInvitationRequest extends Request
 {
+
     /** @inheritdoc */
     public function rules(): array
     {

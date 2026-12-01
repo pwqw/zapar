@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :disabled="loading" :layout="playables.length ? 'expanded' : 'collapsed'">
-        Results for <span class="font-thin">{{ q }}</span>
+        {{ $t('misc.resultsFor') }} <span class="font-thin">{{ q }}</span>
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails="thumbnails" />
@@ -25,7 +25,7 @@
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     <PlayableList v-else ref="playableList" class="-m-6" @press:enter="onPressEnter" />
   </ScreenBase>
 </template>

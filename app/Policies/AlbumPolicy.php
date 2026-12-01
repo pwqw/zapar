@@ -34,12 +34,12 @@ class AlbumPolicy
             return false;
         }
 
-        // For CE, if the user can manage songs, they can update any album.
-        if ($user->hasPermissionTo(Permission::MANAGE_SONGS) && License::isCommunity()) {
+        // A user who can manage songs can update any album, on Community and Plus alike.
+        if ($user->hasPermissionTo(Permission::MANAGE_SONGS)) {
             return true;
         }
 
-        // For Plus, only the owner of the album can update it.
+        // Without that ability, only the owner of the album can update it, and only on Plus.
         return $album->belongsToUser($user) && License::isPlus();
     }
 

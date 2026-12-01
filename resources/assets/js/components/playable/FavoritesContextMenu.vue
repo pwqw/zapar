@@ -1,16 +1,16 @@
 <template>
   <ul>
-    <MenuItem v-if="downloadable" @click="download">Download</MenuItem>
-    <ContextMenuOfflineItem :playables collection-name="Favorites" />
+    <MenuItem v-if="downloadable" @click="download">{{ $t('menu.playable.download') }}</MenuItem>
+    <ContextMenuOfflineItem :playables :collection-name="$t('sidebar.favorites')" />
     <template v-if="allowEmbedding">
       <Separator />
-      <MenuItem @click="showEmbedModal">Embed…</MenuItem>
+      <MenuItem @click="showEmbedModal">{{ $t('menu.playable.embed') }}</MenuItem>
     </template>
   </ul>
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, toRef } from 'vue'
 import { commonStore } from '@/stores/commonStore'
 import { userStore } from '@/stores/userStore'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -18,6 +18,7 @@ import { useContextMenu } from '@/composables/useContextMenu'
 import { useDownload } from '@/composables/useDownload'
 import { useModal } from '@/composables/useModal'
 import { usePolicies } from '@/composables/usePolicies'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import ContextMenuOfflineItem from '@/components/ui/context-menu/ContextMenuOfflineItem.vue'
 
@@ -29,12 +30,14 @@ const { MenuItem, Separator, trigger } = useContextMenu()
 const { fromFavorites } = useDownload()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
+const allowDownload = toRef(commonStore.state, 'allows_download')
 
 const allowEmbedding = computed(() => commonStore.state.allows_embedding && currentUserCan.createEmbeds())
 
 const downloadable = computed(
   () =>
-    commonStore.state.allows_download &&
+    !isAnonymous.value &&
+    allowDownload.value &&
     props.playables.length > 0 &&
     (props.playables.length === 1 || commonStore.state.supports_batch_downloading),
 )

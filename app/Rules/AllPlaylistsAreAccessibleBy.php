@@ -23,11 +23,7 @@ final class AllPlaylistsAreAccessibleBy implements ValidationRule
         }
 
         if (array_diff(Arr::wrap($value), $accessiblePlaylists->modelKeys())) {
-            $fail(
-                License::isPlus()
-                    ? 'Not all playlists are accessible by the user'
-                    : 'Not all playlists belong to the user',
-            );
+            $fail(License::isPlus() ? __('app.not_all_playlists_accessible') : __('app.not_all_playlists_belong'));
         }
     }
 }

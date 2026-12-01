@@ -23,7 +23,7 @@
 
     <button class="block md:hidden py-0 px-4 bg-k-fg-5 rounded-none" type="submit">
       <Icon :icon="faSearch" />
-      <span class="sr-only">Search</span>
+      <span class="sr-only">{{ t('ui.tooltips.search') }}</span>
     </button>
 
     <span class="hidden md:flex items-center px-3 text-k-fg-30 pointer-events-none">
@@ -36,6 +36,7 @@
 import isMobile from 'ismobilejs'
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDebounceFn } from '@vueuse/core'
 import { eventBus } from '@/utils/eventBus'
 import { searchStore } from '@/stores/searchStore'
@@ -43,7 +44,9 @@ import { useRouter } from '@/composables/useRouter'
 
 import TextInput from '@/components/ui/form/TextInput.vue'
 
-const placeholder = isMobile.any ? 'Search' : 'Press F to search'
+const { t } = useI18n()
+
+const placeholder = isMobile.any ? t('ui.tooltips.search') : t('ui.tooltips.pressFToSearch')
 
 const emit = defineEmits<{ (e: 'focus-change', focused: boolean): void }>()
 

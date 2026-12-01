@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Repositories\PlaylistRepository;
 use App\Repositories\SongRepository;
 use App\Services\Image\ImageStorage;
-use App\Services\LibrarySummaryService;
 use App\Values\Playlist\PlaylistCreateData;
 use App\Values\Playlist\PlaylistUpdateData;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +28,6 @@ class PlaylistService
         private readonly PlaylistRepository $playlistRepository,
         private readonly PlaylistPlayableMover $playableMover,
         private readonly PlaylistFolderService $folderService,
-        private readonly LibrarySummaryService $librarySummaryService,
     ) {}
 
     public function createPlaylist(PlaylistCreateData $data, User $user): Playlist
@@ -137,12 +135,6 @@ class PlaylistService
 
             $playlist->addPlayables(array_values(array_diff($playableIds, $existingIds)), $user);
 
-            // if the playlist is collaborative, make the songs public
-            if ($this->isPlaylistCollaborative($playlist)) {
-                $this->makePlaylistContentPublic($playlist, $user);
-            }
-
-            // we want a fresh copy of the songs with the possibly updated visibility
             return $this->songRepository->getManyInCollaborativeContext(
                 playlist: $playlist,
                 ids: $playableIds,
@@ -156,30 +148,15 @@ class PlaylistService
      */
     public function replacePlayablesInPlaylist(Playlist $playlist, array $playableIds, User $user): void
     {
-        DB::transaction(function () use ($playlist, $playableIds, $user): void {
+        DB::transaction(static function () use ($playlist, $playableIds, $user): void {
             $playlist->playables()->detach();
             $playlist->addPlayables(array_values(array_unique($playableIds)), $user);
-
-            if ($this->isPlaylistCollaborative($playlist)) {
-                $this->makePlaylistContentPublic($playlist, $user);
-            }
         });
     }
 
     public function removePlayablesFromPlaylist(Playlist $playlist, Collection|Playable|array $playables): void
     {
         $playlist->removePlayables($playables);
-    }
-
-    public function makePlaylistContentPublic(Playlist $playlist, User $songOwner): void
-    {
-        $playlist
-            ->playables()
-            ->whereBelongsTo($songOwner, 'owner')
-            ->where('is_public', false)
-            ->update(['is_public' => true]);
-
-        $this->librarySummaryService->markLibraryChanged();
     }
 
     /** @param array<string> $movingIds */

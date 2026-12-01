@@ -156,9 +156,11 @@ Koel Plus only. See [Single Sign-On](plus/sso).
 
 | Variable | Description | Default |
 |---|---|---|
+| `SSO_GOOGLE_ENABLED` | Whether Google SSO is enabled. `false` hides the button and disables the Google routes. | `true` |
 | `SSO_GOOGLE_CLIENT_ID` | Your Google OAuth client ID. | _(empty)_ |
 | `SSO_GOOGLE_CLIENT_SECRET` | Your Google OAuth client secret. | _(empty)_ |
-| `SSO_GOOGLE_HOSTED_DOMAIN` | The Google Workspace domain users must belong to. | _(empty)_ |
+| `SSO_GOOGLE_REDIRECT_URI` | Public URL Google redirects back to. Must match the OAuth client. | `<APP_URL>/auth/google/callback` |
+| `SSO_GOOGLE_HOSTED_DOMAIN` | Optional Google Workspace domain users must belong to. | _(empty)_ |
 | `SSO_OIDC_ISSUER` | Issuer URL of an OpenID Connect IdP (Authentik, Authelia, Keycloak, Zitadel, …). Koel reads `<issuer>/.well-known/openid-configuration` for endpoint discovery. | _(empty)_ |
 | `SSO_OIDC_CLIENT_ID` | OAuth client ID registered with the IdP. | _(empty)_ |
 | `SSO_OIDC_CLIENT_SECRET` | OAuth client secret. | _(empty)_ |
@@ -202,3 +204,20 @@ The AI assistant is no longer set up here. An admin turns it on and adds the pro
 | `PODCASTS_ENABLED` | Whether to enable podcasts. Set to `false` to hide podcasts from the interface and stop serving them over both Koel's own API and Subsonic. Existing subscriptions and episodes are left untouched. | `true` |
 | `RADIO_ENABLED` | Whether to enable radio stations. Set to `false` to hide radio from the interface and stop serving it over both Koel's own API and Subsonic. Existing stations are left untouched. | `true` |
 | `LYRICS_SERVICES` | The lyrics sites to link to when editing a song's lyrics, as a comma-separated list. Available: `genius`, `azlyrics`, `musixmatch`, `lrclib`. Leave empty to show no links. | `genius,azlyrics,musixmatch,lrclib` |
+| `RADIO_METADATA_TIMEOUT` | Seconds Koel may spend reading a station's current-track metadata before giving up. The audio plays from the station directly; only the metadata title depends on this. Minimum 1. | `5` |
+| `RADIO_METADATA_CACHE_TTL` | Seconds a station's metadata result is cached, including the result "no metadata". Each station is probed at most once per interval. Minimum 1. | `15` |
+| `LEGAL_TERMS_URL` | Fallback link to the terms of service, used when Settings → Legal has no link. Accepts an absolute `http`/`https` address or a path on this site starting with `/`. | _(empty)_ |
+| `LEGAL_PRIVACY_URL` | Fallback link to the privacy policy, used when Settings → Legal has no link. Accepts an absolute `http`/`https` address or a path on this site starting with `/`. | _(empty)_ |
+| `LEGAL_VERSION` | Fallback legal version label shown in the acceptance history, used when Settings → Legal has no version. | _(empty)_ |
+| `KOEL_ALLOW_ANONYMOUS` | Let visitors listen to public content without creating an account. When disabled, the login page shows no anonymous action and the anonymous session endpoint answers as if it did not exist. Anonymous sessions are read-only: no downloads, playlists, favorites, uploads, server settings or user management. | `false` |
+| `KOEL_ANONYMOUS_SESSION_LIFETIME` | Hours of inactivity after which an anonymous session expires. Only used when `KOEL_ALLOW_ANONYMOUS` is enabled. The next request ends the session and the scheduler removes expired sessions and their consent drafts. | `48` |
+
+## Security
+
+| Variable | Description | Default |
+|---|---|---|
+| `CSP_ENABLED` | Whether Koel sends a Content-Security-Policy header on HTML responses. The header lists the script, style, image, font and connection sources a page may use, plus the origins allowed to frame it. Leave it off to send no header at all. | `false` |
+| `CSP_REPORT_ONLY` | Send the policy as `Content-Security-Policy-Report-Only` while rolling it out, so violations are reported without blocking anything. Set to `false` to enforce the policy. | `true` |
+| `CSP_FRAME_ANCESTORS` | Comma-separated origins allowed to frame Koel's pages. Keep the quotes around keywords such as `'self'`: dotenv strips the outer double quotes used in `.env`, not the inner single ones. | `'self'` |
+| `CSP_EMBED_FRAME_ANCESTORS` | Comma-separated origins allowed to frame the embed player. It applies only to `/embed/*` requests, which the server only sees when `CLEAN_URLS_ENABLED=true`. With hash URLs the embed page is `/#/embed/...`, the server sees `/`, and `CSP_FRAME_ANCESTORS` applies instead. | `*` |
+| `CSP_MEDIA_SRC_MAX_ORIGINS` | Maximum number of radio stream origins added to the `media-src` policy, on top of `'self'` and `blob:`. Each visible station contributes its origin and the origins of its redirects. Values below 8 are raised to 8. When there are more origins, the sorted list is cut to this number and a warning is logged without URLs. | `30` |

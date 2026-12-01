@@ -1,59 +1,66 @@
 import { describe, expect, it } from 'vite-plus/test'
+import { faMusic } from '@fortawesome/free-solid-svg-icons'
 import { screen } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
-import { eventBus } from '@/utils/eventBus'
-import { commonStore } from '@/stores/commonStore'
-import Component from './SidebarYourLibrarySection.vue'
+import { Filter } from '@/config/hooks'
+import { addFilter, removeFilter } from '@/hooks'
+import type { Route } from '@/router'
+import Component, { type LibrarySidebarItem } from './SidebarYourLibrarySection.vue'
 
 describe('sidebarYourLibrarySection.vue', () => {
   const h = createHarness()
 
-  const renderWith = (usesPodcasts: boolean, usesRadio: boolean) => {
-    commonStore.state.uses_podcasts = usesPodcasts
-    commonStore.state.uses_radio = usesRadio
-
-    return h.render(Component)
-  }
-
-  it('shows podcasts and radio when both are enabled', () => {
-    renderWith(true, true)
-
-    screen.getByText('Podcasts')
-    screen.getByText('Radio')
+  it('shows the built-in items', () => {
+    h.actingAsUser().render(Component)
+    screen.getByText('All Songs')
+    screen.getByText('Albums')
   })
 
-  it('hides podcasts when disabled', () => {
-    renderWith(false, true)
+  it('shows the items a module adds through the filter', () => {
+    const handle = addFilter<LibrarySidebarItem[]>(Filter.LIBRARY_SIDEBAR_ITEMS, items => [
+      ...items,
+      { labelKey: 'sidebar.mySongs', icon: faMusic, route: 'home', screens: ['Home'] },
+    ])
 
-    expect(screen.queryByText('Podcasts')).toBeNull()
-    screen.getByText('Radio')
+    h.actingAsUser().render(Component)
+
+    screen.getByText('My Songs')
+    screen.getByText('All Songs')
+
+    removeFilter(handle)
   })
 
-  it('hides radio when disabled', () => {
-    renderWith(true, false)
-
-    expect(screen.queryByText('Radio')).toBeNull()
-    screen.getByText('Podcasts')
+  it('adds nothing when no module registers an item', () => {
+    h.actingAsUser().render(Component)
+    expect(screen.queryByText('My Songs')).toBeNull()
   })
 
-  it('hides podcasts for guests', () => {
-    h.actingAsUser(h.factory('user').make({ role: 'guest' }) as CurrentUser)
-    renderWith(true, true)
+  it('marks the radio item active from its route name even on another screen', () => {
+    h.router.activateRoute({
+      name: 'radio-stations.index',
+      path: '/radio/stations',
+      screen: 'Streaming.Index' as ScreenName,
+    } as Route)
+    h.actingAsUser().render(Component)
 
-    expect(screen.queryByText('Podcasts')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Radio' }).getAttribute('aria-current')).toBe('page')
   })
 
-  it('shows YouTube item if a video is played', async () => {
-    h.render(Component)
-    expect(screen.queryByTestId('youtube')).toBeNull()
+  it('does not mark unrelated items active for the radio route', () => {
+    h.router.activateRoute({
+      name: 'radio-stations.index',
+      path: '/radio/stations',
+      screen: 'Streaming.Index' as ScreenName,
+    } as Route)
+    h.actingAsUser().render(Component)
 
-    eventBus.emit('PLAY_YOUTUBE_VIDEO', {
-      id: 'video-id',
-      title: 'Another One Bites the Dust',
-    })
+    expect(screen.getByRole('link', { name: 'All Songs' }).getAttribute('aria-current')).toBeNull()
+  })
 
-    await h.tick()
-    screen.getByTestId('youtube')
-    screen.getByText('Another One Bites the Dust')
+  it('does not mark the radio item active on the home screen', () => {
+    h.visit('/home')
+    h.actingAsUser().render(Component)
+
+    expect(screen.getByRole('link', { name: 'Radio' }).getAttribute('aria-current')).toBeNull()
   })
 })

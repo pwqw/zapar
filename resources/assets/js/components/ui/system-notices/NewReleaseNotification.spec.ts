@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vite-plus/test'
+import { screen } from '@testing-library/vue'
 import { nextTick } from 'vue'
 import { createHarness } from '@/__tests__/TestHarness'
 import { MessageToasterStub } from '@/__tests__/stubs'
 import { commonStore } from '@/stores/commonStore'
+import { UiSurface } from '@/config/uiSurfaces'
 import Component from './NewReleaseNotification.vue'
 
 describe('newReleaseNotification', () => {
@@ -11,6 +13,10 @@ describe('newReleaseNotification', () => {
       localStorage.clear()
       commonStore.state.current_version = 'v1.0.0'
       commonStore.state.latest_version = 'v1.1.0'
+      commonStore.state.ui = {}
+    },
+    afterEach: () => {
+      commonStore.state.ui = {}
     },
   })
 
@@ -35,5 +41,31 @@ describe('newReleaseNotification', () => {
 
     expect(infoMock).toHaveBeenCalledTimes(2)
     expect(infoMock.mock.calls[1][0].props.releaseUrl).toBe('https://github.com/koel/koel/releases/tag/v1.2.0')
+  })
+
+  it('shows nothing when the release notice surface is hidden', async () => {
+    commonStore.state.ui[UiSurface.PLUS_RELEASE_NOTICE] = false
+
+    const infoMock = h.mock(MessageToasterStub.value, 'info')
+    const { container } = h.actingAsAdmin().render(Component)
+
+    await h.tick(2)
+
+    expect(infoMock).not.toHaveBeenCalled()
+    expect(container.firstElementChild).toBeNull()
+    expect(screen.queryByText('Koel v1.1.0 is available.')).toBeNull()
+  })
+
+  it('shows the release notice when the release notice surface is visible', () => {
+    commonStore.state.ui[UiSurface.PLUS_RELEASE_NOTICE] = true
+
+    const infoMock = h.mock(MessageToasterStub.value, 'info')
+    h.actingAsAdmin().render(Component)
+
+    const toast = infoMock.mock.calls[0][0]
+
+    expect(toast.props.releaseUrl).toBe('https://github.com/koel/koel/releases/tag/v1.1.0')
+    expect(toast.props.version).toBe('v1.1.0')
+    expect(toast.content).toContain('v1.1.0')
   })
 })

@@ -43,6 +43,10 @@ class UserObserver
 
     public function deleting(User $user): void
     {
+        if (!$user->isForceDeleting()) {
+            return;
+        }
+
         $this->libraryManager->handOverScannedLibraryOfUser($user);
         $this->songService->deleteSongsByUser($user);
         $this->playlistService->deletePlaylistsByUser($user);
@@ -52,6 +56,10 @@ class UserObserver
 
     public function deleted(User $user): void
     {
+        if (!$user->isForceDeleting()) {
+            return;
+        }
+
         $this->avatarObserver->onModelDeleted($user);
     }
 }

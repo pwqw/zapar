@@ -35,7 +35,7 @@
     </template>
 
     <template #meta>
-      <LinkButton @click.prevent="shuffle"> Shuffle </LinkButton>
+      <LinkButton @click.prevent="shuffle">{{ t('albums.shuffle') }}</LinkButton>
       <MoreActionsButton @click="requestContextMenu" />
     </template>
   </BaseCard>
@@ -43,6 +43,7 @@
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { playableStore } from '@/stores/playableStore'
@@ -70,6 +71,7 @@ const props = withDefaults(
 
 const AlbumContextMenu = defineAsyncComponent(() => import('@/components/album/AlbumContextMenu.vue'))
 
+const { t } = useI18n()
 const { url } = useRouter()
 const { startDragging } = useDraggable('album')
 const { openContextMenu } = useContextMenu()
@@ -83,7 +85,7 @@ const showing = computed(() => !albumStore.isUnknown(album.value))
 const shuffle = () =>
   playCollection(() => playableStore.fetchSongsForAlbum(album.value), {
     shuffle: true,
-    emptyMessage: 'The album is empty.',
+    emptyMessage: t('albums.empty'),
   })
 
 const toggleFavorite = () => albumStore.toggleFavorite(album.value)

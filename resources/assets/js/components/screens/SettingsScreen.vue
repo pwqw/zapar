@@ -2,7 +2,7 @@
   <ScreenBase scrolls-itself>
     <template #header>
       <ScreenHeader>
-        <span class="font-thin">Settings</span>
+        <span class="font-thin">{{ t('screens.settings') }}</span>
         <template v-if="currentSection">
           <span class="separator" aria-hidden="true" />
           <span class="sr-only">/</span>
@@ -37,13 +37,13 @@
 
 <script lang="ts" setup>
 import {
-  BadgeCheckIcon,
   EyeOffIcon,
   CloudOffIcon,
   PaletteIcon,
   PlugIcon,
   QrCodeIcon,
   BlocksIcon,
+  ScaleIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -52,10 +52,10 @@ import {
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { commonStore } from '@/stores/commonStore'
-import { useBranding } from '@/composables/useBranding'
 import { useKoelPlus } from '@/composables/useKoelPlus'
 import { usePolicies } from '@/composables/usePolicies'
 import { useRouter } from '@/composables/useRouter'
@@ -68,9 +68,9 @@ import SubmarineIcon from '@/components/ui/icons/SubmarineIcon.vue'
 import ScreenBase from '@/components/screens/ScreenBase.vue'
 import SettingsSectionNav from '@/components/screens/settings/SettingsSectionNav.vue'
 import MediaPathSettingGroup from '@/components/screens/settings/MediaPathSettingGroup.vue'
-import BrandingSettingGroup from '@/components/screens/settings/BrandingSettingGroup.vue'
 import AiSettingGroup from '@/components/screens/settings/AiSettingGroup.vue'
 import ServicesSettingGroup from '@/components/screens/settings/ServicesSettingGroup.vue'
+import LegalSettingGroup from '@/components/screens/settings/LegalSettingGroup.vue'
 import UsersSettingGroup from '@/components/screens/settings/UsersSettingGroup.vue'
 
 export interface SettingsTab {
@@ -106,22 +106,24 @@ const SubsonicCredentials = defineAsyncComponent(
 const SecuritySection = defineAsyncComponent(() => import('@/components/profile-preferences/SecuritySection.vue'))
 const QRLogin = defineAsyncComponent(() => import('@/components/profile-preferences/QRLogin.vue'))
 
-const { currentBranding } = useBranding()
+const { t } = useI18n()
 const { isPlus } = useKoelPlus()
 const { currentUserCan } = usePolicies()
 
 const panelId = 'settingsPanel'
 
 const accountSections: ProfileTab[] = [
-  { id: 'profile', label: 'Profile', icon: UserIcon, component: ProfileSection },
-  { id: 'preferences', label: 'Preferences', icon: SlidersHorizontalIcon, component: PreferencesForm },
-  { id: 'themes', label: 'Themes', icon: PaletteIcon, component: ThemePreferences },
-  { id: 'integrations', label: 'Integrations', icon: PlugIcon, component: Integrations },
-  { id: 'offline', label: 'Offline', icon: CloudOffIcon, component: OfflineStorage },
-  ...(isPlus.value ? [{ id: 'hidden-songs', label: 'Hidden Songs', icon: EyeOffIcon, component: HiddenSongs }] : []),
-  { id: 'subsonic', label: 'Subsonic', icon: SubmarineIcon, component: SubsonicCredentials },
-  { id: 'security', label: 'Security', icon: ShieldCheckIcon, component: SecuritySection },
-  { id: 'qr', label: 'QR Login', icon: QrCodeIcon, component: QRLogin },
+  { id: 'profile', label: t('screens.profile'), icon: UserIcon, component: ProfileSection },
+  { id: 'preferences', label: t('screens.preferences'), icon: SlidersHorizontalIcon, component: PreferencesForm },
+  { id: 'themes', label: t('screens.themes'), icon: PaletteIcon, component: ThemePreferences },
+  { id: 'integrations', label: t('screens.integrations'), icon: PlugIcon, component: Integrations },
+  { id: 'offline', label: t('screens.offline'), icon: CloudOffIcon, component: OfflineStorage },
+  ...(isPlus.value
+    ? [{ id: 'hidden-songs', label: t('screens.hiddenSongs'), icon: EyeOffIcon, component: HiddenSongs }]
+    : []),
+  { id: 'subsonic', label: t('screens.subsonic'), icon: SubmarineIcon, component: SubsonicCredentials },
+  { id: 'security', label: t('screens.security'), icon: ShieldCheckIcon, component: SecuritySection },
+  { id: 'qr', label: t('screens.qrLogin'), icon: QrCodeIcon, component: QRLogin },
   ...applyFilters<ProfileTab[]>(Filter.ACCOUNT_SETTINGS_TABS, []),
 ]
 
@@ -134,28 +136,18 @@ const getInstallSettingSections = (): SettingsTab[] => {
 
   return [
     ...(usesLocalStorage
-      ? [{ id: 'media-path', label: 'Media Path', icon: MusicFolderIcon, component: MediaPathSettingGroup }]
+      ? [{ id: 'media-path', label: t('settings.mediaPath'), icon: MusicFolderIcon, component: MediaPathSettingGroup }]
       : []),
-    ...(isPlus.value
-      ? [
-          {
-            id: 'branding',
-            label: 'Branding',
-            icon: BadgeCheckIcon,
-            component: BrandingSettingGroup,
-            props: { currentBranding },
-          },
-          { id: 'ai', label: 'AI', icon: SparklesIcon, component: AiSettingGroup },
-        ]
-      : []),
-    { id: 'services', label: 'Services', icon: BlocksIcon, component: ServicesSettingGroup },
+    ...(isPlus.value ? [{ id: 'ai', label: t('screens.ai'), icon: SparklesIcon, component: AiSettingGroup }] : []),
+    { id: 'services', label: t('screens.services'), icon: BlocksIcon, component: ServicesSettingGroup },
+    { id: 'legal', label: t('consent.settings.tab'), icon: ScaleIcon, component: LegalSettingGroup },
   ]
 }
 
 const getServerSections = (): SettingsTab[] =>
   applyFilters<SettingsTab[]>(Filter.SERVER_SETTINGS_TABS, [
     ...(currentUserCan.manageUsers()
-      ? [{ id: 'users', label: 'Users', icon: UsersIcon, component: UsersSettingGroup }]
+      ? [{ id: 'users', label: t('screens.users'), icon: UsersIcon, component: UsersSettingGroup }]
       : []),
     ...getInstallSettingSections(),
   ])
@@ -166,8 +158,8 @@ const sectionsInAllGroups: SettingsSection[] = [
 ]
 
 const sectionGroups = applyFilters<SettingsSectionGroup[]>(Filter.SETTINGS_SECTION_GROUPS, [
-  { id: 'account', label: 'Account' },
-  { id: 'server', label: 'Server' },
+  { id: 'account', label: t('screens.account') },
+  { id: 'server', label: t('screens.server') },
 ])
 
 const sections = sectionGroups.flatMap(group => sectionsInAllGroups.filter(section => section.group === group.id))
@@ -181,7 +173,7 @@ const currentSectionId = ref(sections[0]?.id)
 const currentSection = computed(() => sections.find(section => section.id === currentSectionId.value) ?? sections[0])
 
 usePageTitle().useScreenTitle('Settings', () =>
-  currentSection.value ? `Settings / ${currentSection.value.label}` : 'Settings',
+  currentSection.value ? `${t('screens.settings')} / ${currentSection.value.label}` : t('screens.settings'),
 )
 
 const openSection = (id: string) => go(url('settings', { section: id }))

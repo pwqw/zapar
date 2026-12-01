@@ -8,7 +8,6 @@ use App\Models\PlaylistFolder;
 use App\Models\Podcast;
 use App\Models\Song;
 use App\Repositories\PlaylistRepository;
-use App\Services\LibrarySummaryService;
 use App\Services\Playlist\PlaylistService;
 use App\Services\Podcast\PodcastService;
 use App\Values\Playlist\PlaylistCreateData;
@@ -276,7 +275,7 @@ class PlaylistServiceTest extends TestCase
     }
 
     #[Test]
-    public function privateSongsAreMadePublicWhenAddedToCollaborativePlaylist(): void
+    public function addingSongsToCollaborativePlaylistKeepsThemPrivate(): void
     {
         PlusTestCase::enablePlusLicense();
 
@@ -290,7 +289,24 @@ class PlaylistServiceTest extends TestCase
 
         $this->service->addPlayablesToPlaylist($playlist, $songs, $user);
 
-        $songs->each(static fn (Song $song) => self::assertTrue($song->refresh()->is_public));
+        $songs->each(static fn (Song $song) => self::assertFalse($song->refresh()->is_public));
+    }
+
+    #[Test]
+    public function replacingSongsInCollaborativePlaylistKeepsThemPrivate(): void
+    {
+        PlusTestCase::enablePlusLicense();
+
+        $playlist = create_playlist();
+        $user = create_user();
+        $playlist->collaborators()->attach($user);
+        $playlist->refresh();
+
+        $songs = Song::factory()->for($user, 'owner')->private()->createMany(2);
+
+        $this->service->replacePlayablesInPlaylist($playlist, $songs->modelKeys(), $user);
+
+        $songs->each(static fn (Song $song) => self::assertFalse($song->refresh()->is_public));
     }
 
     #[Test]
@@ -313,29 +329,6 @@ class PlaylistServiceTest extends TestCase
         );
 
         self::assertFalse($othersPrivateSong->refresh()->is_public);
-    }
-
-    #[Test]
-    public function makePlaylistSongsPublic(): void
-    {
-        $playlist = create_playlist();
-        $ownSongs = Song::factory()->for($playlist->owner, 'owner')->private()->createMany(2);
-        $othersPrivateSong = Song::factory()->private()->createOne();
-        $playlist->addPlayables($ownSongs->merge([$othersPrivateSong]));
-
-        $this->service->makePlaylistContentPublic($playlist, $playlist->owner);
-
-        $ownSongs->each(static fn (Song $song) => self::assertTrue($song->refresh()->is_public));
-        self::assertFalse($othersPrivateSong->refresh()->is_public);
-    }
-
-    #[Test]
-    public function makePlaylistSongsPublicInvalidatesLibrarySummaries(): void
-    {
-        $playlist = create_playlist();
-        $this->mock(LibrarySummaryService::class)->expects('markLibraryChanged');
-
-        app(PlaylistService::class)->makePlaylistContentPublic($playlist, $playlist->owner);
     }
 
     #[Test]

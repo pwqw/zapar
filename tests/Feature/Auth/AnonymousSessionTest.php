@@ -1,0 +1,4 @@
+
+
+class AnonymousSessionTest extends TestCase
+{}

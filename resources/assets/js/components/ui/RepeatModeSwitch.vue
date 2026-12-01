@@ -9,24 +9,31 @@
   >
     <Repeat1 v-if="mode === 'REPEAT_ONE'" :size="16" />
     <Repeat v-else :size="16" />
-    <span class="sr-only">Change repeat mode (current: {{ readableMode }})</span>
+    <span class="sr-only">{{ t('ui.tooltips.changeRepeatModeCurrent', { mode: readableMode }) }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
 import { Repeat, Repeat1 } from 'lucide-vue-next'
 import { computed, toRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { preferenceStore } from '@/stores/preferenceStore'
 import { playback } from '@/services/playbackManager'
 
 const mode = toRef(preferenceStore.state, 'repeat_mode')
+const { t } = useI18n()
 
-const readableMode = computed(() =>
-  mode.value
-    .split('_')
-    .map(part => part[0].toUpperCase() + part.substring(1).toLowerCase())
-    .join(' '),
-)
+const readableMode = computed(() => {
+  if (mode.value === 'NO_REPEAT') {
+    return t('misc.repeatModes.noRepeat')
+  }
+
+  if (mode.value === 'REPEAT_ALL') {
+    return t('misc.repeatModes.repeatAll')
+  }
+
+  return t('misc.repeatModes.repeatOne')
+})
 
 const changeMode = () => playback().rotateRepeatMode()
 </script>

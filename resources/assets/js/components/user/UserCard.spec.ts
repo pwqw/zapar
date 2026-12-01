@@ -78,4 +78,22 @@ describe('userCard.vue', () => {
 
     expect(screen.queryByRole('button', { name: 'More Actions' })).toBeNull()
   })
+
+  it('shows a verified badge for verified users', () => {
+    renderComponent(h.factory('user').make({ verified: true }))
+
+    screen.getByText('Verified user')
+  })
+
+  it('shows an activation badge for accounts that have not accepted yet', () => {
+    renderComponent(h.factory('user').make({ accepted_at: null }))
+
+    screen.getByText('Pending activation')
+  })
+
+  it('shows an invitation badge for invited prospects', () => {
+    renderComponent(h.factory('user').state('prospect').make())
+
+    screen.getByText('Invitation pending')
+  })
 })

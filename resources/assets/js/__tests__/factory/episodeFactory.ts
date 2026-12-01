@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker'
 
 export default (): Episode => {
   const title = faker.lorem.sentence()
+  const sourceUrl = faker.internet.url()
 
   return {
     type: 'episodes',
@@ -15,6 +16,8 @@ export default (): Episode => {
     play_count: 0,
     rating: 0,
     episode_link: faker.internet.url(),
+    episode_source_url: sourceUrl,
+    episode_source_origins: [new URL(sourceUrl).origin],
     episode_description: faker.lorem.paragraph(),
     episode_image: faker.image.url(),
     podcast_id: faker.string.uuid(),

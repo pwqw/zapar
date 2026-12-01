@@ -15,7 +15,7 @@
     >
       <img
         :src="episode.episode_image"
-        alt="Episode thumbnail"
+        :alt="$t('ui.altText.episodeThumbnail')"
         class="w-[128px] aspect-square object-cover"
         loading="lazy"
         decoding="async"

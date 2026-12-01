@@ -55,8 +55,11 @@ export default (): User => ({
   email: faker.internet.email(),
   password: faker.internet.password(),
   is_prospect: false,
+  accepted_at: new Date().toISOString(),
+  is_anonymous: false,
   role: 'user',
   avatar: 'https://gravatar.com/foo',
+  verified: false,
   sso_provider: null,
   sso_id: null,
   has_password: true,
@@ -77,9 +80,11 @@ export const states: Record<string, Omit<Partial<User>, 'type'>> = {
   },
   prospect: {
     is_prospect: true,
+    accepted_at: null,
   },
   current: {
     preferences,
     abilities: [],
+    verified: true,
   },
 }

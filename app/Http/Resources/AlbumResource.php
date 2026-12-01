@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Facades\License;
+use App\Features\Support\Concerns\ProvidesFeatureFields;
 use App\Models\Album;
 use App\Models\User;
 use App\Services\Integrations\MusicBrainzService;
@@ -11,6 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class AlbumResource extends JsonResource
 {
+    use ProvidesFeatureFields;
+
     public const array JSON_STRUCTURE = [
         'type',
         'id',
@@ -24,6 +27,7 @@ class AlbumResource extends JsonResource
         'year',
         'length',
         'rating',
+        'is_shareable',
         'permissions' => [
             'edit',
         ],
@@ -106,9 +110,11 @@ class AlbumResource extends JsonResource
             'favorite' => $this->unless($embedding, $this->album->favorite),
             'length' => $this->unless($embedding, fn () => (float) ($this->album->length ?? 0)),
             'rating' => $this->unless($embedding, fn () => (int) ($this->album->rating ?? 0)),
+            'is_shareable' => $this->album->is_shareable,
             'permissions' => $this->unless($embedding, fn () => [
                 'edit' => $user->can('edit', $this->album),
             ]),
+            ...$this->featureFields($user, $embedding),
         ];
     }
 }

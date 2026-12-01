@@ -1,19 +1,18 @@
 <template>
   <div class="collaboration-modal max-w-[640px]" tabindex="0" data-testid="playlist-collaboration" @keydown.esc="close">
     <header>
-      <h1>Playlist Collaboration</h1>
+      <h1>{{ $t('playlists.collaboration') }}</h1>
     </header>
 
     <main>
       <p>
-        Collaborative playlists allow multiple users to contribute. <br />
-        Note: Songs added to a collaborative playlist are made accessible to all users, and you cannot mark a song as
-        private if it’s still part of a collaborative playlist.
+        {{ $t('playlists.collaborativeDescription') }} <br />
+        {{ $t('playlists.collaborativeWarning') }}
       </p>
 
       <section class="space-y-5">
         <h2 class="flex text-xl mt-6 items-center">
-          <span class="flex-1">Current Collaborators</span>
+          <span class="flex-1">{{ $t('playlists.currentCollaborators') }}</span>
           <InviteCollaborators v-if="canManageCollaborators" :playlist />
         </h2>
         <div class="scroll-mask-y collaborators-wrapper overflow-auto">
@@ -23,7 +22,7 @@
     </main>
 
     <footer>
-      <Btn variant="neutral" @click.prevent="close">Close</Btn>
+      <Btn variant="neutral" @click.prevent="close">{{ $t('playlists.close') }}</Btn>
     </footer>
   </div>
 </template>

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
-import { signedUrlService } from '@/services/signedUrlService'
 import { http } from '@/services/http'
 import { radioStationStore as store } from '@/stores/radioStationStore'
 
@@ -10,6 +9,7 @@ describe('radioStationStore', () => {
       store.state.stations = []
       store.nowPlaying.value = null
       store.stopPolling()
+      store.clearPlaybackError()
     },
   })
 
@@ -34,12 +34,42 @@ describe('radioStationStore', () => {
     expect(store.state.stations[0].name).toBe('Updated Station')
   })
 
-  it('resolves a signed source URL', async () => {
-    const station = h.factory('radio-station').make()
-    const fetchMock = h.mock(signedUrlService, 'fetch').mockResolvedValue('http://test/radio/stream/signed')
+  it('resolves the station URL directly', async () => {
+    const station = h.factory('radio-station').make({ url: 'https://station.com/live.aac' })
+    const getMock = h.mock(http, 'get')
 
-    expect(await store.resolveSourceUrl(station)).toBe('http://test/radio/stream/signed')
-    expect(fetchMock).toHaveBeenCalledWith(`radio/stations/${station.id}/stream-url`)
+    expect(await store.resolveSourceUrl(station)).toBe(station.url)
+    expect(getMock).not.toHaveBeenCalled()
+    expect(store.state.playbackError).toBeNull()
+  })
+
+  it('resolves a station whose current host is among its recorded origins', async () => {
+    const station = h.factory('radio-station').make({
+      url: 'https://station.com/live.aac',
+      stream_origins: ['https://old.station.com', 'https://station.com'],
+    })
+
+    expect(await store.resolveSourceUrl(station)).toBe(station.url)
+    expect(store.state.playbackError).toBeNull()
+  })
+
+  it('refuses a station whose host is not among its recorded origins', async () => {
+    const station = h.factory('radio-station').make({
+      url: 'https://old.station.com/live.aac',
+      stream_origins: ['https://station.com'],
+    })
+
+    await expect(store.resolveSourceUrl(station)).rejects.toThrow()
+    expect(store.state.playbackError).toBe('host-changed')
+  })
+
+  it('clears a previous playback error when resolving a source', async () => {
+    store.reportPlaybackError('network')
+    const station = h.factory('radio-station').make()
+
+    await store.resolveSourceUrl(station)
+
+    expect(store.state.playbackError).toBeNull()
   })
 
   it('gets the currently playing station', () => {

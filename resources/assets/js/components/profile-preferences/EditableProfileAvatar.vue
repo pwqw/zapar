@@ -7,17 +7,17 @@
     >
       <button class="control" type="button" @click.prevent="openFileDialog">
         <Icon :icon="faUpload" />
-        <span class="sr-only">Pick a new avatar</span>
+        <span class="sr-only">{{ t('ui.tooltips.pickNewAvatar') }}</span>
       </button>
 
       <button v-if="isChanged" class="control" type="button" @click.prevent="resetAvatar">
         <Icon :icon="faRefresh" />
-        <span class="sr-only">Reset avatar</span>
+        <span class="sr-only">{{ t('ui.tooltips.resetAvatar') }}</span>
       </button>
 
       <button v-else class="control" type="button" @click.prevent="removeAvatar">
         <Icon :icon="faTimes" />
-        <span class="sr-only">Remove avatar</span>
+        <span class="sr-only">{{ t('ui.tooltips.removeAvatar') }}</span>
       </button>
     </div>
 
@@ -28,6 +28,7 @@
 <script lang="ts" setup>
 import { faRefresh, faTimes, faUpload } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useFileDialog } from '@vueuse/core'
 import { userStore } from '@/stores/userStore'
 import { useFileReader } from '@/composables/useFileReader'
@@ -38,6 +39,8 @@ import ImageCropper from '@/components/utils/ImageCropper.vue'
 
 const props = defineProps<{ name: string; avatar?: string | null }>()
 const emit = defineEmits<{ (e: 'update:avatar', avatar?: string | null): void }>()
+
+const { t } = useI18n()
 
 const { open, onChange } = useFileDialog({
   accept: 'image/*',

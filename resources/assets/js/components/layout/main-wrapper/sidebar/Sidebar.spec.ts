@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { fireEvent, screen } from '@testing-library/vue'
+import { defineComponent } from 'vue'
 import { createHarness } from '@/__tests__/TestHarness'
+import { addToHookSlot, type HookHandle, removeFilter } from '@/hooks'
+import { commonStore } from '@/stores/commonStore'
+import { UiSurface } from '@/config/uiSurfaces'
 import Component from './Sidebar.vue'
 
 const standardItems = ['All Songs', 'Albums', 'Artists', 'Genres', 'Favorites', 'Recently Played']
@@ -18,6 +22,55 @@ describe('sidebar.vue', () => {
   it('shows administrative items', () => {
     h.actingAsAdmin().render(Component)
     adminItems.forEach(label => screen.getByText(label))
+  })
+})
+
+describe('sidebar.vue commercial surfaces', () => {
+  let handle: HookHandle | null = null
+
+  const h = createHarness({
+    beforeEach: () => {
+      commonStore.state.ui = {}
+      commonStore.state.koel_plus.active = false
+    },
+    afterEach: () => {
+      commonStore.state.ui = {}
+
+      if (handle) {
+        removeFilter(handle)
+        handle = null
+      }
+    },
+  })
+
+  it('shows the upgrade button by default', () => {
+    h.actingAsAdmin().render(Component)
+
+    screen.getByText('Upgrade to Plus')
+  })
+
+  it('hides the footer section and the upgrade button when the upgrade surface is hidden', () => {
+    commonStore.state.ui[UiSurface.PLUS_UPGRADE] = false
+
+    const { container } = h.actingAsAdmin().render(Component)
+
+    expect(container.querySelector('.p-6.flex-1')).toBeNull()
+    expect(screen.queryByText('Upgrade to Plus')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Upgrade to Plus' })).toBeNull()
+  })
+
+  it('keeps registered footer items when the upgrade surface is hidden', () => {
+    commonStore.state.ui[UiSurface.PLUS_UPGRADE] = false
+
+    handle = addToHookSlot('sidebar.footer', defineComponent({ template: '<div data-testid="sidebar-footer-item" />' }))
+
+    const { container } = h.actingAsAdmin().render(Component)
+    const footerSection = container.querySelector('.p-6.flex-1')
+
+    expect(footerSection).not.toBeNull()
+    expect(footerSection?.querySelector('[data-testid="sidebar-footer-item"]')).not.toBeNull()
+    expect(screen.queryByText('Upgrade to Plus')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Upgrade to Plus' })).toBeNull()
   })
 })
 

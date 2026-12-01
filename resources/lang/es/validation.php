@@ -80,6 +80,8 @@ return [
         'valid' => 'El :attribute no es una ruta válida o legible.',
     ],
 
+    'uploaded' => 'El :attribute no se pudo subir.',
+
     /*
     |--------------------------------------------------------------------------
     | Custom Validation Language Lines

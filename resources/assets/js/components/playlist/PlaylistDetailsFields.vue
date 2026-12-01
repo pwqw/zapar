@@ -1,23 +1,23 @@
 <template>
   <div class="grid grid-cols-2 grid-rows-[auto_1fr_auto] gap-4">
     <FormRow>
-      <template #label>Name *</template>
-      <TextInput v-model="name" v-koel-focus name="name" placeholder="Playlist name" required />
+      <template #label>{{ $t('playlists.name') }}</template>
+      <TextInput v-model="name" v-koel-focus name="name" :placeholder="$t('playlists.playlistName')" required />
     </FormRow>
     <FormRow>
-      <template #label>Folder</template>
+      <template #label>{{ $t('smartPlaylists.folder') }}</template>
       <FolderSelect v-model:folder-id="folderId" v-model:folder-name="folderName" />
     </FormRow>
     <FormRow class="description col-span-2">
-      <template #label>Description</template>
+      <template #label>{{ $t('playlists.description') }}</template>
       <TextArea
         v-model="description"
         class="grow shrink-0 h-28"
         name="description"
-        placeholder="Some optional description"
+        :placeholder="$t('playlists.optionalDescription')"
       />
     </FormRow>
-    <ArtworkField v-model="cover">Pick or paste a cover (optional)</ArtworkField>
+    <ArtworkField v-model="cover">{{ $t('playlists.pickOrPasteCover') }}</ArtworkField>
   </div>
 </template>
 

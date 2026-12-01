@@ -17,12 +17,17 @@ describe('invitationService', () => {
 
     const setTokensMock = h.mock(authService, 'setTokensUsingCompositeToken')
 
-    await invitationService.accept('invite-token', 'foo', 'bar')
+    await invitationService.accept('invite-token', 'foo', 'bar', {
+      accept_terms: true,
+      accept_privacy: true,
+    })
 
     expect(postMock).toHaveBeenCalledWith('invitations/accept', {
       token: 'invite-token',
       name: 'foo',
       password: 'bar',
+      accept_terms: true,
+      accept_privacy: true,
     })
 
     expect(setTokensMock).toHaveBeenCalledWith({ 'audio-token': 'my-audio-token', token: 'my-token' })

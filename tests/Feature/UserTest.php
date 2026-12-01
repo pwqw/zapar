@@ -3,16 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\Acl\Role;
-use App\Facades\Dispatcher;
 use App\Helpers\Ulid;
-use App\Jobs\DeleteUserJob;
 use App\Models\Interaction;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\Auth\TokenManager;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
-use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -23,14 +20,18 @@ use function Tests\create_user;
 class UserTest extends TestCase
 {
     #[Test]
-    public function nonAdminCannotCreateUser(): void
+    public function userWithoutManageUsersAbilityCannotCreateUser(): void
     {
-        $this->postAs('api/users', [
-            'name' => 'Foo',
-            'email' => 'bar@baz.com',
-            'password' => 'secret',
-            'role' => 'user',
-        ])->assertForbidden();
+        $this->postAs(
+            'api/users',
+            [
+                'name' => 'Foo',
+                'email' => 'bar@baz.com',
+                'password' => 'secret',
+                'role' => 'user',
+            ],
+            create_guest(),
+        )->assertForbidden();
     }
 
     #[Test]
@@ -158,14 +159,20 @@ class UserTest extends TestCase
     public function privilegeEscalationIsForbiddenWhenUpdating(): void
     {
         $manager = create_manager();
+        $target = User::factory()
+            ->manager()
+            ->for($manager, 'invitedBy')
+            ->createOne([
+                'invitation_accepted_at' => null,
+            ]);
 
         $this
             ->putAs(
-                "api/users/{$manager->public_id}",
+                "api/users/{$target->public_id}",
                 [
                     'role' => 'admin',
                 ],
-                create_manager(),
+                $manager,
             )
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['role']);
@@ -175,14 +182,20 @@ class UserTest extends TestCase
     public function updatingUserToANonAvailableRoleIsNotAllowed(): void
     {
         $manager = create_manager();
+        $target = User::factory()
+            ->manager()
+            ->for($manager, 'invitedBy')
+            ->createOne([
+                'invitation_accepted_at' => null,
+            ]);
 
         $this
             ->putAs(
-                "api/users/{$manager->public_id}",
+                "api/users/{$target->public_id}",
                 [
                     'role' => 'manager',
                 ],
-                create_manager(),
+                $manager,
             )
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['role']);
@@ -194,14 +207,23 @@ class UserTest extends TestCase
         $user = create_user();
 
         $this->deleteAs("api/users/{$user->public_id}", [], create_admin());
-        $this->assertModelMissing($user);
+        $this->assertSoftDeleted($user);
     }
 
     #[Test]
-    public function deletedUserIsLockedOutBeforeTheDeletionJobRuns(): void
+    public function adminCanDeleteAnotherAdminWhenThereIsMoreThanOne(): void
     {
-        Dispatcher::expects('dispatch')->with(Mockery::type(DeleteUserJob::class));
+        $admin = create_admin();
+        $otherAdmin = create_admin();
 
+        $this->deleteAs("api/users/{$otherAdmin->public_id}", [], $admin)->assertNoContent();
+
+        $this->assertSoftDeleted($otherAdmin);
+    }
+
+    #[Test]
+    public function deletedUserIsSoftDeletedAndLockedOut(): void
+    {
         $user = create_user();
         $token = app(TokenManager::class)->createCompositeToken($user);
 
@@ -211,7 +233,7 @@ class UserTest extends TestCase
 
         $this->withToken($token->apiToken)->getJson('api/data')->assertUnauthorized();
         $this->get("download/songs?api_token={$token->audioToken}")->assertUnauthorized();
-        $this->assertModelExists($user);
+        $this->assertSoftDeleted($user);
     }
 
     #[Test]

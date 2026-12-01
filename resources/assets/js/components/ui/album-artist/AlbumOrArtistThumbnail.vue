@@ -6,7 +6,7 @@
     type="button"
     @click.prevent="playOrQueue"
   >
-    <img alt="Thumbnail" :src="image" class="cover-art w-full h-full object-cover" loading="lazy" />
+    <img :alt="t('ui.altText.thumbnail')" :src="image" class="cover-art w-full h-full object-cover" loading="lazy" />
     <span class="hidden">{{ buttonLabel }}</span>
     <span class="overlay absolute top-0 left-0 w-full h-full group-hover:bg-black/40 no-hover:bg-black/40 z-10" />
     <PlayIcon :size />
@@ -16,6 +16,7 @@
 <script lang="ts" setup>
 import { orderBy } from 'lodash-es'
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'
 import { useRouter } from '@/composables/useRouter'
@@ -28,6 +29,7 @@ import PlayIcon from '@/components/ui/PlayIcon.vue'
 const props = withDefaults(defineProps<{ entity: Album | Artist; size?: 'sm' | 'lg' }>(), { size: 'lg' })
 const { entity } = toRefs(props)
 
+const { t } = useI18n()
 const { toastSuccess } = useMessageToaster()
 const { go, url } = useRouter()
 const { cover: defaultCover } = useBranding()
@@ -48,7 +50,9 @@ const image = computed(() => {
 })
 
 const buttonLabel = computed(() =>
-  forAlbum.value ? `Play all songs in the album ${entity.value.name}` : `Play all songs by ${entity.value.name}`,
+  forAlbum.value
+    ? t('ui.tooltips.playAllSongsInTheAlbum', { name: entity.value.name })
+    : t('ui.tooltips.playAllSongsBy', { name: entity.value.name }),
 )
 
 const playOrQueue = async (event: MouseEvent) => {
@@ -58,7 +62,7 @@ const playOrQueue = async (event: MouseEvent) => {
 
   if (event.altKey) {
     queueStore.queue(orderBy(songs, sortFields.value))
-    toastSuccess('Songs added to queue.')
+    toastSuccess(t('misc.songsAddedToQueue'))
     return
   }
 

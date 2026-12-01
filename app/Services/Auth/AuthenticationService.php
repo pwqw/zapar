@@ -90,6 +90,10 @@ class AuthenticationService
     {
         throw_if($user->isPendingDeletion(), AuthenticationException::class);
 
+        if (!$user->is_prospect && $user->invitation_accepted_at === null) {
+            $user->forceFill(['invitation_accepted_at' => now()])->saveQuietly();
+        }
+
         return $this->tokenManager->createCompositeToken($user);
     }
 

@@ -23,6 +23,7 @@ describe('themeStore', () => {
 
       document.documentElement.removeAttribute('data-theme')
       delete (preferenceStore as any).theme
+      themeStore.brandAccentColor = null
     },
   })
 
@@ -96,6 +97,35 @@ describe('themeStore', () => {
     for (const key in theme.properties) {
       expect(document.body.style.getPropertyValue(key)).toEqual(theme.properties[key])
     }
+  })
+
+  it('keeps a configured brand accent when the selected theme defines its own highlight', () => {
+    themeStore.defaultProperties['--color-bg'] = '#ffffff'
+    themeStore.setBrandAccentColor('#0f766e')
+
+    themeStore.setTheme('mono')
+
+    expect(document.body.style.getPropertyValue('--color-highlight')).toBe('#0f766e')
+    expect(document.body.style.getPropertyValue('--color-highlight-fg')).toBe('#ffffff')
+    expect(themeStore.isCurrentTheme('mono')).toBe(true)
+  })
+
+  it('applies the theme highlight when no brand accent is configured', () => {
+    themeStore.brandAccentColor = null
+
+    themeStore.setTheme('mono')
+
+    expect(document.body.style.getPropertyValue('--color-highlight')).toBe('#bc2e2e')
+  })
+
+  it('does not let cover colors replace a configured brand accent', () => {
+    themeStore.defaultProperties['--color-bg'] = '#ffffff'
+    themeStore.setBrandAccentColor('#0f766e')
+
+    themeStore.setCoverColors({ background: '#ffffff', highlight: '#ff0000' })
+
+    expect(document.body.style.getPropertyValue('--color-bg')).toBe('#ffffff')
+    expect(document.body.style.getPropertyValue('--color-highlight')).toBe('#0f766e')
   })
 
   it('applies cover colors to the background and highlight', () => {

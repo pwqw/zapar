@@ -15,6 +15,10 @@ class SocialiteServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        config([
+            'services.google.redirect' => url(config('services.google.redirect') ?: '/auth/google/callback'),
+        ]);
+
         /** @var SocialiteManager $socialite */
         $socialite = $this->app->make(SocialiteFactory::class);
 

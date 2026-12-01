@@ -15,24 +15,25 @@ use Illuminate\Http\Response;
 
 class UserController extends Controller
 {
+    /** @param User $user */
     public function __construct(
         private readonly UserRepository $userRepository,
         private readonly UserService $userService,
+        private readonly Authenticatable $user,
     ) {}
 
-    /** @param User $user */
-    public function index(Authenticatable $user)
+    public function index()
     {
         $this->authorize('manage', User::class);
 
-        return UserResource::collection($this->userRepository->getAllInOrganization($user->organization));
+        return UserResource::collection($this->userRepository->getManageableInOrganization($this->user));
     }
 
     public function store(UserStoreRequest $request)
     {
         $this->authorize('manage', User::class);
 
-        return UserResource::make($this->userService->createUser($request->toDto()));
+        return UserResource::make($this->userService->createUser($request->toDto(), invitedBy: $this->user));
     }
 
     public function update(UserUpdateRequest $request, User $user)
@@ -42,14 +43,14 @@ class UserController extends Controller
         try {
             return UserResource::make($this->userService->updateUser($user, $request->toDto()));
         } catch (UserProspectUpdateDeniedException) {
-            abort(Response::HTTP_FORBIDDEN, 'Cannot update a user prospect.');
+            abort(Response::HTTP_FORBIDDEN, __('app.cannot_update_user_prospect'));
         }
     }
 
     public function destroy(User $user)
     {
         $this->authorize('destroy', $user);
-        $this->userService->scheduleUserDeletion($user);
+        $this->userService->deleteUser($user);
 
         return response()->noContent();
     }

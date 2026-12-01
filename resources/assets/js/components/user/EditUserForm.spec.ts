@@ -28,6 +28,7 @@ describe('editUserForm.vue', () => {
   }
 
   it('edits a user', async () => {
+    h.actingAsAdmin()
     const updateMock = h.mock(userStore, 'update')
 
     const { user } = renderComponent()
@@ -43,7 +44,37 @@ describe('editUserForm.vue', () => {
         email: user.email,
         role: 'manager',
         password: 'new-password-duck',
+        verified: false,
       })
     })
+  })
+
+  it('lets an admin change the verified flag', async () => {
+    h.actingAsUser(h.factory('user').state('admin').make() as CurrentUser)
+
+    const updateMock = h.mock(userStore, 'update')
+    const { user } = renderComponent()
+
+    await h.user.click(screen.getByLabelText('Verified'))
+    await h.user.click(screen.getByRole('button', { name: 'Update' }))
+
+    await waitFor(() => {
+      expect(updateMock).toHaveBeenCalledWith(
+        user,
+        expect.objectContaining({
+          verified: true,
+        }),
+      )
+    })
+  })
+
+  it('hides credentials and the verified flag from non-admins', () => {
+    h.actingAsUser(h.factory('user').state('current').make() as CurrentUser)
+
+    renderComponent()
+
+    expect(screen.queryByLabelText('Verified')).toBeNull()
+    expect(screen.queryByRole('textbox', { name: 'email' })).toBeNull()
+    expect(screen.queryByLabelText('Password')).toBeNull()
   })
 })

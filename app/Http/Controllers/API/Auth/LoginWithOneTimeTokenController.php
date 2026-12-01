@@ -19,7 +19,7 @@ class LoginWithOneTimeTokenController extends Controller
         try {
             $compositeToken = $this->auth->loginViaOneTimeToken((string) $request->input('token'));
         } catch (InvalidLoginTokenException) {
-            abort(Response::HTTP_UNAUTHORIZED, 'Invalid credentials');
+            abort(Response::HTTP_UNAUTHORIZED, __('app.invalid_credentials'));
         }
 
         return response()->json($compositeToken->toArray());

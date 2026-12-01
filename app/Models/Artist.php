@@ -42,6 +42,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property bool $is_unknown If the artist is Unknown Artist
  * @property bool $is_various If the artist is Various Artists
  * @property bool $is_standard If the artist is neither Unknown Artist nor Various Artists
+ * @property bool $is_shareable Whether the artist has at least one public song
  * @property int $user_id The ID of the user that owns this artist
  * @property string $id
  * @property ?string $mbid The MusicBrainz artist ID

@@ -20,7 +20,7 @@ class AllPlayablesAreAccessibleBy implements ValidationRule
         $ids = array_unique(Arr::wrap($value));
 
         if ($ids && $this->countAccessiblePlayables($ids) !== count($ids)) {
-            $fail('Not all songs or episodes exist in the database or are accessible by the user.');
+            $fail(__('app.not_all_playables_accessible'));
         }
     }
 

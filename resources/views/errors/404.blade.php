@@ -1,4 +1,4 @@
 @extends('errors.template')
 
-@section('title', 'Not Found')
-@section('details', $exception->getMessage())
+@section('title', __('app.not_found'))
+@section('details', '')

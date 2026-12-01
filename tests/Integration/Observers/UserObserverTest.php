@@ -34,7 +34,7 @@ class UserObserverTest extends TestCase
             ->for(Album::factory()->for($owningAdmin)->for($artist))
             ->createOne(['path' => '/music/Scanned.mp3']);
 
-        $owningAdmin->delete();
+        $owningAdmin->forceDelete();
 
         self::assertTrue($scannedSong->refresh()->owner->is($otherAdmin));
     }
@@ -56,7 +56,7 @@ class UserObserverTest extends TestCase
             ),
         ));
 
-        $user->delete();
+        $user->forceDelete();
 
         $ownSongs->each($this->assertModelMissing(...));
         $this->assertModelExists($otherSong);
@@ -70,7 +70,7 @@ class UserObserverTest extends TestCase
         $otherPlaylist = create_playlist();
         $ownStation = RadioStation::factory()->for($user)->createOne();
 
-        $user->delete();
+        $user->forceDelete();
 
         $this->assertModelMissing($ownPlaylist);
         $this->assertModelExists($otherPlaylist);
@@ -86,10 +86,9 @@ class UserObserverTest extends TestCase
 
         Event::fake(UserUnsubscribedFromPodcast::class);
 
-        $user->delete();
+        $user->forceDelete();
 
         Event::assertDispatched(UserUnsubscribedFromPodcast::class, static fn (UserUnsubscribedFromPodcast $event): bool => $event->podcast->is(
             $podcast,
         ));
-    }
-}
+    }}

@@ -1,13 +1,13 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
-    <Separator />
-    <MenuItem v-if="allFavorite" @click="undoFavorite">Undo Favorite</MenuItem>
-    <MenuItem v-else @click="favorite">Favorite</MenuItem>
-    <template v-if="standardAlbums.length && allowDownload">
+    <MenuItem @click="play">{{ t('albums.playAll') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('albums.shuffleAll') }}</MenuItem>
+    <Separator v-if="!isAnonymous" />
+    <MenuItem v-if="allFavorite && !isAnonymous" @click="undoFavorite">{{ t('albums.undoFavorite') }}</MenuItem>
+    <MenuItem v-else-if="!isAnonymous" @click="favorite">{{ t('albums.favorite') }}</MenuItem>
+    <template v-if="standardAlbums.length && allowDownload && !isAnonymous">
       <Separator />
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="download">{{ t('albums.download') }}</MenuItem>
     </template>
     <ContextMenuOfflineItem :playables="albumSongs" />
   </ul>
@@ -15,23 +15,26 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, toRef, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { albumStore } from '@/stores/albumStore'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useDownload } from '@/composables/useDownload'
 import { usePlayCollection } from '@/composables/usePlayCollection'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import ContextMenuOfflineItem from '@/components/ui/context-menu/ContextMenuOfflineItem.vue'
 
 const props = defineProps<{ albums: Album[] }>()
 const { albums } = toRefs(props)
 
+const { t } = useI18n()
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { playCollection } = usePlayCollection()
 const { fromAlbums } = useDownload()
-
 const allowDownload = toRef(commonStore.state, 'allows_download')
+
 const allFavorite = computed(() => albums.value.every(album => album.favorite))
 const standardAlbums = computed(() => albums.value.filter(album => !albumStore.isUnknown(album)))
 
@@ -39,7 +42,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchSongsForAlbums(albums.value), {
       shuffle,
-      emptyMessage: 'The albums are empty.',
+      emptyMessage: t('albums.emptySelection'),
     }),
   )
 

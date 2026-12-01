@@ -45,9 +45,10 @@ return [
     ],
 
     'google' => [
+        'enabled' => env('SSO_GOOGLE_ENABLED', true),
         'client_id' => env('SSO_GOOGLE_CLIENT_ID'),
         'client_secret' => env('SSO_GOOGLE_CLIENT_SECRET'),
-        'redirect' => '/auth/google/callback',
+        'redirect' => env('SSO_GOOGLE_REDIRECT_URI'),
         'hd' => env('SSO_GOOGLE_HOSTED_DOMAIN'),
     ],
 

@@ -1,7 +1,7 @@
 <template>
   <form name="create-smart-playlist" class="md:w-[560px]" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>New Smart Playlist</h1>
+      <h1>{{ t('smartPlaylists.newHeading') }}</h1>
     </header>
 
     <main class="flex flex-col">
@@ -18,8 +18,8 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading || !ruleGroups.length" type="submit">Save</Btn>
-      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading || !ruleGroups.length" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -27,6 +27,7 @@
 <script lang="ts" setup>
 import { isEqual } from 'lodash-es'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { CreatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { useRouter } from '@/composables/useRouter'
@@ -45,6 +46,7 @@ const initialRuleGroups = [playlistStore.createEmptySmartPlaylistRuleGroup()]
 
 const ruleGroups = ref<SmartPlaylistRuleGroup[]>(structuredClone(initialRuleGroups))
 
+const { t } = useI18n()
 const { go, url } = useRouter()
 
 const close = () => emit('close')
@@ -59,8 +61,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<CreatePlaylistData>(
   },
   isPristine: (original, current) => isEqual(original, current) && isEqual(ruleGroups.value, initialRuleGroups),
   toast: {
-    loading: 'Creating playlist…',
-    success: (playlist: Playlist) => `Playlist "${playlist.name}" created.`,
+    loading: t('playlists.creating'),
+    success: (playlist: Playlist) => t('playlists.created', { name: playlist.name }),
   },
   onSubmit: async data =>
     await playlistStore.store({

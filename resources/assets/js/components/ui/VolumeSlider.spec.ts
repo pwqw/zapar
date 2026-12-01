@@ -9,8 +9,13 @@ import Component from './VolumeSlider.vue'
 describe('volumeSlider.vue', () => {
   const h = createHarness({
     beforeEach: () => {
-      vi.useFakeTimers()
+      const now = Date.now()
+      vi.useFakeTimers({ now })
+      vi.spyOn(performance, 'now').mockReturnValue(now)
       preferenceStore.volume = 5
+    },
+    afterEach: () => {
+      vi.useRealTimers()
     },
   })
 
