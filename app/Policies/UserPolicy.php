@@ -6,9 +6,13 @@ use App\Enums\Acl\Permission;
 use App\Enums\Acl\Role;
 use App\Facades\License;
 use App\Models\User;
+use App\Repositories\UserRepository;
 
 class UserPolicy
 {
+    public function __construct(
+        private readonly UserRepository $userRepository,
+    ) {}
 
     public function manage(User $currentUser): bool
     {
@@ -51,4 +55,22 @@ class UserPolicy
         // On Plus, every authenticated user can upload to their own library — except Guests,
         // who have no library by design.
         return $currentUser->role !== Role::GUEST;
-    }}
+    }
+
+    private function isWithinScope(User $currentUser, User $target): bool
+    {
+        return (
+            $target->organization_id === $currentUser->organization_id
+            && ($currentUser->role === Role::ADMIN || $target->invited_by_id === $currentUser->id)
+        );
+    }
+
+    private function isNotTheLastAdmin(User $currentUser, User $target): bool
+    {
+        if ($currentUser->role !== Role::ADMIN || $target->role !== Role::ADMIN) {
+            return true;
+        }
+
+        return $this->userRepository->findOldestAdminOtherThan($target) !== null;
+    }
+}

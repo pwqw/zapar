@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Requests\API;
+
+use App\Models\User;
 use Illuminate\Validation\Rule;
 
 /**
@@ -8,6 +10,13 @@ use Illuminate\Validation\Rule;
  */
 class RevokeUserInvitationRequest extends Request
 {
+    public function authorize(): bool
+    {
+        /** @var User $currentUser */
+        $currentUser = $this->user();
+
+        return $currentUser->can('manage', User::class);
+    }
 
     /** @inheritdoc */
     public function rules(): array

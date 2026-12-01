@@ -18,6 +18,7 @@ return [
 
     'invitation_token_invalid' => 'El token de invitación no es válido.',
     'cannot_update_user_prospect' => 'No se puede actualizar un usuario prospecto.',
+    'too_many_pending_invitations' => 'Ya tienes :max invitaciones pendientes. Espera a que las acepten o revoca algunas.',
 
     'demo_action_disabled' => 'Esta acción está desactivada en el modo demo.',
 

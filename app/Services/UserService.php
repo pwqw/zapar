@@ -20,6 +20,15 @@ use SensitiveParameter;
 
 class UserService
 {
+    public function __construct(
+        private readonly UserRepository $repository,
+        private readonly ImageStorage $imageStorage,
+        private readonly OrganizationService $organizationService,
+        private readonly EmailChangeService $emailChangeService,
+        private readonly SecurityNoticeService $securityNoticeService,
+        private readonly TokenManager $tokenManager,
+        private readonly UserProspectGuard $prospectGuard,
+    ) {}
 
     public function createUser(UserCreateData $dto, ?Organization $organization = null, ?User $invitedBy = null): User
     {

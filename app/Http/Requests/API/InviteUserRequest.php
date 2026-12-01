@@ -3,6 +3,7 @@
 namespace App\Http\Requests\API;
 
 use App\Http\Requests\API\Concerns\ValidatesRole;
+use App\Models\User;
 use Illuminate\Validation\Rule;
 
 /**
@@ -11,6 +12,14 @@ use Illuminate\Validation\Rule;
 class InviteUserRequest extends Request
 {
     use ValidatesRole;
+
+    public function authorize(): bool
+    {
+        /** @var User $currentUser */
+        $currentUser = $this->user();
+
+        return $currentUser->can('manage', User::class);
+    }
 
     /**
      * @inheritdoc
