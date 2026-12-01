@@ -1,0 +1,37 @@
+{
+  "embeddedPages": {
+    "tab": "Embedded Pages",
+    "add": "Add Page",
+    "edit": "Edit Page",
+    "remove": "Remove Page",
+    "title": "Page Title",
+    "slug": "URL Slug",
+    "embedUrl": "Embed URL",
+    "backUrl": "Default Back URL",
+    "help": "In Google Docs: File → Share → Publish to web → Embed.",
+    "publicUrl": "Public URL",
+    "saved": "Embedded pages saved.",
+    "empty": "No embedded pages yet.",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "confirmRemove": "Remove this page?",
+    "confirmSave": "Saving replaces the whole list. Continue?",
+    "saveFailed": "Could not save the pages.",
+    "loading": "Loading document…",
+    "notFound": "Page not found",
+    "notFoundHint": "This page is not available.",
+    "missingUrl": "The embed URL is not available.",
+    "loadError": "Could not load the document.",
+    "retry": "Try again",
+    "openInNewTab": "Open in new tab",
+    "back": "Back",
+    "errors": {
+      "required": "This field is required.",
+      "tooLong": "Must be at most 100 characters.",
+      "slugFormat": "Use lowercase letters, numbers and single hyphens.",
+      "slugDuplicate": "This slug is already used.",
+      "urlInvalid": "Enter a valid http(s) URL."
+    }
+  }
+}
