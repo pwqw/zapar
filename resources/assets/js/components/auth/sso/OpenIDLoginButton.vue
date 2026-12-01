@@ -1,19 +1,15 @@
 <template>
-  <button
-    class="opacity-70 hover:opacity-100 flex items-center gap-2 px-3 py-2 border border-k-fg-20 rounded-sm"
-    type="button"
-    @click.prevent="loginWithOpenID"
-  >
+  <Btn variant="neutral" class="inline-flex w-full items-center justify-center gap-2" @click.prevent="loginWithOpenID">
     <img v-if="brandIconUrl" :src="brandIconUrl" :alt="label" class="w-4 h-4" />
     <Icon v-else :icon="faKey" />
     <span class="text-sm">{{ label }}</span>
-  </button>
-</template>
+  </Btn></template>
 
 <script lang="ts" setup>
 import { faKey } from '@fortawesome/free-solid-svg-icons'
 import { useSsoLogin } from '@/composables/useSsoLogin'
 
+import Btn from '@/components/ui/form/Btn.vue'
 import appleLogo from '@/../img/logos/sso/apple.svg'
 import auth0Logo from '@/../img/logos/sso/auth0.svg'
 import autheliaLogo from '@/../img/logos/sso/authelia.svg'

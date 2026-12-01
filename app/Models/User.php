@@ -32,8 +32,12 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
+ * @property ?Carbon $deleted_at
  * @property ?Carbon $deletion_requested_at
  * @property ?Carbon $invitation_accepted_at
+ * @property ?Carbon $last_activity_at
+ * @property bool $is_anonymous
+ * @property bool $verified
  * @property ?Carbon $invited_at
  * @property ?Carbon $two_factor_confirmed_at
  * @property ?User $invitedBy
@@ -50,6 +54,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Organization $organization
  * @property PersonalAccessToken $currentAccessToken
  * @property UserPreferences $preferences
+ * @property ?string $avatar_source
  * @property int $id
  * @property string $email
  * @property string $name
@@ -89,6 +94,7 @@ use Spatie\Permission\Traits\HasRoles;
     'created_at',
     'updated_at',
     'invitation_accepted_at',
+    'deleted_at',
 ])]
 #[Appends(['avatar'])]
 class User extends Authenticatable implements AuditableContract, PasskeyUser
@@ -125,6 +131,10 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'deletion_requested_at' => 'datetime',
+            'invitation_accepted_at' => 'datetime',
+            'is_anonymous' => 'boolean',
+            'verified' => 'boolean',
+            'last_activity_at' => 'datetime',
         ];
     }
 
@@ -190,7 +200,7 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
 
     public function shouldIncludePublicMedia(): bool
     {
-        return $this->isGuest() || $this->preferences->includePublicMedia;
+        return $this->isGuest() || $this->isAnonymous() || $this->preferences->includePublicMedia;
     }
 
     public function subscribedToPodcast(Podcast $podcast): bool

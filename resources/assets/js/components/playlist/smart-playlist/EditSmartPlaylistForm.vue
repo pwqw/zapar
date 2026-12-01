@@ -1,7 +1,7 @@
 <template>
   <form name="edit-smart-playlist" class="md:w-[560px]" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Smart Playlist</h1>
+      <h1>{{ t('smartPlaylists.editHeading') }}</h1>
     </header>
 
     <main class="flex flex-col">
@@ -18,8 +18,8 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading || !ruleGroups.length" type="submit">Save</Btn>
-      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading || !ruleGroups.length" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -27,6 +27,7 @@
 <script lang="ts" setup>
 import { isEqual, pick } from 'lodash-es'
 import { ref, toRaw } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import type { UpdatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
@@ -44,14 +45,16 @@ const { playlist } = props
 
 const ruleGroups = ref<SmartPlaylistRuleGroup[]>(structuredClone(toRaw(playlist.rules)))
 
+const { t } = useI18n()
+
 const close = () => emit('close')
 
 const { data, loading, handleSubmit, maybeClose } = useForm<UpdatePlaylistData>({
   initialValues: { ...pick(playlist, 'name', 'folder_id', 'description', 'cover'), folder_name: null },
   isPristine: (original, current) => isEqual(original, current) && isEqual(ruleGroups.value, playlist.rules),
   toast: {
-    loading: 'Saving playlist…',
-    success: () => `Playlist "${playlist.name}" updated.`,
+    loading: t('playlists.saving'),
+    success: () => t('playlists.updatedNamed', { name: playlist.name }),
   },
   onSubmit: async data => {
     const formData = {

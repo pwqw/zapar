@@ -19,7 +19,13 @@
       <Icon v-else-if="list.is_collaborative" :icon="faUsers" fixed-width />
       <ListMusicIcon v-else :size="16" />
     </template>
-    {{ list.name }}
+    {{
+      isFavoriteList(list)
+        ? $t('sidebar.favorites')
+        : isRecentlyPlayedList(list)
+          ? $t('sidebar.recentlyPlayed')
+          : list.name
+    }}
   </SidebarItem>
 </template>
 

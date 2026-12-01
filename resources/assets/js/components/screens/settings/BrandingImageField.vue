@@ -9,7 +9,7 @@
       <p class="text-[.95rem] text-k-fg-50 text-pretty">
         <slot name="help" />
       </p>
-      <p class="text-[.95rem] text-k-fg-50">Recommended size: 512×512 pixels or larger.</p>
+      <p class="text-[.95rem] text-k-fg-50">{{ t('content.branding.imageSizeHintOrLarger') }}</p>
 
       <div class="mt-3 flex items-center gap-4">
         <label
@@ -23,7 +23,7 @@
             type="file"
             @change="onImageInputChange"
           />
-          <span :id="`${fieldId}-change`">Change</span>
+          <span :id="`${fieldId}-change`">{{ t('content.branding.change') }}</span>
         </label>
         <button
           v-if="hasCustomValue"
@@ -31,7 +31,7 @@
           type="button"
           @click.prevent="removeCustomValue"
         >
-          Reset
+          {{ t('content.branding.reset') }}
         </button>
       </div>
     </div>
@@ -40,12 +40,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useImageFileInput } from '@/composables/useImageFileInput'
 
 const props = defineProps<{ default: string; name: string }>()
 
 const model = defineModel<string>()
 const fieldId = useId()
+const { t } = useI18n()
 let initialValue: typeof model.value
 
 const hasCustomValue = computed(() => model.value && model.value !== props.default)

@@ -41,11 +41,11 @@
         />
         <Btn bordered class="h-8 px-1.5! py-0!" type="button" variant="ghost" @click="applyLink">
           <CheckIcon :size="14" />
-          <span class="sr-only">Apply</span>
+          <span class="sr-only">{{ $t('ui.buttons.apply') }}</span>
         </Btn>
         <Btn v-if="editingExistingLink" class="h-8 px-1.5! py-0!" type="button" variant="ghost" @click="removeLink">
           <UnlinkIcon :size="14" />
-          <span class="sr-only">Remove link</span>
+          <span class="sr-only">{{ $t('ui.richText.removeLink') }}</span>
         </Btn>
       </div>
     </div>
@@ -70,12 +70,15 @@ import {
   UnlinkIcon,
 } from 'lucide-vue-next'
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import Btn from '@/components/ui/form/Btn.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
 
 const props = defineProps<{ label: string }>()
 const html = defineModel<string>({ default: '' })
+
+const { t } = useI18n()
 
 const linkPanel = ref<HTMLElement>()
 const linkInput = ref<InstanceType<typeof TextInput>>()
@@ -191,46 +194,56 @@ const removeLink = () => {
 }
 
 const actions = [
-  { label: 'Bold', icon: BoldIcon, isActive: () => isActive('bold'), run: () => chain().toggleBold().run() },
-  { label: 'Italic', icon: ItalicIcon, isActive: () => isActive('italic'), run: () => chain().toggleItalic().run() },
   {
-    label: 'Underline',
+    label: t('ui.richText.bold'),
+    icon: BoldIcon,
+    isActive: () => isActive('bold'),
+    run: () => chain().toggleBold().run(),
+  },
+  {
+    label: t('ui.richText.italic'),
+    icon: ItalicIcon,
+    isActive: () => isActive('italic'),
+    run: () => chain().toggleItalic().run(),
+  },
+  {
+    label: t('ui.richText.underline'),
     icon: UnderlineIcon,
     isActive: () => isActive('underline'),
     run: () => chain().toggleUnderline().run(),
   },
   {
-    label: 'Strikethrough',
+    label: t('ui.richText.strikethrough'),
     icon: StrikethroughIcon,
     isActive: () => isActive('strike'),
     run: () => chain().toggleStrike().run(),
   },
   {
-    label: 'Heading',
+    label: t('ui.richText.heading'),
     icon: Heading2Icon,
     isActive: () => isActive('heading', { level: 2 }),
     run: () => chain().toggleHeading({ level: 2 }).run(),
   },
   {
-    label: 'Subheading',
+    label: t('ui.richText.subheading'),
     icon: Heading3Icon,
     isActive: () => isActive('heading', { level: 3 }),
     run: () => chain().toggleHeading({ level: 3 }).run(),
   },
   {
-    label: 'Bulleted list',
+    label: t('ui.richText.bulletedList'),
     icon: ListIcon,
     isActive: () => isActive('bulletList'),
     run: () => chain().toggleBulletList().run(),
   },
   {
-    label: 'Numbered list',
+    label: t('ui.richText.numberedList'),
     icon: ListOrderedIcon,
     isActive: () => isActive('orderedList'),
     run: () => chain().toggleOrderedList().run(),
   },
   {
-    label: 'Link',
+    label: t('ui.richText.link'),
     icon: LinkIcon,
     isActive: () => isActive('link'),
     isDisabled: () => !canEditLink(),

@@ -1,7 +1,6 @@
 <?php
 
 namespace Tests\Feature;
-
 use App\Http\Integrations\iTunes\Requests\LookupPodcastRequest;
 use PHPUnit\Framework\Attributes\Test;
 use Saloon\Http\Faking\MockResponse;
@@ -15,10 +14,17 @@ class AddPodcastFromApplePodcastsTest extends TestCase
     {
         Saloon::fake([LookupPodcastRequest::class => MockResponse::make(body: ['resultCount' => 0, 'results' => []])]);
 
+        $user = create_user();
+        $user->syncRoles(Role::USER);
+
         $this
-            ->postAs('api/podcasts', [
-                'url' => 'https://podcasts.apple.com/us/podcast/exclusive/id123',
-            ])
+            ->postAs(
+                'api/podcasts',
+                [
+                    'url' => 'https://podcasts.apple.com/us/podcast/exclusive/id123',
+                ],
+                $user,
+            )
             ->assertUnprocessable()
             ->assertJsonValidationErrorFor('url');
     }

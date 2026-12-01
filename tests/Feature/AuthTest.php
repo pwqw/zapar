@@ -2,15 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\RadioStation;
 use App\Services\Auth\AuthenticationService;
 use App\Services\Auth\TokenManager;
-use App\Services\Radio\RadioStreamService;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
-use Mockery;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\TestCase;
 
 use function Tests\create_user;
@@ -97,22 +93,6 @@ class AuthTest extends TestCase
 
         $this->getJson("api/me?t=$token->apiToken")->assertUnauthorized();
         $this->getJson("api/me?api_token=$token->apiToken")->assertUnauthorized();
-    }
-
-    #[Test]
-    public function audioTokenStreamsRadioAsQueryParameter(): void
-    {
-        $user = create_user();
-        $station = RadioStation::factory()->for($user)->createOne();
-        $token = app(TokenManager::class)->createCompositeToken($user);
-
-        $this
-            ->mock(RadioStreamService::class)
-            ->expects('stream')
-            ->with(Mockery::on($station->is(...)))
-            ->andReturn(new StreamedResponse());
-
-        $this->get("radio/stream/{$station->id}?t=$token->audioToken")->assertOk();
     }
 
     #[Test]

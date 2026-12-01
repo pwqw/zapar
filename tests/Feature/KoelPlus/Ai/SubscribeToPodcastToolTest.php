@@ -11,6 +11,7 @@ use App\Exceptions\UserAlreadySubscribedToPodcastException;
 use App\Models\Podcast;
 use App\Models\User;
 use App\Services\Podcast\PodcastService;
+use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Tools\Request;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
@@ -28,7 +29,10 @@ class SubscribeToPodcastToolTest extends PlusTestCase
     {
         parent::setUp();
 
+        Http::fake(['*' => Http::response('', 200, ['Content-Type' => 'application/rss+xml'])]);
+
         $this->user = create_user();
+        $this->user->syncRoles(Role::USER);
         $this->result = new AiAssistantResult();
 
         app()->instance(AiAssistantResult::class, $this->result);

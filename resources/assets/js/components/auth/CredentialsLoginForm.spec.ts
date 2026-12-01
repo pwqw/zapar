@@ -42,6 +42,14 @@ describe('credentialsLoginForm.vue', () => {
     window.history.replaceState(null, '', '/')
   })
 
+  it('passes the methods slot through to the login card', () => {
+    h.render(Component, { slots: { methods: '<p data-testid="login-methods-slot">Methods</p>' } })
+
+    const slot = screen.getByTestId('login-methods-slot')
+
+    expect(slot.closest('form')).not.toBeNull()
+  })
+
   it('emits loggedIn on successful login', async () => {
     const loginMock = h.mock(authService, 'login')
     const { emitted } = h.render(Component)

@@ -5,73 +5,73 @@
         <template v-if="altPressed">
           <Btn
             v-if="selectedPlayables.length < 2 && filteredPlayables.length"
-            v-koel-tooltip="'Play all. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('ui.tooltips.playAll')"
             variant="highlight"
             class="btn-play-all"
             @click.prevent="playAll"
           >
             <Icon :icon="faPlay" fixed-width />
-            <span class="sr-only">Play</span>
-            All
+            <span class="sr-only">{{ t('ui.buttons.play') }}</span>
+            {{ t('ui.buttons.all') }}
           </Btn>
 
           <Btn
             v-if="selectedPlayables.length > 1"
-            v-koel-tooltip="'Play selected. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('ui.tooltips.playSelected')"
             variant="highlight"
             class="btn-play-selected"
             @click.prevent="playSelected"
           >
             <Icon :icon="faPlay" fixed-width />
-            <span class="sr-only">Play</span>
-            Selected
+            <span class="sr-only">{{ t('ui.buttons.play') }}</span>
+            {{ t('ui.buttons.selected') }}
           </Btn>
         </template>
 
         <template v-else>
           <Btn
             v-if="selectedPlayables.length < 2 && filteredPlayables.length"
-            v-koel-tooltip="'Shuffle all. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('ui.tooltips.shuffleAll')"
             variant="highlight"
             class="btn-shuffle-all"
             data-testid="btn-shuffle-all"
             @click.prevent="shuffle"
           >
             <Icon :icon="faRandom" fixed-width />
-            <span class="sr-only">Shuffle</span>
-            All
+            <span class="sr-only">{{ t('playlists.shuffle') }}</span>
+            {{ t('ui.buttons.all') }}
           </Btn>
 
           <Btn
             v-if="selectedPlayables.length > 1"
-            v-koel-tooltip="'Shuffle selected. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('ui.tooltips.shuffleSelected')"
             variant="highlight"
             class="btn-shuffle-selected"
             data-testid="btn-shuffle-selected"
             @click.prevent="shuffleSelected"
           >
             <Icon :icon="faRandom" fixed-width />
-            <span class="sr-only">Shuffle</span>
-            Selected
+            <span class="sr-only">{{ t('playlists.shuffle') }}</span>
+            {{ t('ui.buttons.selected') }}
           </Btn>
         </template>
 
         <Btn variant="neutral" v-if="showAddToButton" ref="addToButton">
-          {{ showingAddToMenu ? 'Cancel' : 'Add To…' }}
+          {{ showingAddToMenu ? t('form.labels.cancelAddTo') : t('ui.buttons.addTo') }}
         </Btn>
       </BtnGroup>
 
       <BtnGroup v-if="config.clearQueue">
         <Btn v-koel-tooltip variant="neutral" @click.prevent="clearQueue">
           <ListXIcon :size="16" />
-          <span class="sr-only">Clear queue</span>
+          <span class="sr-only">{{ t('ui.tooltips.clearQueue') }}</span>
         </Btn>
       </BtnGroup>
 
       <BtnGroup v-if="config.refresh">
         <Btn variant="neutral" v-if="config.refresh" @click.prevent="refresh">
           <Icon :icon="faRotateRight" fixed-width />
-          <span class="sr-only">Refresh</span>
+          <span class="sr-only">{{ t('ui.buttons.refresh') }}</span>
         </Btn>
       </BtnGroup>
 
@@ -99,6 +99,7 @@ import { ListXIcon } from 'lucide-vue-next'
 import { faPlay, faRandom, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import type { Ref } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { FilteredPlayablesKey, PlayablesKey, SelectedPlayablesKey } from '@/config/symbols'
 import { requireInjection } from '@/utils/helpers'
 
@@ -116,6 +117,7 @@ const emit = defineEmits<{
   (e: 'clear-queue' | 'delete-playlist' | 'refresh'): void
 }>()
 
+const { t } = useI18n()
 const config = toRef(props, 'config')
 
 const [allPlayables] = requireInjection<[Ref<Playable[]>]>(PlayablesKey)

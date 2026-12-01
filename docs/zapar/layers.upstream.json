@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "base": "upstream/master",
+  "seams": {
+    "ability-registry": [
+      "app/Features/Support/AbilityRegistry.php"
+    ],
+    "branding-core": [
+      "app/Values/Branding.php",
+      "resources/assets/js/composables/useBranding.ts"
+    ],
+    "csp-registry": [
+      "app/Features/Support/Csp/CspDirectiveRegistry.php",
+      "app/Http/Middleware/ContentSecurityPolicy.php"
+    ],
+    "feature-discovery-backend": [
+      "bootstrap/providers.php"
+    ],
+    "feature-discovery-frontend": [
+      "resources/assets/js/features/contract.ts",
+      "resources/assets/js/registerHooks.ts"
+    ],
+    "feature-provider": [
+      "app/Features/Support/FeatureServiceProvider.php"
+    ],
+    "hook-api-backend": [
+      "app/Hooks/Action.php",
+      "app/Hooks/Filter.php",
+      "app/Hooks/HookRegistry.php"
+    ],
+    "hook-api-frontend": [
+      "resources/assets/js/components/utils/HookSlot.vue",
+      "resources/assets/js/composables/useHookSlot.ts",
+      "resources/assets/js/config/hooks.ts",
+      "resources/assets/js/hooks.ts",
+      "resources/assets/js/types.d.ts"
+    ],
+    "i18n-core": [
+      "app/Http/Middleware/SetLocaleFromBrowser.php",
+      "resources/assets/js/i18n.ts"
+    ],
+    "resource-field-registry": [
+      "app/Features/Support/Concerns/ProvidesFeatureFields.php",
+      "app/Features/Support/ResourceFieldRegistry.php"
+    ],
+    "seo-registry": [
+      "app/Seo/Contracts/ResolvesSeoMetadata.php",
+      "app/Seo/SeoMetadataRegistry.php",
+      "app/Values/Seo/SeoMetadata.php"
+    ],
+    "settings-registry": [
+      "app/Services/SettingService.php",
+      "app/Settings/Contracts/SettingGroup.php",
+      "app/Settings/SettingGroupRegistry.php"
+    ],
+    "shell-slots": [
+      "resources/assets/js/App.vue",
+      "resources/assets/js/components/album/AlbumContextMenu.vue",
+      "resources/assets/js/components/artist/ArtistContextMenu.vue",
+      "resources/assets/js/components/auth/Auth.vue",
+      "resources/assets/js/components/auth/LoginMethods.vue",
+      "resources/assets/js/components/auth/ResetPasswordForm.vue",
+      "resources/assets/js/components/genre/GenreContextMenu.vue",
+      "resources/assets/js/components/meta/AboutKoelModal.vue",
+      "resources/assets/js/components/meta/SupportKoel.vue",
+      "resources/assets/js/components/playlist/PlaylistContextMenu.vue",
+      "resources/assets/js/components/podcast/PodcastContextMenu.vue",
+      "resources/assets/js/components/radio/RadioStationContextMenu.vue",
+      "resources/assets/js/components/screens/AlbumScreen.vue",
+      "resources/assets/js/components/screens/ArtistScreen.vue",
+      "resources/assets/js/components/screens/EpisodeScreen.vue",
+      "resources/assets/js/components/screens/GenreScreen.vue",
+      "resources/assets/js/components/screens/PlaylistScreen.vue",
+      "resources/assets/js/components/screens/PodcastScreen.vue",
+      "resources/views/base.blade.php"
+    ],
+    "ui-flags": [
+      "app/Features/Support/Enums/UiSurface.php",
+      "app/Features/Support/UiFlagRegistry.php",
+      "resources/assets/js/composables/useUiSurfaces.ts",
+      "resources/assets/js/config/uiSurfaces.ts"
+    ],
+    "ui-regions": [
+      "resources/assets/js/composables/useUiRegions.ts"
+    ]
+  },
+  "layers": [
+    {
+      "index": 0,
+      "ref": "base/zapar",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/00-scaffolding.md",
+        "docs/zapar/features/01-platform.md"
+      ],
+      "requires": [],
+      "note": "Introduce las 15 costuras; su subconjunto genérico es el primer candidato a upstream tras partir la capa."
+    },
+    {
+      "index": 1,
+      "ref": "feat/acl",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/01a-acl.md"
+      ],
+      "requires": [],
+      "note": "ACL coherente, pero aparca AnonymousSessionService en un Auth que nace en 01b."
+    },
+    {
+      "index": 2,
+      "ref": "feat/consent",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/01b-consent.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "settings-registry",
+        "shell-slots"
+      ],
+      "note": "Mezcla consentimiento, puente v9.2 y la columna verified que pertenece a 01f."
+    },
+    {
+      "index": 3,
+      "ref": "feat/anonymous-sessions",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/01c-anonymous.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "shell-slots"
+      ],
+      "note": "Registra en login-form.footer, cuyo host (LoginMethods.vue) no existe hasta la capa 17."
+    },
+    {
+      "index": 4,
+      "ref": "feat/google-sso",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/01d-google-sso.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-provider"
+      ],
+      "note": "Completa Auth; depende del esqueleto de 01b y de routes/web.base.php."
+    },
+    {
+      "index": 5,
+      "ref": "feat/forced-plus",
+      "state": "not-upstreamable",
+      "pages": [
+        "docs/zapar/features/01e-forced-plus.md"
+      ],
+      "requires": [
+        "shell-slots"
+      ],
+      "note": "FORCE_PLUS_LICENSE es política del fork; edita AboutKoelModal en vez de usar un slot."
+    },
+    {
+      "index": 6,
+      "ref": "feat/verified-publishing",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/01f-verified-publishing.md"
+      ],
+      "requires": [],
+      "note": "Modifica la migración verified de 01b y borra un listener de upstream; mover la migración aquí."
+    },
+    {
+      "index": 7,
+      "ref": "feat/encyclopedia",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/02-encyclopedia.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend"
+      ],
+      "note": "Módulo limpio; necesita el filtro ENCYCLOPEDIA_INFO y el provider de la base."
+    },
+    {
+      "index": 8,
+      "ref": "feat/streaming",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/03-streaming.md"
+      ],
+      "requires": [
+        "csp-registry",
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "shell-slots"
+      ],
+      "note": "Reemplaza el proxy de radio de upstream con 6 borrados; rehacer como aditivo."
+    },
+    {
+      "index": 9,
+      "ref": "feat/welcome-message",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/04-welcome-message.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "settings-registry",
+        "shell-slots"
+      ],
+      "note": "Módulo limpio; depende de settings, provider y login.banner."
+    },
+    {
+      "index": 10,
+      "ref": "feat/embedded-pages",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/05-embedded-pages.md"
+      ],
+      "requires": [
+        "csp-registry",
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "settings-registry"
+      ],
+      "note": "Módulo limpio; depende de settings, CSP y del layout/route seam."
+    },
+    {
+      "index": 11,
+      "ref": "feat/branding",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/06-branding.md"
+      ],
+      "requires": [
+        "branding-core",
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "seo-registry",
+        "settings-registry"
+      ],
+      "note": "Extiende Branding VO y useBranding; necesita settings, SEO y provider."
+    },
+    {
+      "index": 12,
+      "ref": "feat/my-songs",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/07-my-songs.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend"
+      ],
+      "note": "Necesita PlayableListContext y los filtros de rutas/screens."
+    },
+    {
+      "index": 13,
+      "ref": "feat/demo-seeders",
+      "state": "not-upstreamable",
+      "pages": [
+        "docs/zapar/features/08-seeders.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-provider",
+        "settings-registry"
+      ],
+      "note": "Datos demo del fork; centraliza hooks de Branding, PromoBanners y RemovePlus."
+    },
+    {
+      "index": 14,
+      "ref": "feat/promo-banners",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/09-promo-banners.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-frontend",
+        "settings-registry",
+        "shell-slots",
+        "ui-regions"
+      ],
+      "note": "Módulo limpio; depende de app.top, about.version.footer, footer.bar y FOOTER_BAR."
+    },
+    {
+      "index": 15,
+      "ref": "feat/remove-plus",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/10-remove-plus.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "settings-registry",
+        "ui-flags"
+      ],
+      "note": "Módulo limpio; depende de UiFlagRegistry y settings."
+    },
+    {
+      "index": 16,
+      "ref": "feat/share-metadata",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/11-share-metadata.md"
+      ],
+      "requires": [
+        "csp-registry",
+        "feature-discovery-backend",
+        "feature-discovery-frontend",
+        "feature-provider",
+        "hook-api-backend",
+        "hook-api-frontend",
+        "seo-registry",
+        "shell-slots"
+      ],
+      "note": "Necesita SEO, resource slots, RESOURCE_CAN_BE_SHARED y providers."
+    },
+    {
+      "index": 17,
+      "ref": "feat/login-cover",
+      "state": "needs-recut",
+      "pages": [
+        "docs/zapar/features/12-login-cover.md"
+      ],
+      "requires": [
+        "feature-discovery-frontend",
+        "hook-api-frontend",
+        "shell-slots"
+      ],
+      "note": "Añade LoginMethods.vue (host de 01c) y toca SSO central; no es solo la portada."
+    }
+  ]
+}

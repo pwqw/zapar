@@ -3,7 +3,7 @@
     <section
       v-if="isLyricsOverlayOpen && songWithLyrics"
       ref="overlay"
-      aria-label="Lyrics"
+      :aria-label="$t('ui.tooltips.lyrics')"
       class="lyrics-overlay fixed inset-0 z-10 flex flex-col overflow-hidden bg-k-bg text-k-fg"
       tabindex="-1"
     >

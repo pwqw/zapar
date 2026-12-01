@@ -7,7 +7,7 @@
     class="text-base text-white border border-transparent bg-k-primary px-3.5 py-2 rounded-md cursor-pointer"
     type="button"
   >
-    <slot>Click me</slot>
+    <slot>{{ $t('buttons.clickMe') }}</slot>
   </button>
   <a
     v-else
@@ -16,7 +16,7 @@
     :data-size="size"
     class="text-base text-white border border-transparent bg-k-primary px-3.5 py-2 rounded-md cursor-pointer"
   >
-    <slot>Click me</slot>
+    <slot>{{ $t('buttons.clickMe') }}</slot>
   </a>
 </template>
 

@@ -15,6 +15,7 @@ final readonly class UserUpdateData
         #[SensitiveParameter]
         ?string $plainTextPassword,
         public ?Role $role,
+        public ?bool $verified,
         public ?AvatarUpdateData $avatar,
     ) {
         $this->password = $plainTextPassword === '' ? null : $plainTextPassword;
@@ -26,6 +27,7 @@ final readonly class UserUpdateData
         #[SensitiveParameter]
         ?string $plainTextPassword = null,
         ?Role $role = null,
+        ?bool $verified = null,
         ?AvatarUpdateData $avatar = null,
     ): self {
         return new self(
@@ -33,6 +35,7 @@ final readonly class UserUpdateData
             email: $email,
             plainTextPassword: $plainTextPassword,
             role: $role,
+            verified: $verified,
             avatar: $avatar,
         );
     }

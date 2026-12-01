@@ -1,7 +1,6 @@
 <?php
 
 namespace Tests\Feature;
-
 use App\Http\Resources\UserProspectResource;
 use App\Mail\UserInvite;
 use App\Models\Organization;
@@ -69,14 +68,18 @@ class UserInvitationTest extends TestCase
     }
 
     #[Test]
-    public function nonAdminCannotInvite(): void
+    public function userWithoutManageUsersAbilityCannotInvite(): void
     {
         Mail::fake();
 
-        $this->postAs('api/invitations', [
-            'emails' => ['foo@bar.io', 'bar@baz.ai'],
-            'role' => 'user',
-        ])->assertForbidden();
+        $this->postAs(
+            'api/invitations',
+            [
+                'emails' => ['foo@bar.io', 'bar@baz.ai'],
+                'role' => 'user',
+            ],
+            create_guest(),
+        )->assertForbidden();
 
         Mail::assertNothingQueued();
     }
@@ -104,6 +107,8 @@ class UserInvitationTest extends TestCase
             'token' => $prospect->invitation_token,
             'name' => 'Bruce Dickinson',
             'password' => 'SuperSecretPassword',
+            'accept_terms' => true,
+            'accept_privacy' => true,
         ])->assertNotFound();
 
         self::assertTrue($prospect->refresh()->is_prospect);
@@ -120,11 +125,11 @@ class UserInvitationTest extends TestCase
     }
 
     #[Test]
-    public function nonAdminCannotRevoke(): void
+    public function userWithoutManageUsersAbilityCannotRevoke(): void
     {
         $prospect = self::createProspect();
 
-        $this->deleteAs('api/invitations', ['email' => $prospect->email])->assertForbidden();
+        $this->deleteAs('api/invitations', ['email' => $prospect->email], create_guest())->assertForbidden();
 
         $this->assertModelExists($prospect);
     }
@@ -142,6 +147,9 @@ class UserInvitationTest extends TestCase
     #[Test]
     public function accept(): void
     {
+        Setting::set('legal_terms_url', '/terms');
+        Setting::set('legal_privacy_url', '/privacy');
+
         $prospect = self::createProspect();
 
         $this
@@ -149,6 +157,8 @@ class UserInvitationTest extends TestCase
                 'token' => $prospect->invitation_token,
                 'name' => 'Bruce Dickinson',
                 'password' => 'SuperSecretPassword',
+                'accept_terms' => true,
+                'accept_privacy' => true,
             ])
             ->assertSuccessful()
             ->assertJsonStructure(['token', 'audio-token']);
@@ -160,7 +170,12 @@ class UserInvitationTest extends TestCase
 
     private static function createProspect(): User
     {
-        return User::factory()->for(create_admin(), 'invitedBy')->createOne([
+        return self::createProspectFor(create_admin());
+    }
+
+    private static function createProspectFor(User $invitor): User
+    {
+        return User::factory()->for($invitor, 'invitedBy')->createOne([
             'invitation_token' => Str::uuid()->toString(),
             'invited_at' => now(),
         ]);

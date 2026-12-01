@@ -20,6 +20,7 @@ use Tests\Concerns\AssertsArraySubset;
 use Tests\Concerns\CreatesApplication;
 use Tests\Concerns\MakesHttpRequests;
 use Tests\Fakes\FakeNetwork;
+use Tests\Support\TestDatabaseGuard;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -37,7 +38,14 @@ abstract class TestCase extends BaseTestCase
 
     public function setUp(): void
     {
+        set_time_limit(0);
+
         parent::setUp();
+
+        // Safety net: a test run must never touch a real database, or a careless invocation could wipe development data.
+        $connection = (string) config('database.default');
+
+        TestDatabaseGuard::assertAllows($connection, config("database.connections.{$connection}.database"));
 
         License::swap($this->app->make(CommunityLicenseService::class));
         $this->app->instance(Network::class, new FakeNetwork());
@@ -61,6 +69,8 @@ abstract class TestCase extends BaseTestCase
 
     protected function tearDown(): void
     {
+        set_time_limit(0);
+
         File::swap($this->fileSystem);
         self::destroySandbox();
         MediaBrowser::clearCache();

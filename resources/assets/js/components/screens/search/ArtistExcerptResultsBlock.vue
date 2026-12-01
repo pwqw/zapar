@@ -1,6 +1,6 @@
 <template>
   <SearchResultBlock>
-    <template #header>Artists</template>
+    <template #header>{{ $t('screens.artists') }}</template>
 
     <Carousel>
       <template v-if="searching">
@@ -9,13 +9,14 @@
       <template v-else-if="artists.length">
         <ArtistCard v-for="artist in artists" :key="artist.id" :artist />
       </template>
-      <p v-else class="text-k-fg-50">None found.</p>
+      <p v-else class="text-k-fg-50">{{ t('emptyStates.searchArtistsEmpty') }}</p>
     </Carousel>
   </SearchResultBlock>
 </template>
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import ArtistCard from '@/components/artist/ArtistCard.vue'
 import ArtistCardSkeleton from '@/components/ui/album-artist/ArtistAlbumCardSkeleton.vue'
@@ -27,5 +28,6 @@ const props = withDefaults(defineProps<{ artists?: Artist[]; searching?: boolean
   searching: false,
 })
 
+const { t } = useI18n()
 const { artists, searching } = toRefs(props)
 </script>

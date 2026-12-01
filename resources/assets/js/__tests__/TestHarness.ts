@@ -5,7 +5,10 @@ import userEvent from '@testing-library/user-event'
 import type { UserEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, vi } from 'vite-plus/test'
 import { defineComponent, nextTick, shallowRef } from 'vue'
+import { createI18n } from 'vue-i18n'
 import factory from '@/__tests__/factory'
+import en from '@/locales/en.json'
+import es from '@/locales/es.json'
 import { DialogBoxStub, MessageToasterStub, OverlayStub } from '@/__tests__/stubs'
 import { commonStore } from '@/stores/commonStore'
 import { userStore } from '@/stores/userStore'
@@ -17,6 +20,35 @@ import { noop } from '@/utils/helpers'
 import { deepMerge, setPropIfNotExists } from '@/__tests__/utils'
 import { eventBus } from '@/utils/eventBus'
 import { cache } from '@/services/cache'
+
+const LOCALE_IN_PATH = /\/locales\/([^/]+)\.json$/
+
+const featureCatalogs = import.meta.glob<Record<string, unknown>>('@/features/*/locales/*.json', {
+  eager: true,
+  import: 'default',
+})
+
+const featureCatalogsByLocale = Object.entries(featureCatalogs).reduce<Record<string, Record<string, unknown>>>(
+  (catalogs, [path, catalog]) => {
+    const locale = path.match(LOCALE_IN_PATH)?.[1]
+
+    if (locale) {
+      catalogs[locale] = deepMerge(catalogs[locale] ?? {}, catalog) as Record<string, unknown>
+    }
+
+    return catalogs
+  },
+  {},
+)
+
+const testI18n = createI18n({
+  legacy: false,
+  locale: 'en',
+  fallbackLocale: 'en',
+  warnHtmlInMessage: 'off',
+  globalInjection: true,
+  messages,
+})
 
 class TestHarness {
   public router: Router
@@ -124,6 +156,7 @@ class TestHarness {
       deepMerge(
         {
           global: {
+            plugins: [testI18n],
             directives: {
               'koel-focus': {},
               'koel-tooltip': {},
@@ -144,6 +177,7 @@ class TestHarness {
   public async withPlusEdition(cb: Closure) {
     commonStore.state.koel_plus = {
       active: true,
+      forced: false,
       short_key: '****-XXXX',
       customer_name: 'John Doe',
       customer_email: 'Koel Plus',
@@ -153,6 +187,7 @@ class TestHarness {
 
     commonStore.state.koel_plus = {
       active: false,
+      forced: false,
       short_key: '',
       customer_name: '',
       customer_email: '',

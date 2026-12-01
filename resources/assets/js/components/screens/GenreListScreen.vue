@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed" :disabled="loading">
-        Genres
+        {{ t('screens.genres') }}
 
         <template #controls>
           <div class="flex gap-2">
@@ -18,7 +18,7 @@
               v-koel-tooltip
               :disabled="loading"
               class="px-3.5 py-2 border rounded-md border-k-fg-10 disabled:opacity-50"
-              title="Reload"
+              :title="t('misc.reload')"
               type="button"
               @click.prevent="fetchGenres"
             >
@@ -33,7 +33,7 @@
       <template #icon>
         <GuitarIcon :size="96" />
       </template>
-      No genres found.
+      {{ t('screens.noGenresFound') }}
       <EmptyLibraryHint />
     </ScreenEmptyState>
 
@@ -52,7 +52,13 @@
         />
       </TransitionGroup>
 
-      <ul v-else class="flex flex-wrap items-center gap-2.5" role="status" aria-busy="true" aria-label="Loading">
+      <ul
+        v-else
+        class="flex flex-wrap items-center gap-2.5"
+        role="status"
+        aria-busy="true"
+        :aria-label="t('misc.loading')"
+      >
         <GenreCardSkeleton v-for="(width, index) in skeletonWidths" :key="index" :width />
       </ul>
     </template>
@@ -63,6 +69,7 @@
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { GuitarIcon } from 'lucide-vue-next'
 import { computed, onMounted, provide, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { commonStore } from '@/stores/commonStore'
 import { genreStore } from '@/stores/genreStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -81,6 +88,7 @@ import ListFilter from '@/components/ui/ListFilter.vue'
 import GenreListSorter from '@/components/genre/GenreListSorter.vue'
 import EmptyLibraryHint from '@/components/ui/EmptyLibraryHint.vue'
 
+const { t } = useI18n()
 const { handleHttpError } = useErrorHandler()
 
 const genres = ref<Genre[]>([])

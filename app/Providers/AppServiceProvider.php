@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\Acl\Role;
+use App\Features\Support\AbilityRegistry;
+use App\Features\Support\ResourceFieldRegistry;
+use App\Features\Support\UiFlagRegistry;
 use App\Hooks\Action;
 use App\Hooks\HookRegistry;
 use App\Models\Album;
@@ -15,6 +18,10 @@ use App\Models\Podcast;
 use App\Models\RadioStation;
 use App\Models\Song;
 use App\Models\User;
+use App\Services\Backup\Contracts\BackupDumper;
+use App\Services\Backup\Contracts\BackupVerifier;
+use App\Services\Backup\GzipBackupVerifier;
+use App\Services\Backup\ProcessBackupDumper;
 use App\Services\Contracts\Encyclopedia;
 use App\Services\DotenvEditor;
 use App\Services\Geolocation\Contracts\GeolocationService;
@@ -28,6 +35,7 @@ use App\Services\License\LicenseService;
 use App\Services\Scanners\Contracts\ScannerCacheStrategy as ScannerCacheStrategyContract;
 use App\Services\Scanners\ScannerCacheStrategy;
 use App\Services\Scanners\ScannerNoCacheStrategy;
+use App\Settings\SettingGroupRegistry;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -123,6 +131,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(HookRegistry::class);
+        $this->app->singleton(AbilityRegistry::class);
+        $this->app->singleton(ResourceFieldRegistry::class);
+        $this->app->singleton(UiFlagRegistry::class);
+        $this->app->singleton(SettingGroupRegistry::class);
+
+        $this->app->bind(BackupDumper::class, ProcessBackupDumper::class);
+        $this->app->bind(BackupVerifier::class, GzipBackupVerifier::class);
 
         Passkeys::ignoreRoutes();
         Passkeys::useUserModel(User::class);
@@ -136,7 +151,13 @@ class AppServiceProvider extends ServiceProvider
     private static function enableOnDeleteCascadeForSqliteConnections(DatabaseManager $db): void
     {
         if ($db->connection() instanceof SQLiteConnection) {
-            $db->statement($db->raw('PRAGMA foreign_keys = ON')->getValue($db->getQueryGrammar()));
+            try {
+                $db->statement($db->raw('PRAGMA foreign_keys = ON')->getValue($db->getQueryGrammar()));
+            } catch (\Exception) {
+                // The connection may not be ready during test initialization. The pragma is
+                // connection-scoped, so a later connection sets it when the database is used.
+                return;
+            }
         }
     }
 

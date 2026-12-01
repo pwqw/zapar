@@ -1,6 +1,6 @@
 <template>
   <FormRow>
-    <template #label>Role</template>
+    <template #label>{{ t('users.role') }}</template>
     <SelectBox v-model="value" name="role" required>
       <option v-for="{ id, label } in assignableRoles" :key="id" :value="id">{{ label }}</option>
     </SelectBox>
@@ -14,11 +14,13 @@ import { commonStore } from '@/stores/commonStore'
 
 import FormRow from '@/components/ui/form/FormRow.vue'
 import SelectBox from '@/components/ui/form/SelectBox.vue'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(defineProps<{ modelValue?: Role }>(), { modelValue: 'user' })
 const emit = defineEmits<{ (e: 'update:modelValue', value: Role): void }>()
 
 const assignableRoles = toRef(commonStore.state, 'assignable_roles')
+const { t } = useI18n()
 
 const value = computed({
   get: () => props.modelValue,

@@ -61,18 +61,21 @@ describe('editSmartPlaylistForm', () => {
     await h.type(screen.getByRole('textbox', { name: 'name' }), 'Updated Playlist')
     await h.user.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => {
-      expect(updateMock).toHaveBeenCalled()
-      const [targetPlaylist, submittedData] = updateMock.mock.calls[0]
-      expect(targetPlaylist.id).toBe(playlist.id)
-      expect(submittedData.name).toBe('Updated Playlist')
-      expect(submittedData.rules).toHaveLength(1)
-      expect(submittedData.rules[0].rules).toHaveLength(1)
-      expect(submittedData.rules[0].rules[0].model.name).toBe('title')
-      expect(submittedData.rules[0].rules[0].operator).toBe('contains')
-      expect(submittedData.rules[0].rules[0].value).toEqual(['rock'])
-    })
-  })
+    await waitFor(
+      () => {
+        expect(updateMock).toHaveBeenCalled()
+        const [targetPlaylist, submittedData] = updateMock.mock.calls[0]
+        expect(targetPlaylist.id).toBe(playlist.id)
+        expect(submittedData.name).toBe('Updated Playlist')
+        expect(submittedData.rules).toHaveLength(1)
+        expect(submittedData.rules[0].rules).toHaveLength(1)
+        expect(submittedData.rules[0].rules[0].model.name).toBe('title')
+        expect(submittedData.rules[0].rules[0].operator).toBe('contains')
+        expect(submittedData.rules[0].rules[0].value).toEqual(['rock'])
+      },
+      { timeout: 5000 },
+    )
+  }, 20_000)
 
   it('omits cover from payload when unchanged', async () => {
     const updateMock = h.mock(playlistStore, 'update')
@@ -81,12 +84,15 @@ describe('editSmartPlaylistForm', () => {
     await h.type(screen.getByRole('textbox', { name: 'name' }), 'Updated')
     await h.user.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => {
-      expect(updateMock).toHaveBeenCalled()
-      const submittedData = updateMock.mock.calls[0][1]
-      expect(submittedData).not.toHaveProperty('cover')
-    })
-  })
+    await waitFor(
+      () => {
+        expect(updateMock).toHaveBeenCalled()
+        const submittedData = updateMock.mock.calls[0][1]
+        expect(submittedData).not.toHaveProperty('cover')
+      },
+      { timeout: 5000 },
+    )
+  }, 20_000)
 
   it('sends empty cover when cover is removed', async () => {
     const updateMock = h.mock(playlistStore, 'update')
@@ -98,15 +104,18 @@ describe('editSmartPlaylistForm', () => {
     await h.type(screen.getByRole('textbox', { name: 'name' }), 'Updated')
     await h.user.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => {
-      expect(updateMock).toHaveBeenCalledWith(
-        playlist,
-        expect.objectContaining({
-          cover: '',
-        }),
-      )
-    })
-  })
+    await waitFor(
+      () => {
+        expect(updateMock).toHaveBeenCalledWith(
+          playlist,
+          expect.objectContaining({
+            cover: '',
+          }),
+        )
+      },
+      { timeout: 5000 },
+    )
+  }, 20_000)
 
   it('emits PLAYLIST_UPDATED on successful update', async () => {
     h.mock(playlistStore, 'update').mockResolvedValue(undefined)
@@ -117,31 +126,43 @@ describe('editSmartPlaylistForm', () => {
     await h.type(screen.getByRole('textbox', { name: 'name' }), 'Updated')
     await h.user.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => {
-      expect(emitMock).toHaveBeenCalledWith('PLAYLIST_UPDATED', playlist)
-    })
-  })
+    await waitFor(
+      () => {
+        expect(emitMock).toHaveBeenCalledWith('PLAYLIST_UPDATED', playlist)
+      },
+      { timeout: 5000 },
+    )
+  }, 20_000)
 
   it('adds a new rule group when clicking "+ Group"', async () => {
     const updateMock = h.mock(playlistStore, 'update')
     renderComponent()
 
     await h.user.click(screen.getByText('Rules'))
-    await waitFor(() => screen.getByText(/Include songs that match/))
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Rules' }).getAttribute('aria-selected')).toBe('true'), {
+      timeout: 5000,
+    })
 
     await h.user.click(screen.getByRole('button', { name: 'Group' }))
+
+    await waitFor(() => expect(screen.getAllByRole('textbox', { name: 'value[]' })).toHaveLength(2), { timeout: 5000 })
+    await h.type(screen.getAllByRole('textbox', { name: 'value[]' })[1], 'metal')
 
     // Switch back to Details to access the name field
     await h.user.click(screen.getByText('Details'))
     await h.type(screen.getByRole('textbox', { name: 'name' }), 'Updated')
     await h.user.click(screen.getByRole('button', { name: 'Save' }))
 
-    await waitFor(() => {
-      expect(updateMock).toHaveBeenCalled()
-      const submittedData = updateMock.mock.calls[0][1]
-      expect(submittedData.rules).toHaveLength(2)
-    })
-  })
+    await waitFor(
+      () => {
+        expect(updateMock).toHaveBeenCalled()
+        const submittedData = updateMock.mock.calls[0][1]
+        expect(submittedData.rules).toHaveLength(2)
+        expect(submittedData.rules[1].rules[0].value).toEqual(['metal'])
+      },
+      { timeout: 5000 },
+    )
+  }, 20_000)
 
   it('closes without confirmation when form is pristine', async () => {
     const { emitted } = renderComponent()

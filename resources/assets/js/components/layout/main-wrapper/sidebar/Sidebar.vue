@@ -46,6 +46,8 @@ import { useLocalStorage } from '@/composables/useLocalStorage'
 import { useRouter } from '@/composables/useRouter'
 import { usePolicies } from '@/composables/usePolicies'
 import { useHookSlot } from '@/composables/useHookSlot'
+import { useUiSurfaces } from '@/composables/useUiSurfaces'
+import { UiSurface } from '@/config/uiSurfaces'
 
 import BtnUpgradeToPlus from '@/components/koel-plus/BtnUpgradeToPlus.vue'
 import SidebarBrand from '@/components/layout/main-wrapper/sidebar/SidebarBrand.vue'
@@ -60,6 +62,7 @@ const { onRouteChanged } = useRouter()
 const { currentUserCan } = usePolicies()
 const { isPlus } = useKoelPlus()
 const { get: lsGet, set: lsSet } = useLocalStorage()
+const { isVisible } = useUiSurfaces()
 
 const mobileShowing = ref(false)
 const searchFocused = ref(false)
@@ -137,7 +140,9 @@ onBeforeUnmount(() => {
   clearCollapseTimer()
 })
 
-const canUpgradeToPlus = computed(() => !isPlus.value && currentUserCan.manageSettings())
+const canUpgradeToPlus = computed(
+  () => !isPlus.value && currentUserCan.manageSettings() && isVisible(UiSurface.PLUS_UPGRADE),
+)
 
 const footerItems = useHookSlot('sidebar.footer')
 

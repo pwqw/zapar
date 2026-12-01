@@ -10,7 +10,7 @@
       :aria-valuemax="durationSeconds"
       :aria-valuenow="positionSeconds"
       :aria-valuetext="positionText"
-      aria-label="Seek"
+      :aria-label="t('ui.tooltips.seek')"
       aria-valuemin="0"
       class="hit-area"
       role="slider"
@@ -56,10 +56,13 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { getActiveMedia, playback } from '@/services/playbackManager'
 import { secondsToHis } from '@/utils/formatters'
 
 import ProgressTimeTip from '@/components/layout/app-footer/ProgressTimeTip.vue'
+
+const { t } = useI18n()
 
 const progress = ref(0)
 const bufferProgress = ref(0)
@@ -77,7 +80,12 @@ const TOTAL_TIP_CLEARANCE_PX = 100
 const nearsTotalTip = (percent: number) =>
   (hoveredTrackRect.value!.width * (100 - percent)) / 100 < TOTAL_TIP_CLEARANCE_PX
 
-const positionText = computed(() => `${secondsToHis(positionSeconds.value)} of ${secondsToHis(durationSeconds.value)}`)
+const positionText = computed(() =>
+  t('misc.positionOfDuration', {
+    position: secondsToHis(positionSeconds.value),
+    duration: secondsToHis(durationSeconds.value),
+  }),
+)
 
 const updateProgress = () => {
   const media = getActiveMedia()

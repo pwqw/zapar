@@ -18,6 +18,7 @@ const initialState = {
   current_version: '',
   koel_plus: {
     active: false,
+    forced: false,
     short_key: null as string | null,
     customer_name: null as string | null,
     customer_email: null as string | null,
@@ -51,6 +52,7 @@ const initialState = {
   } as QueueState,
   supports_batch_downloading: false,
   supports_transcoding: false,
+  ui: {} as Record<string, boolean>,
   dir_separator: '/',
   current_theme: null! as Theme,
 }

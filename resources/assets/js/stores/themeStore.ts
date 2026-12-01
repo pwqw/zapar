@@ -5,7 +5,7 @@ import { preferenceStore as preferences } from '@/stores/preferenceStore'
 import { http } from '@/services/http'
 import themes from '@/config/themes'
 import { cache } from '@/services/cache'
-import { pickReadableTextColor } from '@/utils/color'
+import { accessibleHighlightColor, pickReadableTextColor } from '@/utils/color'
 
 export interface ThemeData {
   name: string
@@ -79,14 +79,26 @@ export const themeStore = {
     const properties = { ...this.defaultProperties, ...(theme.properties ?? {}) }
 
     for (const key in properties) {
+      if (key === '--color-highlight' && this.brandAccentColor) {
+        continue
+      }
+
       document.body.style.setProperty(key, properties[key]) // overriding :root
     }
+
+    this.applyBrandAccent()
 
     preferences.theme = theme.id
   },
 
   setCoverColors(colors: { background: string; highlight: string } | null) {
     document.body.style.setProperty('--color-bg', colors?.background ?? this.defaultProperties['--color-bg'] ?? '')
+
+    if (this.brandAccentColor) {
+      this.applyBrandAccent()
+      return
+    }
+
     document.body.style.setProperty(
       '--color-highlight',
       colors?.highlight ?? this.defaultProperties['--color-highlight'] ?? '',

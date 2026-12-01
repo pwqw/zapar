@@ -49,5 +49,4 @@ class HelperTest extends TestCase
         config(['app.url' => 'https://music.example.com/koel', 'koel.clean_urls.enabled' => true]);
 
         self::assertSame('https://music.example.com/koel/albums/123', client_url('albums/123'));
-    }
-}
+    }}

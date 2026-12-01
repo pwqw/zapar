@@ -3,7 +3,6 @@
 /** @noinspection PhpIncompatibleReturnTypeInspection */
 
 namespace App\Repositories;
-
 use App\Enums\Acl\Role as RoleEnum;
 use App\Models\Organization;
 use App\Models\User;
@@ -58,9 +57,21 @@ class UserRepository extends Repository
     }
 
     /** @return Collection<int, User> */
-    public function getAllInOrganization(Organization $organization): Collection
+    public function getManageableInOrganization(User $viewer): Collection
     {
-        return User::query()->where('organization_id', $organization->id)->get();
+        return User::query()
+            ->where('organization_id', $viewer->organization_id)
+            ->whereNotAnonymous()
+            ->when($viewer->role !== RoleEnum::ADMIN, static fn (UserBuilder $query): UserBuilder => $query->where(
+                'invited_by_id',
+                $viewer->id,
+            ))
+            ->get();
+    }
+
+    public function countPendingInvitationsBy(User $invitor): int
+    {
+        return User::query()->where('invited_by_id', $invitor->id)->whereNotNull('invitation_token')->count();
     }
 
     public function findOneBySubsonicApiKeyHash(#[SensitiveParameter] string $hash): ?User
@@ -70,13 +81,10 @@ class UserRepository extends Repository
 
     public function findOneBySso(SsoUser $ssoUser): ?User
     {
-        // we prioritize the SSO ID over the email address but still resort to the latter
-        return (
-            User::query()->firstWhere([
-                'sso_id' => $ssoUser->id,
-                'sso_provider' => $ssoUser->provider,
-            ]) ?? $this->findOneByEmail($ssoUser->email)
-        );
+        return User::query()->firstWhere([
+            'sso_id' => $ssoUser->id,
+            'sso_provider' => $ssoUser->provider,
+        ]);
     }
 
     public function getOneLockedForUpdate(int $id): User

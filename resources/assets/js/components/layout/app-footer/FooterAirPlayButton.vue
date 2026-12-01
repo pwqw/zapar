@@ -1,7 +1,9 @@
 <template>
   <FooterBtn v-if="isTargetAvailable" :class="{ wireless: isPlayingWirelessly }" @click.prevent="showTargetPicker">
     <AirplayIcon :size="16" />
-    <span class="sr-only">{{ isPlayingWirelessly ? 'Playing on AirPlay' : 'AirPlay' }}</span>
+    <span class="sr-only">{{
+      isPlayingWirelessly ? $t('ui.buttons.playingOnAirPlay') : $t('ui.buttons.airPlay')
+    }}</span>
   </FooterBtn>
 </template>
 

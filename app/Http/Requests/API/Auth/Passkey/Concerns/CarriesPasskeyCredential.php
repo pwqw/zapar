@@ -26,7 +26,7 @@ trait CarriesPasskeyCredential
         try {
             return WebAuthn::fromJson(json_encode($this->input('credential')) ?: '{}', PublicKeyCredential::class);
         } catch (Throwable) {
-            throw ValidationException::withMessages(['credential' => 'Invalid passkey credential.']);
+            throw ValidationException::withMessages(['credential' => __('app.invalid_passkey_credential')]);
         }
     }
 }

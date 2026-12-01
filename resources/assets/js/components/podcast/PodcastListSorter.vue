@@ -3,6 +3,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import BasicListSorter from '@/components/ui/BasicListSorter.vue'
 
 withDefaults(
@@ -18,11 +19,13 @@ withDefaults(
 
 const emit = defineEmits<{ (e: 'sort', field: PodcastListSortField, order: SortOrder): void }>()
 
+const { t } = useI18n()
+
 const items: { label: string; field: PodcastListSortField }[] = [
-  { label: 'Last Played', field: 'last_played_at' },
-  { label: 'Subscribed', field: 'subscribed_at' },
-  { label: 'Title', field: 'title' },
-  { label: 'Author', field: 'author' },
+  { label: t('podcasts.sortFields.lastPlayed'), field: 'last_played_at' },
+  { label: t('podcasts.sortFields.subscribed'), field: 'subscribed_at' },
+  { label: t('podcasts.sortFields.title'), field: 'title' },
+  { label: t('podcasts.sortFields.author'), field: 'author' },
 ]
 
 const sort = (field: PodcastListSortField, order: SortOrder) => emit('sort', field, order)

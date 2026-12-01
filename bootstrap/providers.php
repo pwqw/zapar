@@ -16,6 +16,15 @@ use Laravel\Scout\ScoutServiceProvider;
 use OwenIt\Auditing\AuditingServiceProvider;
 use TeamTNT\Scout\TNTSearchScoutServiceProvider;
 
+$featureProviders = array_map(
+    static fn (string $path): string => sprintf('App\\Features\\%s\\FeatureServiceProvider', basename(dirname($path))),
+    glob(__DIR__ . '/../app/Features/*/FeatureServiceProvider.php') ?: [],
+);
+
+$isConcreteProvider = static fn (string $provider): bool => !(new \ReflectionClass($provider))->isAbstract();
+
+$featureProviders = array_values(array_filter($featureProviders, $isConcreteProvider));
+
 return [
     ImageServiceProvider::class,
 
@@ -34,4 +43,6 @@ return [
     MacroProvider::class,
     LicenseServiceProvider::class,
     SocialiteServiceProvider::class,
+
+    ...$featureProviders,
 ];

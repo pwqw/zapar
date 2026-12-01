@@ -21,6 +21,7 @@ trait AssertsFlatQueryCount
         $queriesWithFewRecords = self::countQueries($makeRequest);
 
         $createRecords(8);
+        $makeRequest()->assertOk();
         $queriesWithManyRecords = self::countQueries($makeRequest);
 
         self::assertSame(

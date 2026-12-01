@@ -30,17 +30,17 @@ class HasAudioContentType implements ValidationRule
         try {
             $contentType = $this->resolveContentType($url);
         } catch (UnsafeUrlException) {
-            $fail('The :attribute must point to a public URL.');
+            $fail(__('app.attribute_must_point_to_public_url'));
 
             return;
         } catch (Throwable) {
-            $fail("The $attribute couldn't be reached.");
+            $fail(__('app.attribute_could_not_be_reached'));
 
             return;
         }
 
         if (!$contentType || !Str::startsWith($contentType, 'audio/')) {
-            $fail("The $attribute doesn't look like a valid radio station URL.");
+            $fail(__('app.attribute_doesnt_look_like_radio_station'));
         }
     }
 

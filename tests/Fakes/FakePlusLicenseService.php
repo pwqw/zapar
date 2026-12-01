@@ -21,7 +21,7 @@ class FakePlusLicenseService implements LicenseServiceInterface
 
     public function getStatus(bool $checkCache = true): LicenseStatus
     {
-        throw MethodNotImplementedException::method(__METHOD__);
+        return LicenseStatus::noLicense();
     }
 
     public function isPlus(): bool
@@ -32,5 +32,4 @@ class FakePlusLicenseService implements LicenseServiceInterface
     public function isCommunity(): bool
     {
         return false;
-    }
-}
+    }}

@@ -102,7 +102,26 @@ class ArtistBuilder extends FavoriteableBuilder
     public function accessible(): self
     {
         if (License::isCommunity()) {
-            return $this;
+            if (!$this->user?->isAnonymous()) {
+                return $this;
+            }
+
+            return $this->where(static function (Builder $query): void {
+                $query->whereExists(static function (QueryBuilder $sub): void {
+                    $sub
+                        ->select(DB::raw(1))
+                        ->from('songs')
+                        ->whereColumn('songs.artist_id', 'artists.id')
+                        ->where('songs.is_public', true);
+                })->orWhereExists(static function (QueryBuilder $sub): void {
+                    $sub
+                        ->select(DB::raw(1))
+                        ->from('albums')
+                        ->join('songs', 'songs.album_id', 'albums.id')
+                        ->whereColumn('albums.artist_id', 'artists.id')
+                        ->where('songs.is_public', true);
+                });
+            });
         }
 
         throw_unless($this->user, new LogicException('User must be set to query accessible artists.'));
@@ -238,6 +257,7 @@ class ArtistBuilder extends FavoriteableBuilder
         $this->user = $user;
 
         return $this
+            ->withShareability()
             ->accessible()
             ->when($includeFavoriteStatus, static fn (self $query) => $query->withFavoriteStatus($favoritesOnly))
             ->when($includePlayCount, static fn (self $query) => $query->withPlayCount())

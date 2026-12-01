@@ -59,6 +59,13 @@ class AlbumBuilder extends FavoriteableBuilder
     public function accessible(): self
     {
         if (License::isCommunity()) {
+            if ($this->user?->isAnonymous()) {
+                return $this->whereHas('songs', static fn (Builder $query): Builder => $query->where(
+                    'songs.is_public',
+                    true,
+                ));
+            }
+
             return $this;
         }
 
@@ -76,6 +83,16 @@ class AlbumBuilder extends FavoriteableBuilder
     public static function limitToAlbumsAccessibleByUser(Builder|QueryBuilder $query, User $user): void
     {
         if (License::isCommunity()) {
+            if ($user->isAnonymous()) {
+                $query->whereExists(static function (QueryBuilder $sub): void {
+                    $sub
+                        ->select(DB::raw(1))
+                        ->from('songs')
+                        ->whereColumn('songs.album_id', 'albums.id')
+                        ->where('songs.is_public', true);
+                });
+            }
+
             return;
         }
 
@@ -154,6 +171,7 @@ class AlbumBuilder extends FavoriteableBuilder
         $this->user = $user;
 
         return $this
+            ->withShareability()
             ->accessible()
             ->when($includeFavoriteStatus, static fn (self $query) => $query->withFavoriteStatus($favoritesOnly))
             ->when($includePlayCount, static fn (self $query) => $query->withPlayCount())

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Facade;
 /**
  * @method static bool isPlus()
  * @method static bool isCommunity()
+ * @method static bool isForced()
  * @see \App\Services\License\LicenseService
  */
 class License extends Facade

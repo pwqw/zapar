@@ -24,7 +24,8 @@ class ScanCommand extends Command
     protected $signature = 'koel:scan
         {record? : A single watch record. Consult Wiki for more info.}
         {--O|owner= : The ID of the user who should own the newly scanned songs. Defaults to the first admin user.}
-        {--P|private : Whether to make the newly scanned songs private to the user.}
+        {--P|private : Keep newly scanned songs private. This is the default. Cannot be used with --public.}
+        {--public : Mark newly scanned songs as public}
         {--V|verbose : Show more details about the scanning process
         {--I|ignore=* : The comma-separated tags to ignore (exclude) from scanning}
         {--only=* : The comma-separated tags to scan, ignoring all others}
@@ -54,6 +55,8 @@ class ScanCommand extends Command
 
     public function handle(): int
     {
+        $this->ensureVisibilityFlagsAreCompatible();
+
         if (config('koel.storage_driver') !== 'local') {
             $this->components->error('This command only works with the local storage driver.');
 
@@ -78,8 +81,7 @@ class ScanCommand extends Command
 
         $config = ScanConfiguration::make(
             owner: $this->getOwner(),
-            // When scanning via CLI, the songs should be public by default, unless explicitly specified otherwise.
-            makePublic: !$this->option('private'),
+            makePublic: (bool) $this->option('public'),
             ignores: $ignoredTags,
             force: $this->option('force'),
         );

@@ -16,7 +16,7 @@ class SongVisibilityTest extends PlusTestCase
     #[Test]
     public function makingSongPublic(): void
     {
-        $currentUser = create_user();
+        $currentUser = create_user(['verified' => true]);
         $anotherUser = create_user();
 
         $externalSongs = Song::factory()->for($anotherUser, 'owner')->private()->createMany(2);
@@ -35,7 +35,7 @@ class SongVisibilityTest extends PlusTestCase
     #[Test]
     public function makingSongPrivate(): void
     {
-        $currentUser = create_user();
+        $currentUser = create_user(['verified' => true]);
         $anotherUser = create_user();
 
         $externalSongs = Song::factory()->for($anotherUser, 'owner')->public()->createMany(2);
@@ -52,9 +52,9 @@ class SongVisibilityTest extends PlusTestCase
     }
 
     #[Test]
-    public function keepOnlySongsInCollaborativePlaylistsPublic(): void
+    public function makingSongsPrivateAlsoPrivatizesSongsInCollaborativePlaylists(): void
     {
-        $owner = create_user();
+        $owner = create_user(['verified' => true]);
         [$soloSong, $sharedSong] = Song::factory()->for($owner, 'owner')->public()->createMany(2)->all();
         [$soloPlaylist, $sharedPlaylist] = create_playlists(2, owner: $owner)->all();
         $soloPlaylist->addPlayables($soloSong);
@@ -63,16 +63,17 @@ class SongVisibilityTest extends PlusTestCase
 
         $this->putAs('api/songs/privatize', ['songs' => [$soloSong->id, $sharedSong->id]], $owner)->assertJson([
             $soloSong->id,
+            $sharedSong->id,
         ]);
 
         self::assertFalse($soloSong->refresh()->is_public);
-        self::assertTrue($sharedSong->refresh()->is_public);
+        self::assertFalse($sharedSong->refresh()->is_public);
     }
 
     #[Test]
     public function makingSongsPublicRefreshesTheSongCountOfOtherUsers(): void
     {
-        $owner = create_user();
+        $owner = create_user(['verified' => true]);
         $viewer = self::createUserIncludingPublicMedia();
         $songs = Song::factory()->for($owner, 'owner')->private()->createMany(2);
         $librarySummaryService = app(LibrarySummaryService::class);
@@ -87,7 +88,7 @@ class SongVisibilityTest extends PlusTestCase
     #[Test]
     public function makingSongsPrivateRefreshesTheSongCountOfOtherUsers(): void
     {
-        $owner = create_user();
+        $owner = create_user(['verified' => true]);
         $viewer = self::createUserIncludingPublicMedia();
         $songs = Song::factory()->for($owner, 'owner')->public()->createMany(2);
         $librarySummaryService = app(LibrarySummaryService::class);

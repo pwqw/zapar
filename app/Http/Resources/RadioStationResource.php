@@ -18,6 +18,7 @@ class RadioStationResource extends JsonResource
         'description',
         'is_public',
         'created_at',
+        'stream_origins',
         'permissions' => [
             'edit',
             'delete',
@@ -45,6 +46,7 @@ class RadioStationResource extends JsonResource
             'description' => $this->station->description,
             'is_public' => $this->station->is_public,
             'created_at' => $this->station->created_at,
+            'stream_origins' => $this->station->stream_origins ?? [],
             'favorite' => $this->station->favorite,
             'permissions' => [
                 'edit' => $user->can('edit', $this->station),

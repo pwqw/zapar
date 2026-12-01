@@ -7,12 +7,13 @@
     @click.prevent="logIn"
   >
     <FingerprintIcon :size="16" />
-    <span class="sr-only">Log in with a passkey</span>
+    <span class="sr-only">{{ t('auth.logInWithPasskey') }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
 import { FingerprintIcon } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import {
   isPasskeyAddressRejected,
   isPasskeyPromptDismissed,
@@ -25,6 +26,7 @@ import { useMessageToaster } from '@/composables/useMessageToaster'
 
 const emit = defineEmits<{ (e: 'loggedIn'): void }>()
 
+const { t } = useI18n()
 const supported = isPasskeySupported()
 const { toastError } = useMessageToaster()
 const { handleHttpError } = useErrorHandler('toast')

@@ -1,25 +1,25 @@
 <template>
-  <MenuItem v-if="allowEdit" @click="openEditForm">Edit…</MenuItem>
-  <MenuItem v-if="downloadable" @click="download">Download</MenuItem>
+  <MenuItem v-if="allowEdit" @click="openEditForm">{{ t('menu.playable.edit') }}</MenuItem>
+  <MenuItem v-if="downloadable" @click="download">{{ t('menu.playable.download') }}</MenuItem>
   <MenuItem v-if="canToggleOffline" @click="toggleOffline">
-    {{ allCached ? 'Remove Offline Versions' : 'Make Available Offline' }}
+    {{ allCached ? t('offline.removeOfflineVersions') : t('offline.makeAvailableOffline') }}
   </MenuItem>
 
   <template v-if="canBeRemovedFromPlaylist">
     <Separator />
-    <MenuItem @click="removePlayablesFromPlaylist">Remove from Playlist</MenuItem>
+    <MenuItem @click="removePlayablesFromPlaylist">{{ t('menu.playable.removeFromPlaylist') }}</MenuItem>
   </template>
 
   <template v-if="allowEdit">
     <Separator />
-    <MenuItem @click="deleteFromFilesystem">Delete from Filesystem</MenuItem>
+    <MenuItem @click="deleteFromFilesystem">{{ t('menu.playable.deleteFromFilesystem') }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, toRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
-import { pluralize } from '@/utils/formatters'
 import { eventBus } from '@/utils/eventBus'
 import { logger } from '@/utils/logger'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
@@ -36,6 +36,7 @@ import { useOfflinePlayback } from '@/composables/useOfflinePlayback'
 import { usePlaylistContentManagement } from '@/composables/usePlaylistContentManagement'
 import { usePolicies } from '@/composables/usePolicies'
 import { useRouter } from '@/composables/useRouter'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 const props = defineProps<{ playables: Playable[] }>()
 
@@ -43,10 +44,12 @@ const EditSongForm = defineAsyncComponent(() => import('@/components/playable/Ed
 
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { toastPromise } = useMessageToaster()
+const { t } = useI18n()
 const { showConfirmDialog } = useDialogBox()
 const { openModal } = useModal()
 const { getRouteParam, isCurrentScreen } = useRouter()
 const { currentUserCan } = usePolicies()
+const allowDownload = toRef(commonStore.state, 'allows_download')
 const { removeFromPlaylist } = usePlaylistContentManagement()
 const { fromPlayables } = useDownload()
 const { swReady, togglePlayablesOffline, isCached } = useOfflinePlayback()
@@ -55,14 +58,12 @@ const onlySongs = computed(() => getPlayableCollectionContentType(props.playable
 const allowEdit = computed(() => onlySongs.value && currentUserCan.editSong(props.playables as Song[]))
 
 const downloadable = computed(() => {
-  if (!commonStore.state.allows_download) {
+  if (isAnonymous.value || !allowDownload.value) {
     return false
   }
 
   return props.playables.length === 1 || commonStore.state.supports_batch_downloading
 })
-
-const canToggleOffline = computed(() => onlySongs.value && swReady.value)
 const allCached = computed(() => props.playables.every(playable => isCached(playable)))
 
 const canBeRemovedFromPlaylist = computed(() => {
@@ -95,15 +96,17 @@ const removePlayablesFromPlaylist = () =>
 
 const deleteFromFilesystem = () =>
   trigger(async () => {
-    if (!(await showConfirmDialog('Delete selected playable(s) from the filesystem? This action is NOT reversible!'))) {
+    if (!(await showConfirmDialog(t('menu.playable.deleteFromFilesystemConfirm')))) {
       return
     }
 
     const deleting = playableStore.deleteSongsFromFilesystem(props.playables as Song[])
 
+    const item = (props.playables.length === 1 ? t('messages.songSingular') : t('messages.songPlural')).toLowerCase()
+
     toastPromise(deleting, {
-      loading: 'Deleting…',
-      success: `Deleted ${pluralize(props.playables, 'song')} from the filesystem.`,
+      loading: t('songs.deleting'),
+      success: t('songs.deletedFromFilesystem', { count: props.playables.length, item }),
       error: getHttpErrorMessage,
     })
 

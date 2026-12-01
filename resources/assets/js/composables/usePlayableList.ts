@@ -9,6 +9,7 @@ import { arrayify, defineAsyncComponent, getPlayableProp, provideReadonly } from
 import { eventBus } from '@/utils/eventBus'
 import { useFuzzySearch } from '@/composables/useFuzzySearch'
 import { useRouter } from '@/composables/useRouter'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 import { playback } from '@/services/playbackManager'
 
 import {
@@ -46,6 +47,7 @@ export const usePlayableList = (
   const filterKeywords = ref('')
 
   const { isCurrentScreen, go, url } = useRouter()
+  const { isAnonymous } = useAnonymousSession()
 
   const fuzzy = config.filterable
     ? useFuzzySearch(playables, [
@@ -108,7 +110,7 @@ export const usePlayableList = (
   const duration = computed(() => playableStore.getFormattedLength(playables.value))
 
   const downloadable = computed(() => {
-    if (!commonStore.state.allows_download) {
+    if (!commonStore.state.allows_download || isAnonymous.value) {
       return false
     }
 

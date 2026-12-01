@@ -10,6 +10,7 @@
 import isMobile from 'ismobilejs'
 import type { Component } from 'vue'
 import { computed, toRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { commonStore } from '@/stores/commonStore'
@@ -30,6 +31,7 @@ export interface PreferenceRow {
 }
 
 const onMobile = isMobile.any
+const { t } = useI18n()
 const { isPlus } = useKoelPlus()
 const { currentUser } = useAuthorization()
 const { currentUserCan } = usePolicies()
@@ -38,16 +40,22 @@ const canUpload = canUploadFromThisDevice()
 const isGuest = computed(() => currentUser.value.role === 'guest')
 const showTranscodingOption = toRef(commonStore.state, 'supports_transcoding')
 
+const formatMediaTypeList = (types: string[], separatorKey: string) => {
+  const translated = types.map(type => t(`preferences.mediaType.${type}`))
+
+  return `${translated.slice(0, -1).join(', ')}${t(separatorKey)}${translated[translated.length - 1]}`
+}
+
 const includePublicMediaLabel = computed(() => {
   const types = ['songs', 'albums', 'artists']
 
   if (commonStore.state.uses_radio) {
-    types.push('radio stations')
+    types.push('radioStations')
   }
 
-  types[types.length - 1] = `and ${types[types.length - 1]}`
-
-  return `Show other users' public ${types.join(', ')} in your library (reload required)`
+  return t('preferences.showOthersPublicMediaTypes', {
+    types: formatMediaTypeList(types, 'preferences.listSeparatorAnd'),
+  })
 })
 
 const continuousPlaybackLabel = computed(() => {
@@ -61,36 +69,51 @@ const continuousPlaybackLabel = computed(() => {
     types.push('folder')
   }
 
-  types[types.length - 1] = `or ${types[types.length - 1]}`
+  const playable = commonStore.state.uses_podcasts
+    ? t('preferences.playableSongOrEpisode')
+    : t('preferences.playableSong')
 
-  const playable = commonStore.state.uses_podcasts ? 'a song or episode' : 'a song'
-
-  return `Playing ${playable} triggers continuous playback of the entire ${types.join(', ')}`
+  return t('preferences.continuousPlaybackDescriptionWithPlayable', {
+    playable,
+    types: formatMediaTypeList(types, 'preferences.listSeparatorOr'),
+  })
 })
 
-const toggleRow = (preference: string, label: string, name?: string): PreferenceRow => ({
+const toggleRow = (
+  preference: string,
+  label: string,
+  name?: string,
+  options: { disabled?: boolean; help?: string } = {},
+): PreferenceRow => ({
   id: preference,
   component: PreferenceToggleRow,
-  props: { preference, label, name },
+  props: { preference, label, name, ...options },
 })
 
 const rows = computed(() =>
   applyFilters<PreferenceRow[]>(Filter.PREFERENCE_ROWS, [
     ...(isPlus.value && currentUserCan.uploadSongs()
-      ? [toggleRow('make_uploads_public', 'Make uploaded songs public by default')]
+      ? [
+          toggleRow('make_uploads_public', t('preferences.makeUploadedPublic'), undefined, {
+            disabled: makeUploadsPublicDisabled.value,
+            help: makeUploadsPublicDisabled.value ? t('preferences.makeUploadedPublicRequiresVerified') : undefined,
+          }),
+        ]
       : []),
-    ...(canUpload ? [toggleRow('detect_duplicate_uploads', 'Detect and flag duplicate file uploads')] : []),
+    ...(canUpload ? [toggleRow('detect_duplicate_uploads', t('preferences.detectDuplicates'))] : []),
     ...(isPlus.value && !isGuest.value ? [toggleRow('include_public_media', includePublicMediaLabel.value)] : []),
     toggleRow('continuous_playback', continuousPlaybackLabel.value),
-    ...(onMobile ? [toggleRow('show_now_playing_notification', 'Show "Now Playing" notification', 'notify')] : []),
-    ...(!onMobile ? [toggleRow('confirm_before_closing', 'Confirm before closing Koel', 'confirm_closing')] : []),
+    ...(onMobile
+      ? [toggleRow('show_now_playing_notification', t('preferences.showNowPlayingNotification'), 'notify')]
+      : []),
+    ...(!onMobile ? [toggleRow('confirm_before_closing', t('preferences.confirmClosing'), 'confirm_closing')] : []),
     ...(showTranscodingOption.value ? [{ id: 'transcoding', component: TranscodingPreferenceRow }] : []),
-    toggleRow('stream_lossless_when_supported', 'Stream lossless files as-is if supported'),
-    toggleRow('show_album_art_overlay', "Show a translucent, blurred overlay of the current album's art"),
+    toggleRow('stream_lossless_when_supported', t('preferences.streamLossless')),
+    toggleRow('show_album_art_overlay', t('preferences.showAlbumArtOverlay')),
     ...(isPlus.value
       ? [
-          toggleRow('normalize_volume', 'Play songs at about the same volume'),
-          toggleRow('show_waveform', 'Show waveform during playback'),
+          toggleRow('normalize_volume', t('preferences.normalizeVolume')),
+          toggleRow('show_waveform', t('preferences.showWaveform')),
         ]
       : []),
     { id: 'crossfade', component: CrossfadePreferenceRow },

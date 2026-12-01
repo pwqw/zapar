@@ -6,6 +6,7 @@
 import { RocketIcon } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useEventListener } from '@vueuse/core'
+import { useI18n } from 'vue-i18n'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { forceReloadWindow } from '@/utils/helpers'
 import { isNewerVersionDeployed } from '@/utils/deployment'
@@ -13,6 +14,7 @@ import { eventBus } from '@/utils/eventBus'
 
 let toastInfo: ReturnType<typeof useMessageToaster>['toastInfo']
 let shown = false
+const { t } = useI18n()
 
 const showNotice = () => {
   if (shown) {
@@ -22,9 +24,9 @@ const showNotice = () => {
   shown = true
 
   toastInfo({
-    content: 'Koel has been updated.',
+    content: t('meta.updated'),
     icon: RocketIcon,
-    actions: [{ label: 'Reload', handler: forceReloadWindow, primary: true }],
+    actions: [{ label: t('misc.reload'), handler: forceReloadWindow, primary: true }],
     onDismiss: () => (shown = false),
   })
 }

@@ -304,6 +304,282 @@ protected function isAccessible(User $user, ?string $path = null): bool
 ## Environment Variables Documentation
 - When adding, removing, or modifying environment variables in `.env.example`, always update `docs/environment-variables.md` to stay in sync.
 
+## Branching & Release Workflow (Linear Stack)
+
+This repository is a fork of Koel maintained by **zapar**. `main` is not a trunk that receives merges:
+it is a linear stack of 18 commits over `upstream/master`, one per layer, and the tree at its tip is
+the product tree. The stack is generated from that target tree: the layers decompose it, and no
+intermediate commit is patched by hand. A change enters the layer that owns it. A validated annotated
+tag `zapar_vX.X.X` is the only deploy trigger, pinned by SHA; `main` runs the full suite on every
+push and never deploys.
+
+This repository uses **GitHub** as its only forge and **GitHub Actions** as its only CI. Any
+reference to another forge — in code, documentation, plans, or memory — is a defect and must be
+corrected. The sole exception is the GitLab SSO logo in
+`resources/assets/js/components/auth/sso/OpenIDLoginButton.vue`, which is upstream OIDC
+functionality and stays.
+
+### The stack
+
+`main` is exactly these 18 commits, in this order:
+
+| # | Anchor | What it adds |
+|---|---|---|
+| 0 | `base/zapar` | Platform and scaffolding: contracts, discovery, settings, i18n, guards, environment, rewritten `User` and policies, base routes, catalogs |
+| 1 | `feat/acl` | ACL and private-by-default visibility |
+| 2 | `feat/consent` | Legal consent |
+| 3 | `feat/anonymous-sessions` | Anonymous sessions |
+| 4 | `feat/google-sso` | Google SSO |
+| 5 | `feat/forced-plus` | Forced Plus |
+| 6 | `feat/verified-publishing` | Verified-only publishing |
+| 7 | `feat/encyclopedia` | Artist and album encyclopedia |
+| 8 | `feat/streaming` | Direct radio streaming |
+| 9 | `feat/welcome-message` | Configurable welcome message |
+| 10 | `feat/embedded-pages` | Embedded public pages |
+| 11 | `feat/branding` | Per-installation branding |
+| 12 | `feat/my-songs` | Own-songs screen |
+| 13 | `feat/demo-seeders` | Demo libraries |
+| 14 | `feat/promo-banners` | Promo banners |
+| 15 | `feat/remove-plus` | Hidden commercial surface |
+| 16 | `feat/share-metadata` | Canonical, Open Graph and Twitter metadata |
+| 17 | `feat/login-cover` | Login cover |
+
+The order is the dependency order: a layer may build only on the layers below it. One layer is one
+commit — an anchor never grows a second commit, because the review diff is the layer's whole delta.
+And the tree at the tip of `main` must equal the target tree: a difference is a bug, not a style
+choice.
+
+### `base/zapar` is the one declared exception
+
+`base/zapar` sits at the bottom of the stack although the i18n work and the platform seams it carries
+touch files in every area: it is the single declared exception to the dependency rule. It is not
+scaffolding alone and it is not executable by itself — it rewrites `app/Models/User.php`, five
+policies, the base routes and the catalogs, and it stubs the modules the later layers complete. Only
+the tip of the stack is a complete tree.
+
+### Anchors
+
+The tip of each layer is a local review anchor. Anchors are not published: `origin` receives `main`
+and the release tags, nothing else.
+
+Read a layer's delta against the layer below it:
+
+```bash
+git diff <anchor>~1..<anchor>
+git diff base/zapar~1..base/zapar     # ~1 of layer 0 is upstream/master
+```
+
+Never measure a layer from `merge-base main <anchor>`: with `main` at the tip of the stack, the merge
+base of an anchor is the anchor itself, and the diff is empty.
+
+An anchor is a review handle, nothing else: nobody bases work on it, nobody merges it, and no worktree
+checks one out across a sync.
+
+### Where a change goes
+
+1. The change enters the layer that owns it. A fix enters the layer that introduced the behavior;
+   there is no fix layer and no fix branch.
+2. Rewrite that layer with the whole change and replay the later layers on top, in order. The target
+   tree does not change: the new tip is the old tip plus the intended change.
+3. A new module is a new layer at the end of the stack, with its page and its
+   `app/Features/<Module>/guard/endpoints.json` entry.
+4. A layer may touch any file, central or not. Every central file it touches is declared in its page
+   and recorded in `docs/zapar/layers.json` (paths and `conflictSurface`) and
+   `docs/zapar/layers.upstream.json` (state and `requires`); `mapping.md` §5 is the area map, not the
+   delta ledger. Overlap between layers is normal, and order decides, not exclusion. The layer's delta
+   is what the reviewer reads.
+5. The layer that introduced a hunk owns that hunk's conflict when the base moves. Resolve it in the
+   lowest layer that can carry the change — normally the layer that introduced it — and let the later
+   layers inherit the result.
+
+### Rebuilding and syncing with upstream
+
+`main` never absorbs `upstream/master` with a merge. The whole stack is rebased as a unit:
+
+```bash
+git fetch upstream
+git switch main
+git rebase --update-refs upstream/master
+```
+
+`--update-refs` moves the 18 anchors with `main`. It does not update a branch checked out in a
+worktree, so no worktree may hold an anchor while the sync runs. Never merge `main` or upstream into a
+layer.
+
+After the rebase, reapply the six i18n values in the layers that own them and run the gates. Review
+the replayed stack with `git range-diff upstream/master <old-main> <new-main>`: it must show the same
+patches plus the intended change. `git log --oneline --first-parent upstream/master..main | wc -l`
+must print 18.
+
+### Release and deploy
+
+- A release is an annotated tag `zapar_vX.X.X` on a commit reachable from `main`, where `X.X.X`
+  equals `.version` without the leading `v`; a fix is the next `zapar_vX.X.X-Y`. Tags never move.
+- `.version` is Koel's and already reads `v10.0.0`; it is not bumped by hand.
+- Only a validated tag deploys, pinned by SHA; `main` runs the full suite on every push and never deploys.
+- The tag workflow validates the pattern, `.version`, the annotated object, ancestry of `main` and the
+  `-Y` order, then runs tests, guards, lint and build before touching the server.
+- Deploy order: mandatory verified backup → `migrate --force` → `zapar:upgrade-data --from=9.2` →
+  caches → smoke test. Any failure aborts the deploy.
+- `integration/dev` and the `release` branch are retired: neither is a base, a PR target, a tag or a CI
+  trigger. `scripts/integration.sh` stays in the tree as historical tooling; there is no preview branch
+  left for it to refresh.
+
+### Worktrees
+
+One branch, one worktree. `main` stays in the main checkout; every other branch lives under
+`<dirname(main checkout)>/worktrees/` and is resolved by name, never by assumed path:
+
+```bash
+bash scripts/worktree.sh path <branch>
+bash scripts/worktree.sh ensure <branch> [base]
+bash scripts/worktree.sh doctor
+```
+
+`ensure` never creates branches: create the branch from `main` first (`git branch <branch> main`).
+`doctor` audits dirty trees, duplicate checkouts and a rebase or merge left in progress.
+
+Anchors are not checked out. They are refs: read them with `git diff`/`git show`, never as a working
+tree, and never leave one checked out across a sync — `--update-refs` skips a branch checked out in a
+worktree, so that anchor would stay behind.
+
+Move the session to the worktree with `tools.opencode.session.move`, then verify the branch, HEAD and
+a clean tree before touching a file. `make dev` is run by the human in the worktree; the agent asks
+for the exact command and directory, waits, then verifies with `docker logs koel-web-dev` and
+read-only `docker exec`. The agent never runs `make dev`, `make test`, `make migrate`, `make data` or
+`docker run`.
+
+### Hard rules
+
+- `main` is a linear stack: no merge commits, and `upstream/master` is absorbed by rebase only.
+- One layer, one commit; no commit on top of an anchor.
+- The tip tree must equal the target tree.
+- A change enters the owning layer; no per-feature branches, no fix branches, no chore layers.
+- A layer may change a central file, but its delta must be declared.
+- A conflict is resolved once, in the layer that owns the hunk; the later layers inherit it.
+- Anchors are local: not pushed, not merged, not a base, not checked out across a sync.
+- `integration/dev` is retired, and so is `release` as a branch.
+- Only a validated `zapar_vX.X.X` tag on `main` deploys; tags never move.
+- Zapar never runs `php artisan koel:release` — that command belongs to upstream Koel.
+
+### Naming
+
+- Anchors are `base/zapar` plus one `feat/<slug>` per layer, kebab-case, named after the capability or
+  module. There is no `NN` prefix.
+- An occasional documentation or infrastructure branch is cut from `main` and returns by PR. It is not
+  a layer, not a base, and it is not reviewed with the layer anchors.
+
+Load `zapar-feature-branch` before starting work; load `zapar-verification` before declaring it
+done. See `docs/zapar/` for operational detail.
+
+## Local development, guards and deploy
+
+### Make targets (from the `Makefile`)
+
+| Target | What it does |
+|---|---|
+| `make help` | Lists targets from the `##` comments. |
+| `make setup` | First run in a worktree: `build` + `install-deps` + `data`. |
+| `make build` | Builds the `koel/web` Docker image. |
+| `make env` | Normalizes `.env` for local dev (MariaDB + `APP_KEY`, database `koel_<slug>`); idempotent. |
+| `make db` | Starts the single `koel-mariadb` container and creates this worktree's `koel_<slug>` database. |
+| `make db:shell` | Opens a MariaDB session on this worktree's database. |
+| `make db:legacy` | Imports the v9.2 dump into `koel_legacy` (drops the existing database). |
+| `make db:parity` | Runs the read-only parity checks against `koel_legacy`. |
+| `make db:reset` | Deletes the MariaDB volume — destructive; all local databases are lost. |
+| `make db:logs` | Follows the MariaDB container logs. |
+| `make dev` / `make up` | Runs `koel-web-dev` on port 8000 with code mounted, named volumes and `--network koel`. |
+| `make install-deps` | Installs Composer and Node dependencies into the Docker volumes. |
+| `make test` | `test-front` then `test-backend`. |
+| `make test-front` | `pnpm run test` in the container. |
+| `make test-backend` | `php artisan test --compact` with SQLite in memory. |
+| `make test-guards` | The guard and CI-script suites (`node --test scripts/guards/*.test.mjs scripts/ci/*.test.mjs`) in a container. |
+| `make migrate` | `artisan migrate --force` in a one-off container bound to this worktree, on the `koel` network. |
+| `make data` | Recreates the DB, seeds the admin (`admin@koel.dev` / `KoelIsCool`), runs `dev:setup` for the demo data when the seeders layer is present, then imports the search index. |
+| `make stop` / `make down` | Stop containers, including MariaDB; the volume is preserved. |
+| `make clean` | Remove containers, image and this worktree's storage volume; the MariaDB volume is preserved. |
+| `make logs` / `make shell` | Follow logs or open a shell. |
+| `make hot-rm` | Removes `public/hot`. |
+
+### Dev environment per worktree
+
+- Each worktree keeps its own `.env` (normalized by `make env`: MariaDB + `APP_KEY`) and its own database (`koel_<slug>`) in the single `koel-mariadb` container.
+- Code is bind-mounted; `node_modules`, the pnpm store and `storage` live in named Docker volumes shared across dev/test/shell, so dependencies install once.
+- Storage is per worktree (`koel-web_storage-<slug>`), keeping the TNT search index, cache and logs stable across restarts and isolated between worktrees.
+- `make dev` starts PHP, `vp build --watch` and the service-worker watch under `concurrently`; assets rebuild on edit, served from `public/build`.
+- `make migrate` and `make data` run in a one-off container on the `koel` network and do not need `make dev`; they never touch another worktree's database.
+- `make stop` and `make clean` do not delete the MariaDB volume; only `make db:reset` does.
+
+### Guards
+
+| Guard | What it protects |
+|---|---|
+| `feature-purity-guard.mjs` | The legacy numbered v2 branches still in `refs/heads` (except the `01a`–`01e` capability branches): they touch no central file and carry no merge, measured from their `merge-base`. It is not a layer metric and does not audit the stack; a layer is reviewed with `<anchor>~1..<anchor>`. |
+| `routes-baseline-guard.mjs` | The fork's route surface (`routes/api.base.php` + `app/Features/*/routes/*.php`). A missing route fails unless `JUSTIFIED_ROUTE_REMOVAL=1`. |
+| `endpoints-contract.mjs` | Every frontend call resolves to a backend route and every declared endpoint exists. |
+| `migration-risk-guard.mjs` | Flags `dropColumn`, `Schema::rename`, `renameColumn`, `->change` and dropped tables in the `up()` of new migrations. |
+| `agentic-docs-guard.mjs` | Agent docs, frontmatter and the `docs/zapar/` references in this file stay valid. |
+| `layer-manifest-guard.mjs` | The generated `docs/zapar/layers.json` matches a regeneration from the 18 commits, every touched seam is declared in `requires`, and `ready` implies an empty `requires`. Not in `guard:all`: it needs the 18 commits and `upstream/master`, which a shallow PR checkout does not have; run it after each rebuild. |
+
+### Deploy (commands run in `REPO_PATH`)
+
+```bash
+composer install --no-dev --optimize-autoloader --no-interaction
+php artisan zapar:upgrade-data --from=9.2 --preflight
+php artisan zapar:backup-database
+php artisan migrate:status --no-interaction
+php artisan migrate --force --pretend --no-interaction
+php artisan migrate --force --no-interaction
+php artisan migrate:status --no-interaction
+php artisan zapar:upgrade-data --from=9.2 --profile=production --report=storage/app/zapar-upgrade.json
+if [ ! -e public/storage ] && [ ! -L public/storage ]; then php artisan storage:link --relative; fi
+php artisan config:clear
+php artisan zapar:upgrade-legacy-artwork
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan queue:restart
+php artisan zapar:smoke-test
+```
+
+`main` runs the full suite on every push and deploys nothing. A validated annotated tag
+`zapar_vX.X.X` (or `zapar_vX.X.X-Y`) triggers `Deploy Tag`: validation, the full suite, a build of the
+tagged SHA, then on the host the bridge preflight, `zapar:backup-database` (a verified dump under
+`storage/app/backups/`), migrations, `zapar:upgrade-data --from=9.2 --profile=production`, the
+non-destructive legacy-artwork copy, caches and `zapar:smoke-test`. The deploy aborts if the preflight,
+backup, migration, data bridge, artwork backup or copy, suite or smoke test fails. Full inventory,
+variables and rollback are in `docs/zapar/deploy.md`.
+
+### Known limits and gaps
+
+- Podcasts and episodes have no visibility column: they are public by design because their RSS needs public audio. The private-by-default rule covers songs and radio stations.
+- Share metadata is full only for songs, albums, artists and documents; playlists, podcasts and episodes get generic metadata with `noindex`.
+- Clean URLs (`CLEAN_URLS_ENABLED=true`) are required for server-side share metadata and for `/embed/*` frame-ancestors handling.
+- The stack runs no backfill: visibility and verification come from the column defaults, so pre-existing content keeps whatever the schema defines (`docs/zapar/decisions.md`, ADR 3).
+- `FORCE_PLUS_LICENSE` changes no stored data; it only makes license checks resolve as Plus.
+
+## Zapar documentation
+
+The fork's own documentation lives in `docs/zapar/`. Read the relevant file before changing a layer
+or cutting a release:
+
+- `README.md` — index of the 19 layer pages and the product overview.
+- `workflow.md` — the stack in operational detail: review, rebuild, sync, release and rollback.
+- `feature-modules.md` — the module contract: layout, seams, central files and the declared delta.
+- `mapping.md` — which layer owns which module, file and central, and where upstream conflicts fall.
+- `v2-refactor.md` — historical record of the module refactor; the two-level base it introduced was
+  replaced by the stack.
+- `features/00-scaffolding.md` and `features/01-platform.md` — the two halves of layer 0. Every other
+  layer has its page in `features/`.
+- `deploy.md` — the production deploy contract (secrets, steps, failure modes).
+- `testing.md` — how the gates are run, including the backend matrix, the five guards and the guard
+  tests.
+- `upstream-sync.md` — how to rebase the stack on a new `upstream/master` and reapply the i18n values.
+- `decisions.md` — accepted architectural decisions and their consequences.
+- `acl-upstream-merge-strategy.md` — historical note on the v1 ACL migration plan and where the
+  invariants live now.
+
+When a change makes one of these files wrong, fix it in the same layer; these documents live in
+`base/zapar`.
+
 ## Git Commits
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for all commit messages (e.g. `fix:`, `feat:`, `chore:`, `test:`, `refactor:`, `docs:`, `ci:`, etc.).
 - Focus on the feature/purpose, not implementation details. For example, prefer "feat: show current playing song during radio stream" over "feat: radio station ICY metadata now-playing". Same applies to PR titles.
@@ -312,8 +588,12 @@ protected function isAccessible(User $user, ?string $path = null): bool
 - **Keep PR descriptions short.** Say what the PR is for and, where it is not obvious, why. A few sentences is usually the whole description. Do not add a `Testing` section, a `Scope` section, or a section listing what was deliberately left out — reviewers read the diff for that, and the tests are in it. No walking through the implementation, no restating what the code shows, no recording of alternatives considered or verification performed. If a detail only matters to whoever wrote the branch, leave it out.
 - **Fold `AGENTS.md` changes into the PR that prompted them.** When a review finding or a "make it a rule" instruction lands mid-PR, commit the `AGENTS.md` (or scoped `*/AGENTS.md`) edit into that same PR — don't leave it uncommitted, and don't save it for a separate branch. The rule and the code that motivated it are one reviewable unit: the diff is the evidence for why the rule exists. This extends to any unrelated in-progress `AGENTS.md` work already sitting in the tree — fold it in rather than splitting hairs over relatedness.
 
-## Releasing
-- To release a new version, run `php artisan koel:release` (interactive) or `php artisan koel:release {patch|minor|major|vX.Y.Z}`. The command handles the version bump, commit, tag, `latest` tag move, and `release` branch sync.
+## Releasing (upstream Koel)
+
+- This section applies to upstream Koel releases only. Zapar releases follow
+  § Branching & Release Workflow and never run `php artisan koel:release`.
+
+- To release a new version, run `php artisan koel:release` (interactive) or `php artisan koel:release {patch|minor|major|vX.Y.Z}`. The command handles the version bump, commit, tag, `latest` tag move, and the sync of upstream Koel's own `release` branch.
 - Do not bump `.version`, create release tags, or move the `latest` tag manually — always use `php artisan koel:release`.
 - After the command finishes, the draft release is **not** immediately available on https://github.com/koel/koel/releases. The tag push triggers the `Upload Release Assets` GitHub Action (`.github/workflows/release.yml`), which sets up PHP/Node, builds assets, packages the zip/tarball, and only then creates the draft release. This typically takes several minutes.
 - Wait for the workflow to finish before opening the releases page. Poll with `gh run list --workflow=release.yml --limit 1` or block on it with `gh run watch` (pick the most recent run). Once it's `completed/success`, the draft release exists and can be edited/published on GitHub.

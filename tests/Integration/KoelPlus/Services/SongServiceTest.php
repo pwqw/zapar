@@ -14,7 +14,7 @@ use function Tests\create_user;
 class SongServiceTest extends PlusTestCase
 {
     #[Test]
-    public function returnTheIdsOfSongsMadePrivateAsAList(): void
+    public function privatizesSongsInCollaborativePlaylistsToo(): void
     {
         $owner = create_user();
         [$sharedSong, $soloSong] = Song::factory()->for($owner, 'owner')->public()->createMany(2)->all();
@@ -24,6 +24,8 @@ class SongServiceTest extends PlusTestCase
 
         $privatizedIds = app(SongService::class)->markSongsAsPrivate(new Collection([$sharedSong, $soloSong]));
 
-        self::assertSame([$soloSong->id], $privatizedIds);
+        self::assertEqualsCanonicalizing([$sharedSong->id, $soloSong->id], $privatizedIds);
+        self::assertFalse($sharedSong->refresh()->is_public);
+        self::assertFalse($soloSong->refresh()->is_public);
     }
 }

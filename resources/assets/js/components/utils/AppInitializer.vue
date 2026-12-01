@@ -4,11 +4,14 @@
 
 <script lang="ts" setup>
 import { onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useOverlay } from '@/composables/useOverlay'
 import { commonStore } from '@/stores/commonStore'
+import { consentStore } from '@/stores/consentStore'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'
+import { logger } from '@/utils/logger'
 import { shouldWarnUponWindowUnload as shouldWarnAboutOfflineCaching } from '@/composables/useOfflinePlayback'
 import { useUpload } from '@/composables/useUpload'
 
@@ -17,6 +20,7 @@ const emits = defineEmits<{
   (e: 'error', err: unknown): void
 }>()
 
+const { t } = useI18n()
 const { showOverlay, hideOverlay } = useOverlay()
 const { currentUser } = useAuthorization()
 const { handleHttpError } = useErrorHandler()
@@ -36,10 +40,16 @@ const requestNotificationPermission = async () => {
 }
 
 onMounted(async () => {
-  showOverlay({ message: 'Just a little patience…' })
+  showOverlay({ message: t('misc.pleaseWait') })
 
   try {
     await commonStore.init()
+
+    try {
+      await consentStore.init()
+    } catch (error: unknown) {
+      logger.error(error)
+    }
 
     await requestNotificationPermission()
 

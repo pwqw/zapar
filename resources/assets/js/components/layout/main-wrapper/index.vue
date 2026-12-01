@@ -5,7 +5,7 @@
       href="#mainContent"
       @click.prevent="focusMainContent"
     >
-      Skip to content
+      {{ $t('misc.skipToContent') }}
     </a>
     <SideBar />
     <MainContent class="m-4 sm:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />

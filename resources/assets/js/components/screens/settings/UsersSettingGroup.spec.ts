@@ -28,8 +28,8 @@ describe('usersSettingGroup.vue', () => {
     },
   })
 
-  const renderComponent = async (users: User[] = []) => {
-    if (users.length === 0) {
+  const renderComponent = async (users?: User[]) => {
+    if (users === undefined) {
       users = h.factory('user').make(6)
     }
 
@@ -55,6 +55,23 @@ describe('usersSettingGroup.vue', () => {
 
     expect(screen.getAllByTestId('user-card')).toHaveLength(6)
     expect(screen.queryByRole('radiogroup')).toBeNull()
+  })
+
+  it('explains the empty list to an admin', async () => {
+    await renderComponent([])
+
+    expect(screen.getByTestId('users-empty-state').textContent?.trim()).toBe(
+      'No accounts yet. Add a user or send an invitation.',
+    )
+  })
+
+  it('explains the scoped list to a non-admin', async () => {
+    h.actingAsUser(h.factory('user').state('current').make() as CurrentUser)
+    await renderComponent([])
+
+    expect(screen.getByTestId('users-empty-state').textContent?.trim()).toBe(
+      'You only see the accounts you invited. Add a user or send an invitation.',
+    )
   })
 
   it('filters between users and invited prospects', async () => {

@@ -17,10 +17,13 @@ class UserResource extends JsonResource
         'avatar',
         'preferences',
         'is_prospect',
+        'accepted_at',
+        'is_anonymous',
         'sso_provider',
         'sso_id',
         'is_admin',
         'role',
+        'verified',
         'abilities',
         'subsonic_api_key',
         'two_factor',
@@ -51,17 +54,26 @@ class UserResource extends JsonResource
             'avatar' => $this->user->avatar,
             'preferences' => $this->when($isCurrentUser, fn () => $this->user->preferences),
             'is_prospect' => $this->user->is_prospect,
+            'accepted_at' => $this->user->invitation_accepted_at?->toIso8601String(),
+            'is_anonymous' => $this->user->isAnonymous(),
             'sso_provider' => $this->user->sso_provider,
             'sso_id' => $this->user->sso_id,
             'is_admin' => $this->user->role === Role::ADMIN, // @todo remove this backward-compatibility field
             'role' => $this->user->role,
+            'verified' => $this->user->verified,
             'abilities' => $this->when($isCurrentUser, fn () => $this->user
                 ->getPermissionsViaRoles()
                 ->pluck('name')
                 ->toArray()),
-            'subsonic_api_key' => $this->when($isCurrentUser, fn () => $this->user->subsonic_api_key),
+            'subsonic_api_key' => $this->when(
+                $isCurrentUser && !$this->user->isAnonymous(),
+                fn () => $this->user->subsonic_api_key,
+            ),
             'two_factor' => $this->when($isCurrentUser, fn () => $this->user->hasTwoFactorEnabled()),
-            'has_password' => $this->when($isCurrentUser, fn () => (bool) $this->user->password),
+            'has_password' => $this->when(
+                $isCurrentUser && !$this->user->isAnonymous(),
+                fn () => (bool) $this->user->password,
+            ),
             'permissions' => [
                 'edit' => $currentUser->can('update', $this->user),
                 'delete' => $currentUser->can('destroy', $this->user),

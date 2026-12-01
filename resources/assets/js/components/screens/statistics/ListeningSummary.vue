@@ -14,11 +14,13 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { pluralize, secondsToHumanReadable } from '@/utils/formatters'
 
 import StatisticTile from '@/components/screens/statistics/StatisticTile.vue'
 
 const props = defineProps<{ statistics: ListeningStatistics }>()
+const { t } = useI18n()
 
 const describeChange = (current: number, previous?: number) => {
   if (!previous) {
@@ -35,48 +37,48 @@ const figures = computed(() => {
 
   return [
     {
-      label: 'Plays',
+      label: t('screens.statistics.plays'),
       tone: 'highlight' as const,
       value: summary.plays.toLocaleString(),
       note: describeChange(summary.plays, previous_summary?.plays),
     },
     {
-      label: 'Listening time',
+      label: t('screens.statistics.listeningTime'),
       tone: 'success' as const,
       value: secondsToHumanReadable(summary.listening_time),
       note: describeChange(summary.listening_time, previous_summary?.listening_time),
     },
     {
-      label: 'Songs',
+      label: t('misc.songs'),
       tone: 'primary' as const,
       value: summary.song_count.toLocaleString(),
       note: describeChange(summary.song_count, previous_summary?.song_count),
     },
     {
-      label: 'Artists',
+      label: t('screens.artists'),
       tone: 'love' as const,
       value: summary.artist_count.toLocaleString(),
       note: describeChange(summary.artist_count, previous_summary?.artist_count),
     },
     {
-      label: 'Current streak',
+      label: t('screens.statistics.currentStreak'),
       tone: 'warning' as const,
       value: pluralize(streak.current_days, 'day'),
     },
     {
-      label: 'Longest streak',
+      label: t('screens.statistics.longestStreak'),
       tone: 'warning' as const,
       value: pluralize(streak.longest_days, 'day'),
     },
     ...(discoveries
       ? [
           {
-            label: 'New songs',
+            label: t('screens.newSongs'),
             tone: 'primary' as const,
             value: discoveries.song_count.toLocaleString(),
           },
           {
-            label: 'New artists',
+            label: t('screens.statistics.newArtists'),
             tone: 'love' as const,
             value: discoveries.artist_count.toLocaleString(),
           },

@@ -1,9 +1,9 @@
 <template>
   <ScreenBase :background-image="episode?.episode_image">
     <template #header>
-      <ScreenHeaderSkeleton v-if="loading && !episode" role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-if="loading && !episode" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
       <ScreenHeader v-if="episode">
-        <p class="text-base font-normal">Episode</p>
+        <p class="text-base font-normal">{{ $t('screens.episode') }}</p>
         <h1 class="overflow-hidden" :title="episode.title">
           <MarqueeText hover-only :speed="70">{{ episode.title }}</MarqueeText>
         </h1>
@@ -18,7 +18,11 @@
         </h2>
 
         <template #thumbnail>
-          <img :src="episode.episode_image" class="aspect-square object-cover" alt="Episode thumbnail" />
+          <img
+            :src="episode.episode_image"
+            class="aspect-square object-cover"
+            :alt="$t('ui.altText.episodeThumbnail')"
+          />
         </template>
 
         <template #controls>
@@ -28,8 +32,17 @@
               <Icon v-else :icon="faPlay" fixed-width />
             </Btn>
 
-            <Btn variant="ghost" v-if="episode.episode_link" :href="episode.episode_link" tag="a" target="_blank">
+            <Btn
+              variant="ghost"
+              v-if="sourceUrl"
+              class="flex items-center gap-2"
+              :href="sourceUrl"
+              tag="a"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Icon :icon="faExternalLink" fixed-width />
+              <span>{{ $t('ui.buttons.openSource') }}</span>
             </Btn>
 
             <FavoriteButton
@@ -39,9 +52,11 @@
               @toggle="toggleFavorite"
             />
 
+            <HookSlot name="resource.detail.actions" :context="{ resource: episode, resourceType: 'episode' }" />
+
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ $t('misc.moreActions') }}</span>
             </Btn>
           </div>
         </template>
@@ -49,7 +64,7 @@
     </template>
 
     <div v-if="episode">
-      <h3 class="text-3xl font-semibold mb-4">Description</h3>
+      <h3 class="text-3xl font-semibold mb-4">{{ $t('screens.description') }}</h3>
       <div v-koel-new-tab class="description" v-html="formattedDescription" />
     </div>
   </ScreenBase>
@@ -76,6 +91,7 @@ import MarqueeText from '@/components/ui/MarqueeText.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import Btn from '@/components/ui/form/Btn.vue'
 import ScreenHeaderSkeleton from '@/components/ui/ScreenHeaderSkeleton.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const FavoriteButton = defineAsyncComponent(() => import('@/components/ui/FavoriteButton.vue'))
 const ContextMenu = defineAsyncComponent(() => import('@/components/playable/PlayableContextMenu.vue'))

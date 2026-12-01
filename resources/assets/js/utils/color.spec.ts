@@ -1,33 +1,42 @@
 import { describe, expect, it } from 'vite-plus/test'
 import type { Rgb } from './color'
-import { apcaContrast, cssColorToRgb, pickReadableTextColor } from './color'
+import { accessibleHighlightColor, contrastRatio, cssColorToRgb, pickReadableTextColor } from './color'
 
-describe('apcaContrast', () => {
-  it.each([
-    [[136, 136, 136], [255, 255, 255], 63.1],
-    [[255, 255, 255], [0, 0, 0], -107.9],
-    [[255, 255, 255], [241, 102, 27], -63.2],
-    [[17, 17, 17], [241, 102, 27], 45.6],
-  ] as [Rgb, Rgb, number][])('rates text %j on %j at Lc %d', (text, background, expected) => {
-    expect(apcaContrast(text, background)).toBeCloseTo(expected, 1)
+describe('contrastRatio', () => {
+  it('rates black on white at the maximum ratio', () => {
+    expect(contrastRatio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5)
   })
 
-  it('returns 0 for identical colors', () => {
-    expect(apcaContrast([241, 102, 27], [241, 102, 27])).toBe(0)
+  it('returns 1 for identical colors', () => {
+    expect(contrastRatio([241, 102, 27], [241, 102, 27])).toBe(1)
+  })
+
+  it('rates the default orange on white below AA for normal text', () => {
+    expect(contrastRatio([241, 102, 27], [255, 255, 255])).toBeCloseTo(3.15, 2)
   })
 })
 
 describe('pickReadableTextColor', () => {
   it.each([
-    ['#f1661b', '#ffffff'],
+    ['#f1661b', '#111111'],
     ['#000000', '#ffffff'],
-    ['#7a78dd', '#ffffff'],
+    ['#7a78dd', '#111111'],
     ['#f9d423', '#111111'],
     ['#ffffff', '#111111'],
     ['rgba(240, 240, 240, 0.5)', '#111111'],
   ])('picks readable text on %s', (background, expected) => {
     expect(pickReadableTextColor(background)).toBe(expected)
   })
+
+  it.each(['#000000', '#111111', '#f1661b', '#7a78dd', '#f9d423', '#ffffff'])(
+    'keeps AA contrast for the text it picks on %s',
+    background => {
+      const backgroundColor = cssColorToRgb(background) as Rgb
+      const textColor = cssColorToRgb(pickReadableTextColor(background)) as Rgb
+
+      expect(contrastRatio(textColor, backgroundColor)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
 
   it('falls back to light text for an unparseable input', () => {
     expect(pickReadableTextColor('not-a-color')).toBe('#ffffff')
