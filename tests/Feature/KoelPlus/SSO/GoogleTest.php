@@ -62,6 +62,39 @@ class GoogleTest extends PlusTestCase
     }
 
     #[Test]
+    public function acceptingConsentCreatesTheAccountAndRecordsTheGoogleAcceptance(): void
+    {
+        $this->configureLegalSettings();
+        $this->mockGoogleUser();
+
+        $this->withSession(['sso.redirect' => '/music/browse'])->get('auth/google/callback')->assertRedirect(
+            'auth/google/consent',
+        );
+
+        $this->post('auth/google/consent', ['accepted' => true])->assertRedirect('/music/browse');
+
+        $user = User::query()->sole();
+
+        self::assertSame('bruce@iron.com', $user->email);
+        self::assertSame('Google', $user->sso_provider);
+        self::assertSame('123', $user->sso_id);
+        self::assertArrayHasKey('token', session(SsoSessionStore::LOGIN_RESPONSE));
+        self::assertNull(session(SsoSessionStore::PENDING_IDENTITY));
+
+        $this->assertDatabaseCount('consent_acceptances', 2);
+        $this->assertDatabaseHas(ConsentAcceptance::class, [
+            'user_id' => $user->id,
+            'document' => ConsentDocument::TERMS->value,
+            'source' => ConsentSource::GOOGLE->value,
+        ]);
+        $this->assertDatabaseHas(ConsentAcceptance::class, [
+            'user_id' => $user->id,
+            'document' => ConsentDocument::PRIVACY->value,
+            'source' => ConsentSource::GOOGLE->value,
+        ]);
+    }
+
+    #[Test]
     public function rejectingConsentLeavesNoAccountAndNoSession(): void
     {
         $this->configureLegalSettings();
