@@ -31,6 +31,7 @@ const { fromFavorites } = useDownload()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
 const allowDownload = toRef(commonStore.state, 'allows_download')
+const { isAnonymous } = useAnonymousSession()
 
 const allowEmbedding = computed(() => commonStore.state.allows_embedding && currentUserCan.createEmbeds())
 

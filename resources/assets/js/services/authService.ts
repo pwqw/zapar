@@ -103,6 +103,12 @@ export const authService = {
 
   hasRedirect: () => Boolean(lsGet(REDIRECT_KEY)),
 
+  setAnonymousSessionExpiredNotice: () => lsSet(ANONYMOUS_SESSION_EXPIRED_KEY, true),
+
+  hasAnonymousSessionExpiredNotice: () => lsGet<boolean>(ANONYMOUS_SESSION_EXPIRED_KEY) === true,
+
+  clearAnonymousSessionExpiredNotice: () => lsRemove(ANONYMOUS_SESSION_EXPIRED_KEY),
+
   maybeRedirect: () =>
     use(lsGet<string | null>(REDIRECT_KEY), url => {
       lsRemove(REDIRECT_KEY)

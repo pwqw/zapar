@@ -56,6 +56,7 @@ const { MenuItem, Separator, trigger } = useContextMenu()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
 const allowDownload = toRef(commonStore.state, 'allows_download')
+const { isAnonymous } = useAnonymousSession()
 
 const isOnArtistScreen = computed(() => isCurrentScreen('Artist') && getRouteParam('id') === artist.value.id)
 const viewDetails = () => trigger(() => go(url('artists.show', { id: artist.value.id })))

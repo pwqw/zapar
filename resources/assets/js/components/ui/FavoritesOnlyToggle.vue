@@ -20,4 +20,7 @@ import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymo
 import Btn from '@/components/ui/form/Btn.vue'
 
 defineProps<{ active: boolean }>()
-const emit = defineEmits<{ (e: 'toggle'): void }>()</script>
+const emit = defineEmits<{ (e: 'toggle'): void }>()
+
+const { isAnonymous } = useAnonymousSession()
+</script>
