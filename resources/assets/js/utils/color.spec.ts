@@ -43,6 +43,36 @@ describe('pickReadableTextColor', () => {
   })
 })
 
+describe('accessibleHighlightColor', () => {
+  it.each([
+    ['#f1661b', '#ffffff'],
+    ['#f1661b', '#111111'],
+    ['#0f766e', '#ffffff'],
+    ['#0f766e', '#111111'],
+  ])('keeps the accent %s at AA contrast on %s', (accent, background) => {
+    const accessibleAccent = accessibleHighlightColor(accent, background)
+    const accessibleAccentRgb = cssColorToRgb(accessibleAccent) as Rgb
+    const textRgb = cssColorToRgb(pickReadableTextColor(accessibleAccent)) as Rgb
+
+    expect(contrastRatio(accessibleAccentRgb, cssColorToRgb(background) as Rgb)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(textRgb, accessibleAccentRgb)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('leaves an accent that already passes untouched', () => {
+    expect(accessibleHighlightColor('#f1661b', '#111111')).toBe('#f1661b')
+    expect(accessibleHighlightColor('#0f766e', '#ffffff')).toBe('#0f766e')
+  })
+
+  it('derives a lighter variant of a dark accent on a dark background', () => {
+    expect(accessibleHighlightColor('#0f766e', '#111111')).not.toBe('#0f766e')
+  })
+
+  it('falls back to the given accent when a color cannot be parsed', () => {
+    expect(accessibleHighlightColor('not-a-color', '#ffffff')).toBe('not-a-color')
+    expect(accessibleHighlightColor('#f1661b', 'not-a-color')).toBe('#f1661b')
+  })
+})
+
 describe('cssColorToRgb', () => {
   it.each([
     ['#0a141e', [10, 20, 30]],

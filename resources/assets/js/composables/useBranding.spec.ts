@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
-import koelFavicon from '@/../img/icon.png'
+import koelFavicon from '@/../img/favicon.ico'
+import koelIcon from '@/../img/icon.png'
 import { useBranding } from './useBranding'
 
 describe('useBranding', () => {

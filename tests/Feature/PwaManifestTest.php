@@ -1,7 +1,11 @@
 <?php
 
 namespace Tests\Feature;
+
+use App\Models\Organization;
+use App\Models\Setting;
 use App\Services\PwaManifestService;
+use App\Values\Branding;
 use ErrorException;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\Test;
@@ -28,6 +32,49 @@ class PwaManifestTest extends TestCase
             ->assertJsonPath('icons.0.sizes', '192x192')
             ->assertJsonPath('background_color', '#111111')
             ->assertJsonPath('theme_color', '#111111');
+    }
+
+    #[Test]
+    public function servesBrandedManifestWithAccentDescriptionAndRasterLogo(): void
+    {
+        Setting::set(
+            'branding',
+            Branding::make(logo: 'brand-logo.png', description: 'A tiny radio', accentColor: '#0f766e')->toArray(),
+            Organization::default(),
+        );
+
+        $this
+            ->get('manifest.json')
+            ->assertOk()
+            ->assertJsonPath('theme_color', '#0f766e')
+            ->assertJsonPath('background_color', '#0f766e')
+            ->assertJsonPath('description', 'A tiny radio')
+            ->assertJsonPath('icons.0.src', image_storage_url('brand-logo.png'))
+            ->assertJsonPath('icons.0.type', 'image/png');
+    }
+
+    #[Test]
+    public function ignoresAnInvalidStoredAccentColor(): void
+    {
+        Setting::set('branding', ['accent_color' => 'orange'], Organization::default());
+
+        $this
+            ->get('manifest.json')
+            ->assertOk()
+            ->assertJsonPath('theme_color', '#111111')
+            ->assertJsonPath('background_color', '#111111');
+    }
+
+    #[Test]
+    public function fallBackToTheStaticIconForNonRasterLogos(): void
+    {
+        Setting::set('branding', Branding::make(logo: 'brand-logo.svg')->toArray(), Organization::default());
+
+        $this
+            ->get('manifest.json')
+            ->assertOk()
+            ->assertJsonPath('icons.0.src', static_url('img/icon.png'))
+            ->assertJsonPath('icons.0.type', 'image/png');
     }
 
     #[Test]
