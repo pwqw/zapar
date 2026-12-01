@@ -52,7 +52,8 @@
   </form>
 </template>
 
-<script setup lang="ts"> 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RadioStationData } from '@/stores/radioStationStore'
 import { radioStationStore } from '@/stores/radioStationStore'
@@ -69,6 +70,9 @@ import ArtworkField from '@/components/ui/form/ArtworkField.vue'
 const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { t } = useI18n()
+const { currentUser } = useAuthorization()
+
+const canPublish = computed(() => Boolean(currentUser.value?.verified))
 
 const close = () => emit('close')
 

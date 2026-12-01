@@ -1,6 +1,22 @@
+<?php
 
+namespace Tests\Feature\KoelPlus;
+
+use App\Models\RadioStation;
+use App\Models\Setting;
+use App\Models\Song;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\PlusTestCase;
+
+use function Tests\create_admin;
+use function Tests\create_manager;
+use function Tests\create_user;
+use function Tests\sandbox_path;
+use function Tests\test_path;
 
 class VerifiedPublishingTest extends PlusTestCase
 {
@@ -9,6 +25,28 @@ class VerifiedPublishingTest extends PlusTestCase
         parent::setUp();
 
         Http::fake(['*' => Http::response('', 200, ['Content-Type' => 'audio/mpeg'])]);
+    }
+
+    #[Test]
+    public function unverifiedUserWithPlusCannotPublishSong(): void
+    {
+        $owner = create_user();
+        $song = Song::factory()->for($owner, 'owner')->private()->createOne();
+
+        $this->putAs('api/songs/publicize', ['songs' => [$song->id]], $owner)->assertForbidden();
+
+        self::assertFalse($song->refresh()->is_public);
+    }
+
+    #[Test]
+    public function unverifiedUserWithPlusCannotUnpublishSong(): void
+    {
+        $owner = create_user();
+        $song = Song::factory()->for($owner, 'owner')->public()->createOne();
+
+        $this->putAs('api/songs/privatize', ['songs' => [$song->id]], $owner)->assertForbidden();
+
+        self::assertTrue($song->refresh()->is_public);
     }
 
     #[Test]
@@ -159,4 +197,5 @@ class VerifiedPublishingTest extends PlusTestCase
         $song = Song::query()->latest()->first();
 
         self::assertTrue($song->is_public);
-    }}
+    }
+}
