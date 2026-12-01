@@ -133,6 +133,9 @@ commonStore.state.ui.plus_upgrade = false
 | `resource.context-menu` | `AlbumContextMenu.vue:35`, `ArtistContextMenu.vue:23`, `PlaylistContextMenu.vue:15`, `PodcastContextMenu.vue:15`, `RadioStationContextMenu.vue:11`, `GenreContextMenu.vue:6` | `{ resource, resourceType }` | No node |
 | `resource.detail.actions` | `AlbumScreen.vue:40`, `ArtistScreen.vue:34`, `PlaylistScreen.vue:32`, `PodcastScreen.vue:50`, `EpisodeScreen.vue:55`, `GenreScreen.vue:22`, `features/share-metadata/components/RadioStationScreen.vue:37`, `features/embedded-pages/components/DocumentScreen.vue:29` | `{ resource, resourceType }` | No node |
 
+The radio and document hosts live in the `share-metadata` and `embedded-pages` modules, not in
+`components/`; the slot is mounted in both.
+
 `app.top` carries the consent dialog (`01b`), the anonymous banner and auth screen (`01c`), the
 streaming bar (`03`) and the promo runtime (`09`); `login-form.footer` carries the anonymous sign-in
 action (`01c`). `login.banner` serves `01c` and `04`; `login.side` is the platform seam for `12`, and
