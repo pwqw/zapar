@@ -13,6 +13,7 @@ use App\Providers\RadioDirectPlaybackServiceProvider;
 use App\Providers\SocialiteServiceProvider;
 use App\Providers\SongStorageServiceProvider;
 use App\Providers\StreamerServiceProvider;
+use App\Seo\SeoServiceProvider;
 use Intervention\Image\ImageServiceProvider;
 use Laravel\Scout\ScoutServiceProvider;
 use OwenIt\Auditing\AuditingServiceProvider;
@@ -45,6 +46,7 @@ return [
     MacroProvider::class,
     LicenseServiceProvider::class,
     SocialiteServiceProvider::class,
+    SeoServiceProvider::class,
     RadioDirectPlaybackServiceProvider::class,
     PodcastDirectPlaybackServiceProvider::class,
 

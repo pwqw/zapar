@@ -100,6 +100,26 @@ class ArtistTest extends TestCase
     }
 
     #[Test]
+    public function showReportsAnArtistWithPublicSongsAsShareable(): void
+    {
+        $artist = Artist::factory()->createOne();
+        $album = Album::factory()->for($artist)->createOne();
+        Song::factory()->for($album)->public()->createOne();
+
+        $this->getAs("api/artists/{$artist->id}")->assertJsonPath('is_shareable', true);
+    }
+
+    #[Test]
+    public function showReportsAnArtistWithoutPublicSongsAsNotShareable(): void
+    {
+        $artist = Artist::factory()->createOne();
+        $album = Album::factory()->for($artist)->createOne();
+        Song::factory()->for($album)->private()->createOne();
+
+        $this->getAs("api/artists/{$artist->id}")->assertJsonPath('is_shareable', false);
+    }
+
+    #[Test]
     public function indexExcludesArtistsWithoutAlbums(): void
     {
         $albumArtist = Artist::factory()->createOne();
