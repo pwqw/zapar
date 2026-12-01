@@ -1,0 +1,5 @@
+[
+  { "method": "GET", "path": "embedded-pages/{slug}", "owner": "embedded-pages" },
+  { "method": "GET", "path": "settings/embedded-pages", "owner": "embedded-pages" },
+  { "method": "PUT", "path": "settings/embedded-pages", "owner": "embedded-pages" }
+]
