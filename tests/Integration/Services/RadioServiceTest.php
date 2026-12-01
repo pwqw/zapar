@@ -3,9 +3,11 @@
 namespace Tests\Integration\Services;
 
 use App\Models\RadioStation;
+use App\Services\Radio\RadioMediaSources;
 use App\Services\RadioService;
 use App\Values\Radio\RadioStationCreateData;
 use App\Values\Radio\RadioStationUpdateData;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -64,5 +66,55 @@ class RadioServiceTest extends TestCase
         self::assertFalse($updatedStation->is_public);
         self::assertSame('An updated test radio station', $updatedStation->description);
         self::assertSame(['https://example.com'], $updatedStation->stream_origins);
+    }
+
+    #[Test]
+    public function updateReplacesTheCachedOriginsWithTheOnesOfTheNewUrl(): void
+    {
+        $user = create_user();
+        $mediaSources = app(RadioMediaSources::class);
+
+        $station = $this->service->createRadioStation(
+            RadioStationCreateData::make(
+                url: 'https://one.example.com/stream',
+                name: 'One',
+                description: '',
+                isPublic: true,
+            ),
+            $user,
+        );
+
+        self::assertSame(['https://one.example.com'], $mediaSources->forUser($user));
+
+        $this->service->updateRadioStation($station, RadioStationUpdateData::make(
+            name: 'Moved',
+            url: 'https://two.example.com/stream',
+            description: '',
+        ));
+
+        self::assertSame(['https://two.example.com'], $mediaSources->forUser($user));
+    }
+
+    #[Test]
+    public function deleteDropsTheDeletedStationsOriginsFromTheCache(): void
+    {
+        $user = create_user();
+        $mediaSources = app(RadioMediaSources::class);
+
+        $station = $this->service->createRadioStation(
+            RadioStationCreateData::make(
+                url: 'https://gone.example.com/stream',
+                name: 'Gone',
+                description: '',
+                isPublic: true,
+            ),
+            $user,
+        );
+
+        self::assertSame(['https://gone.example.com'], $mediaSources->forUser($user));
+
+        $this->service->deleteRadioStation($station);
+
+        self::assertSame([], $mediaSources->forUser($user));
     }
 }
