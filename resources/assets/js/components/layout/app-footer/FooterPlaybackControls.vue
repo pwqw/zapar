@@ -54,6 +54,7 @@ import FavoriteButton from '@/components/ui/FavoriteButton.vue'
 
 const { t } = useI18n()
 const streamable = requireInjection(CurrentStreamableKey, ref())
+const { isAnonymous } = useAnonymousSession()
 
 const isRadio = computed(() => streamable.value?.type === 'radio-stations')
 

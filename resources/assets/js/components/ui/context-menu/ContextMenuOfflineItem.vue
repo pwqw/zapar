@@ -18,6 +18,7 @@ const props = defineProps<{
 
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { swReady, allPlayablesCached, hasOfflineCapablePlayables, togglePlayablesOffline } = useOfflinePlayback()
+const { isAnonymous } = useAnonymousSession()
 
 const allCached = computed(() => allPlayablesCached(props.playables))
 

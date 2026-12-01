@@ -106,11 +106,13 @@ const emit = defineEmits<{ (e: 'closing'): void }>()
 
 const { playables, config } = toRefs(props)
 const { t } = useI18n()
+const { isAnonymous } = useAnonymousSession()
 
 const queue = toRef(queueStore.state, 'playables')
 const currentPlayable = computed(() => queueStore.current)
 
 const allPlaylists = toRef(playlistStore.state, 'playlists')
+const playlists = computed(() => (isAnonymous.value ? [] : allPlaylists.value.filter(({ is_smart }) => !is_smart)))
 
 const close = () => emit('closing')
 

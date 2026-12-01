@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Features\Auth\Http\Middleware;
+
+use App\Features\Auth\Http\AnonymousSessionRoutes;
 use App\Features\Auth\Services\ConsentService;
 use App\Models\User;
 use Closure;
@@ -36,5 +38,18 @@ class EnsureConsentIsAccepted
             'message' => __('app.consent_required'),
             'code' => 'consent_required',
         ], Response::HTTP_FORBIDDEN);
+    }
+
+    private function isExcludedRoute(Request $request, User $user): bool
+    {
+        if ($request->is('api/consent/accept')) {
+            return true;
+        }
+
+        if ($request->isMethod('DELETE') && $request->is('api/me')) {
+            return true;
+        }
+
+        return $user->isAnonymous() && AnonymousSessionRoutes::isEstablishment($request);
     }
 }

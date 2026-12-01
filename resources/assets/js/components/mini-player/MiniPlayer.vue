@@ -89,6 +89,7 @@ const { cover: defaultCover } = useBranding()
 
 const streamable = requireInjection(CurrentStreamableKey, ref())
 const root = ref<HTMLElement>()
+const { isAnonymous } = useAnonymousSession()
 const { togglePlayback } = usePlaybackToggle(streamable)
 const position = ref(0)
 const duration = ref(0)
