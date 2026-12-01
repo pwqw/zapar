@@ -37,6 +37,8 @@ const EditUserForm = defineAsyncComponent(() => import('@/components/user/EditUs
 const { MenuItem, trigger } = useContextMenu()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
+
+const allowEdit = computed(() => currentUserCan.editUser(user.value))
 const allowDelete = computed(() => currentUserCan.deleteUser(user.value))
 
 const edit = () => trigger(() => openModal<'EDIT_USER_FORM'>(EditUserForm, { user: user.value }))

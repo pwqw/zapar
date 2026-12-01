@@ -91,4 +91,21 @@ class UserObserverTest extends TestCase
         Event::assertDispatched(UserUnsubscribedFromPodcast::class, static fn (UserUnsubscribedFromPodcast $event): bool => $event->podcast->is(
             $podcast,
         ));
-    }}
+    }
+
+    #[Test]
+    public function softDeletingTheUserKeepsTheirContent(): void
+    {
+        $user = create_user();
+        $song = Song::factory()->for($user, 'owner')->createOne();
+        $playlist = create_playlists(1, owner: $user)->first();
+        $station = RadioStation::factory()->for($user)->createOne();
+
+        $user->delete();
+
+        $this->assertSoftDeleted($user);
+        $this->assertModelExists($song);
+        $this->assertModelExists($playlist);
+        $this->assertModelExists($station);
+    }
+}

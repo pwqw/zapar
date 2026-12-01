@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Prunable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection as BaseCollection;
@@ -110,6 +111,7 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
     use Notifiable;
     use PasskeyAuthenticatable;
     use Prunable;
+    use SoftDeletes;
 
     public const string FIRST_ADMIN_NAME = 'Koel';
     public const string FIRST_ADMIN_EMAIL = 'admin@koel.dev';
