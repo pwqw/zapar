@@ -6,6 +6,7 @@ use App\Facades\License;
 use App\Models\Song;
 use App\Models\User;
 use App\Services\Integrations\MusicBrainzService;
+use App\Services\Network\UrlOrigin;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\URL;
@@ -167,6 +168,18 @@ class SongResource extends JsonResource
         }
 
         return $data;
+    }
+
+    /** @return array<string, mixed> */
+    private function resolveEpisodeSourceAttributes(bool $embedding): array
+    {
+        $sourceUrl = (string) $this->song->path;
+        $sourceOrigin = UrlOrigin::of($sourceUrl);
+
+        return [
+            'episode_source_url' => $this->unless($embedding, $sourceOrigin ? $sourceUrl : null),
+            'episode_source_origins' => $this->unless($embedding, $sourceOrigin ? [$sourceOrigin] : []),
+        ];
     }
 
     /** @return array<string, mixed> */

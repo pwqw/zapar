@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Features\Support\Csp;
+
+use Closure;
 use InvalidArgumentException;
 
 /**
@@ -14,6 +16,8 @@ use InvalidArgumentException;
  */
 final class CspDirectiveRegistry
 {
+    /** @var array<string, list<Closure(): (array|string)>> */
+    private array $lazyDirectives = [];
 
     /** @var array<string, list<string>> */
     private array $directives = [
@@ -99,4 +103,20 @@ final class CspDirectiveRegistry
         }
 
         return implode('; ', $parts);
-    }}
+    }
+
+    /**
+     * @param array<array-key, mixed>|string $sources
+     *
+     * @return list<string>
+     */
+    private static function normalizeSources(array|string $sources): array
+    {
+        $sources = is_string($sources) ? [$sources] : $sources;
+
+        return array_values(array_filter(
+            array_map(static fn (mixed $source): string => trim((string) $source), $sources),
+            static fn (string $source): bool => $source !== '',
+        ));
+    }
+}
