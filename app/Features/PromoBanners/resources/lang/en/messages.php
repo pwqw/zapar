@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'link_invalid' => 'Enter a valid http or https address, or a path on this site.',
+    'link_scheme' => 'This link uses an unsupported scheme. Use http or https.',
+    'link_protocol_relative' => 'Links that start with // are not allowed. Use https:// or a single / for a path on this site.',
+    'link_credentials' => 'Remove the username and password from the link.',
+    'invalid_image' => 'The image is not valid. Use a PNG, JPEG, or WebP file up to 5 MB.',
+    'invalid_placement' => 'Choose About or Footer bar as the placement.',
+    'invalid_qr_mode' => 'Choose a valid QR code option.',
+    'invalid_audience' => 'Choose a valid audience.',
+    'ends_before_starts' => 'The end date cannot be earlier than the start date.',
+    'qr_link_required' => 'Generating a QR code requires a link.',
+    'qr_image_required' => 'Uploading a QR code requires an image.',
+    'fields' => [
+        'banners' => 'Banners',
+        'id' => 'Identifier',
+        'placement' => 'Placement',
+        'title' => 'Title',
+        'body' => 'Message',
+        'link_url' => 'Link',
+        'link_label' => 'Link label',
+        'image' => 'Image',
+        'qr_mode' => 'QR code',
+        'qr_image' => 'QR image',
+        'audience' => 'Audience',
+        'starts_at' => 'From',
+        'ends_at' => 'Until',
+        'enabled' => 'Active',
+        'dismissible' => 'Dismissible',
+    ],
+];

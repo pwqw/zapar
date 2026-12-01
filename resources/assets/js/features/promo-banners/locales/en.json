@@ -1,0 +1,67 @@
+{
+  "promoBanners": {
+    "tab": "Banners",
+    "title": "Banners",
+    "help": "Publish a temporary message in the About modal or in the footer bar. Only one banner per placement can be active.",
+    "new": "New banner",
+    "edit": "Edit",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "active": "Active",
+    "status": "Status",
+    "validity": "Validity",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Banner saved.",
+    "deleted": "Banner deleted.",
+    "empty": "No banners yet.",
+    "deleteConfirm": "Delete this banner?",
+    "close": "Dismiss notice",
+    "openLink": "Open link",
+    "qrAlt": "QR code for {title}",
+    "preview": "Preview",
+    "onlyOneActive": "The previous banner in this placement was deactivated.",
+    "removeImage": "Remove image",
+    "placement": {
+      "label": "Placement",
+      "about": "About",
+      "footer": "Footer bar"
+    },
+    "audience": {
+      "all": "Everyone",
+      "guests": "Visitors",
+      "authenticated": "Signed-in users"
+    },
+    "field": {
+      "title": "Title",
+      "body": "Message",
+      "link": "Link",
+      "linkLabel": "Link label",
+      "image": "Image",
+      "qr": "QR code",
+      "qrNone": "No QR code",
+      "qrGenerated": "Generate from link",
+      "qrUploaded": "Upload image",
+      "audience": "Audience",
+      "from": "From",
+      "until": "Until",
+      "dismissible": "Can be dismissed",
+      "enabled": "Active"
+    },
+    "error": {
+      "required": "This field is required.",
+      "titleTooLong": "The title must be at most 120 characters.",
+      "bodyTooLong": "The message must be at most 1000 characters.",
+      "labelTooLong": "The link label must be at most 60 characters.",
+      "link": "Use http/https or an internal path.",
+      "dates": "“Until” cannot be before “From”.",
+      "qr": "Generating a QR code requires a link.",
+      "qrImage": "Upload a QR image.",
+      "image": "The image is not valid.",
+      "save": "Could not save the banners."
+    }
+  }
+}
