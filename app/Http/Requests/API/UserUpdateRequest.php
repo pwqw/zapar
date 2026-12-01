@@ -19,6 +19,33 @@ class UserUpdateRequest extends Request
 {
     use ValidatesRole;
 
+    public function authorize(): bool
+    {
+        /** @var User $currentUser */
+        $currentUser = $this->user();
+
+        /** @var User $userToUpdate */
+        $userToUpdate = $this->route('user');
+
+        if ($currentUser->cannot('update', $userToUpdate)) {
+            return false;
+        }
+
+        if ($this->has('verified') && $currentUser->cannot('verify', User::class)) {
+            return false;
+        }
+
+        if ($currentUser->role === Role::ADMIN) {
+            return true;
+        }
+
+        if ($this->filled('password')) {
+            return false;
+        }
+
+        return !$this->has('email') || $this->input('email') === $userToUpdate->email;
+    }
+
     /** @inheritdoc */
     public function rules(): array
     {

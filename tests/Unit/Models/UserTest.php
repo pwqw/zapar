@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 use function Tests\create_admin;
+use function Tests\create_guest;
 use function Tests\create_manager;
 use function Tests\create_user;
 
