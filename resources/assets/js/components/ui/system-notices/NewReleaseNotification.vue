@@ -22,6 +22,12 @@ const { get, set } = useLocalStorage()
 const { isVisible } = useUiSurfaces()
 
 const dismissedVersion = ref(get<string>(dismissedVersionStorageKey))
+const shown = computed(
+  () =>
+    isVisible(UiSurface.PLUS_RELEASE_NOTICE) &&
+    shouldNotifyNewVersion.value &&
+    dismissedVersion.value !== latestVersion.value,
+)
 
 const dismiss = (version: string) => {
   set(dismissedVersionStorageKey, version)
