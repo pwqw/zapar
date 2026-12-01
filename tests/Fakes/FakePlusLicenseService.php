@@ -32,4 +32,10 @@ class FakePlusLicenseService implements LicenseServiceInterface
     public function isCommunity(): bool
     {
         return false;
-    }}
+    }
+
+    public function isForced(): bool
+    {
+        return false;
+    }
+}
