@@ -1,0 +1,9 @@
+{
+  "shareMetadata": {
+    "share": "Compartir",
+    "copy_link": "Copiar enlace",
+    "link_copied": "Enlace copiado",
+    "legacy_link_warning": "Este enlace usa el formato antiguo y no genera vista previa.",
+    "not_available": "No disponible."
+  }
+}
