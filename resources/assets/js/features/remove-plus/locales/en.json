@@ -1,0 +1,20 @@
+{
+  "removePlus": {
+    "title": "Commercial layer",
+    "intro": "Hide the parts of the interface that sell, sponsor or credit Koel. Plus features you already have keep working.",
+    "master": "Commercial layer",
+    "masterHelp": "Hides every commercial and attribution surface at once.",
+    "hidePlusPrompts": "Hide Plus prompts",
+    "hidePlusPromptsHelp": "Removes upgrade buttons, edition badges and support links.",
+    "hideAttribution": "Hide Koel attribution",
+    "hideAttributionHelp": "Removes the Koel credit in About and release notices.",
+    "hideSponsorshipBar": "Hide sponsorship bar",
+    "hideSponsorshipBarHelp": "Frees the footer bar for your own banner.",
+    "saved": "Commercial layer updated.",
+    "unavailable": "This feature is not available.",
+    "errors": {
+      "load": "Couldn't load the commercial layer settings.",
+      "save": "Couldn't save the commercial layer settings. Try again."
+    }
+  }
+}
