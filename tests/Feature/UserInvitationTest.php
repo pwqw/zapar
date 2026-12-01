@@ -6,6 +6,7 @@ use App\Enums\Acl\Role;
 use App\Http\Resources\UserProspectResource;
 use App\Mail\UserInvite;
 use App\Models\Organization;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;

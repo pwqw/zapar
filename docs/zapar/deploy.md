@@ -15,7 +15,7 @@ the tag, runs the suite and builds the assets; `deploy-ssh.yml` is the documente
 | Workflow | `.github/workflows/deploy-tag.yml` → `build.yml` → `deploy-ssh.yml` |
 | Server PHP | 8.4 (`/opt/alt/php84`) |
 | Backup | `php artisan zapar:backup-database` on the host, before `migrate` |
-| Data bridge | `php artisan zapar:upgrade-data --from=9.2` after `migrate --force` |
+| Data bridge | `php artisan zapar:upgrade-data --from=9.2`: `--preflight` before `migrate`, `--profile=production` after |
 | Legacy artwork | `php artisan zapar:upgrade-legacy-artwork`: copies `public/img/storage/` onto the `images` disk after a `.tgz` backup (only when files are pending), keeping the originals |
 | Smoke test | `php artisan zapar:smoke-test` on the host |
 
@@ -30,11 +30,12 @@ the tag, runs the suite and builds the assets; `deploy-ssh.yml` is the documente
 | Frontend | `unit-frontend.yml` | `vp test` |
 | Lint | `lint-backend.yml`, `lint-frontend.yml` | `mago format --check`, `mago lint`, `phpstan`; `vp check` |
 | Build | `build.yml` | `public/build` from the tagged commit, uploaded as `public-build` |
-| Deploy | `deploy-ssh.yml` | Backup, migrate, bridge, conditional `storage:link`, `config:clear`, legacy-artwork copy, caches, smoke test |
+| Deploy | `deploy-ssh.yml` | Preflight, backup, migrate, bridge, conditional `storage:link`, `config:clear`, legacy-artwork copy, caches, smoke test |
 
 Nine workflows used to trigger on `integration/dev`, now retired: test and lint run on `pull_request` and
-`workflow_dispatch`, `pipeline.yml` is dispatch-only, and `regression-guardrails.yml` runs through
-`deploy-tag.yml` or a manual dispatch. No workflow names the branch.
+`workflow_dispatch`, `pipeline.yml` runs the full suite on every push to `main` (and on manual dispatch), and
+`regression-guardrails.yml` runs through `pipeline.yml`, `deploy-tag.yml` or a manual dispatch. No workflow
+names the branch.
 
 ## Tag rules
 
@@ -79,13 +80,16 @@ git reset --hard <sha>; rsync public/build
 composer install
    |
    v
+zapar:upgrade-data --from=9.2 --preflight
+   |  ABORT: preflight fails
+   v
 zapar:backup-database -> storage/app/backups/zapar-<timestamp>.sql.gz
    |  ABORT: dump, gzip, size or CREATE TABLE check fails
    v
 migrate:status / migrate --pretend / migrate --force / re-check
    |  ABORT: Pending, failed or unsafe migration
    v
-zapar:upgrade-data --from=9.2 --report=...
+zapar:upgrade-data --from=9.2 --profile=production --report=...
    |  ABORT: bridge fails or leaves an empty report
    v
 storage:link --relative only when public/storage is missing, then config:clear
@@ -107,24 +111,28 @@ zapar:smoke-test -> HTTP 200 + database + cache
    `git reset --hard` and `git clean -fd` to that exact commit.
 4. Copies the assets with `rsync -avz public/build/ $REPO_PATH/public/build/`.
 5. Runs `composer install --no-dev --optimize-autoloader --no-interaction`.
-6. Runs `zapar:backup-database`; the deploy aborts before migrating if the backup fails.
-7. Runs `migrate:status`, `migrate --force --pretend`, `migrate --force`, then checks `migrate:status`
+6. Runs `zapar:upgrade-data --from=9.2 --preflight`, which validates the base before any migration and
+   tolerates pending migrations. On a database with no v9.2 markers it reports `nothing_to_do` and the
+   deploy continues.
+7. Runs `zapar:backup-database`; the deploy aborts before migrating if the backup fails.
+8. Runs `migrate:status`, `migrate --force --pretend`, `migrate --force`, then checks `migrate:status`
    again for `Pending`.
-8. Runs the bridge and writes `storage/app/zapar-upgrade.json`; the deploy aborts on a non-zero exit or an
-   empty report.
-9. Creates the `public/storage` link with `storage:link --relative` only when it is missing, clears the
-   previous deploy's cached config with `config:clear`, then runs `zapar:upgrade-legacy-artwork`. The
-   command takes a compressed backup under `storage/app/backups/` only when files are pending, copies the
-   v9.2 artwork from `public/img/storage/` onto the `images` disk, and never removes the originals; clean
-   them up by hand after verifying the deploy. With a non-local `images` driver and pending artwork the
-   deploy aborts, and the media has to be moved to the bucket manually.
-10. Rebuilds the caches and restarts the queue.
-11. Runs `zapar:smoke-test`: it requests `APP_URL` (falling back to `127.0.0.1` with a `Host` header),
+9. Runs the bridge with `--profile=production`, which validates structural invariants and tolerates count
+   drift, and writes `storage/app/zapar-upgrade.json`; the deploy aborts on a non-zero exit or an empty
+   report.
+10. Creates the `public/storage` link with `storage:link --relative` only when it is missing, clears the
+    previous deploy's cached config with `config:clear`, then runs `zapar:upgrade-legacy-artwork`. The
+    command takes a compressed backup under `storage/app/backups/` only when files are pending, copies the
+    v9.2 artwork from `public/img/storage/` onto the `images` disk, and never removes the originals; clean
+    them up by hand after verifying the deploy. With a non-local `images` driver and pending artwork the
+    deploy aborts, and the media has to be moved to the bucket manually.
+11. Rebuilds the caches and restarts the queue.
+12. Runs `zapar:smoke-test`: it requests `APP_URL` (falling back to `127.0.0.1` with a `Host` header),
     requires HTTP 200 and checks the database and cache. The release checklist also covers admin and v9.2
     manager/artist login, a listener, an SSO account, playback, public share and radio.
 
-The workflow **aborts** on a bad validation or suite job, a missing or failed backup, a failed
-`migrate:status`/`migrate --pretend`, pending migrations, a failed bridge or empty report, pending
+The workflow **aborts** on a bad validation or suite job, a failed preflight, a missing or failed backup, a
+failed `migrate:status`/`migrate --pretend`, pending migrations, a failed bridge or empty report, pending
 artwork on a non-local `images` driver, a source/destination collision, a failed artwork backup or copy, a
 failed cache step, or a failed smoke test.
 
@@ -159,6 +167,15 @@ pending files it aborts the deploy: move the legacy media to the bucket by hand 
 `storage:link --relative` runs only when `public/storage` is missing, and `config:clear` runs before the
 artwork step so the command does not read the previous deploy's cached `config.php`.
 
+### What stays manual
+
+The deploy only runs the commands above. These remain operator procedures:
+
+- Setting `REPO_PATH`'s `.env` and reviewing its database configuration.
+- Restoring a backup for a rollback.
+- The v9.2 rehearsal and its parity report.
+- The post-deploy account, playback, share and radio checks in § Checklist.
+
 ## Manual flow
 
 `deploy-ssh.yml` stays available through `workflow_dispatch` for an operator rollback or a recovery. Neither
@@ -178,12 +195,13 @@ git merge-base --is-ancestor "$SHA" origin/main
 git reset --hard "$SHA"
 git clean -fd
 composer install --no-dev --optimize-autoloader --no-interaction
+php artisan zapar:upgrade-data --from=9.2 --preflight
 php artisan zapar:backup-database
 php artisan migrate:status
 php artisan migrate --force --pretend
 php artisan migrate --force
 php artisan migrate:status
-php artisan zapar:upgrade-data --from=9.2 --report=storage/app/zapar-upgrade.json
+php artisan zapar:upgrade-data --from=9.2 --profile=production --report=storage/app/zapar-upgrade.json
 if [ ! -e public/storage ] && [ ! -L public/storage ]; then php artisan storage:link --relative; fi
 php artisan config:clear
 php artisan zapar:upgrade-legacy-artwork
@@ -259,18 +277,34 @@ A radio's `stream_host` is a v9.2 column, not a setting: the bridge merges it in
 ## Migrations
 
 The stack's migrations run over the v9.2 schema before the bridge and are additive: `promote_public_ids` and
-`scope_settings_to_organizations` either already ran on v9.2 or copy the settings instead of dropping them. The
-gate is `migrate --pretend` on the restored backup, then `migrate --force` with no `Pending` left.
+`scope_settings_to_organizations` either already ran on v9.2 or copy the settings instead of dropping them.
+The gate runs in order: `zapar:upgrade-data --from=9.2 --preflight` validates the base before any migration
+and tolerates pending migrations, then `migrate --pretend`, `migrate --force`, and a final `migrate:status`
+with no `Pending` left. On a database with no v9.2 markers the preflight reports `nothing_to_do`.
+
+`2026_11_30_120000_add_verified_to_users_table` guards v9.2 compatibility: the column already exists there, so
+the migration skips it and the bridge copies the values 1:1.
+
+## Upgrading the v9.2 production data
 
 The production database started on `zapar_v9.2` (`.version` v9.1.1) and must reach the current schema without
 losing a row. Migrations alone cannot: roles changed, consent moved to `consent_acceptances`, SSO passwords are
 empty strings, settings were org-scoped and several zapar-only columns have no native destination. The bridge
-runs **after** `migrate --force`:
+runs in two phases: `--preflight` **before** `migrate --force`, and the write phase **after** it:
 
 ```bash
-php artisan zapar:upgrade-data --from=9.2 --report=storage/app/zapar-upgrade.json
-php artisan zapar:upgrade-data --from=9.2 --dry-run --report=storage/app/zapar-upgrade-dry-run.json
+php artisan zapar:upgrade-data --from=9.2 --preflight
+php artisan zapar:upgrade-data --from=9.2 --profile=production --report=storage/app/zapar-upgrade.json
+php artisan zapar:upgrade-data --from=9.2 --dry-run --profile=rehearsal --report=storage/app/zapar-upgrade-dry-run.json
 ```
+
+| Mode | When | Behavior |
+|---|---|---|
+| `--preflight` | Before `migrate` | Validates the base, tolerates pending migrations and writes nothing. A database with no legacy markers returns `nothing_to_do`. |
+| `--profile=production` | After `migrate`; the default | Validates structural invariants and tolerates count drift in production. |
+| `--profile=rehearsal` | Rehearsal against the inspected dump | Requires exact equality with the inspected v9.2 dump. |
+
+What it does:
 
 | Domain | Rule |
 |---|---|
@@ -282,6 +316,53 @@ php artisan zapar:upgrade-data --from=9.2 --dry-run --report=storage/app/zapar-u
 | Settings | The eight keys map to the current registry; unknown keys are copied to `legacy.*`; no setting is deleted. |
 | Media | Paths are preserved. Missing local files are counted in the report, never moved. |
 
+Safety rules:
+
+- **Fail-closed.** It aborts without writing when an applied migration is unknown, when the schema is not
+  fully migrated, when the source does not match the selected profile (structural invariants under
+  `production`, exact counts, roles, verified and visibility under `rehearsal`), when a role has no
+  destination, or when consent logs exist without legal settings.
+- **Idempotent.** A marker in `settings` (`zapar_upgrade_data`) makes a second run a no-op; a lock
+  (`zapar_upgrade_data_lock`, stale after one hour) prevents two deploys from running it at once.
+- **Transactional.** Every write happens in one transaction; a failure rolls everything back and exits
+  non-zero, and the report records `rolled_back: true`.
+- **Non-destructive.** It never deletes rows, re-privatizes content, clears settings or drops the legacy
+  tables/columns; `model_has_roles` rows are remapped, so their count stays the same.
+- **No PII in the report.** Counts, role names, setting keys and migration names only.
+- **Portable.** The bridge uses the query builder; the only raw SQL is `SET column = other_column`, which
+  behaves the same on MySQL, SQLite and PostgreSQL.
+
+`--dry-run` validates the source and prints the planned role, visibility, consent and password counts without
+writing; pair it with `--profile=rehearsal` for exact parity against the inspected dump. `--report` writes the
+full before/after parity table.
+
+Feature layers add their migrations under `app/Features/<Module>/database/migrations/`; review the
+`migrate --pretend` output in the run log.
+
+## Checklist
+
+### Before
+
+1. Confirm the server's database connection, `mysqldump`/`pg_dump` and free space under
+   `storage/app/backups/`: the deploy takes the backup with `php artisan zapar:backup-database` before
+   migrating. Rehearse the restore on a copy.
+2. Snapshot `REPO_PATH` (`tar`, or at least `.env` and `storage/`).
+3. Restore the backup into staging and rehearse `php artisan migrate --pretend` plus
+   `php artisan zapar:upgrade-data --from=9.2 --dry-run --profile=rehearsal --report=...`; read the report.
+4. Review § Environment variables in the server's `.env`.
+5. PHP: CI runs 8.3, the server 8.4 (`/opt/alt/php84`); deploy uses that binary or newer.
+6. **v9.2 profile**: 144 users (1 admin, 3 managers, 1 moderator, 25 artists, 114 users), 12 verified, 243/9
+   songs, 3 radios and 3 podcasts. `--profile=rehearsal` fails closed on any mismatch;
+   `--profile=production` validates structural invariants and tolerates count drift.
+7. Media path and a green `--dry-run --profile=rehearsal` report from OBS-09.
+8. `.version` matches the tag (`git show <tag>:.version`), the tag is annotated, on `main`, and pushed by the
+   release owner.
+
+### After
+
+1. `php artisan zapar:smoke-test` passes (HTTP 200, database and cache), and `GET /` returns fresh assets, not
+   cached.
+2. Login works for an `ADMIN`, a v9.2 manager, a v9.2 artist (now a manager), a listener and an SSO account.
 3. Song playback, public share metadata and radio playback work.
 4. An unverified `USER` sees the publish button disabled and stays out of public listings; a verified manager
    can publish.
@@ -298,8 +379,20 @@ php artisan zapar:upgrade-data --from=9.2 --dry-run --report=storage/app/zapar-u
   `build_run_id` that built it), or cut a new tag (`zapar_vX.X.X-1`); never move or delete a published tag.
   Never `git reset --hard` back as a rollback strategy: history is lost and the next deploy pushes the change
   again.
-Before the first data-migrating release, OBS-09 runs the same order against a copy of production: backup,
-restore test, `migrate`, `zapar:upgrade-data --dry-run`, parity report and login. The release does not ship
-until it is green; a deploy that fails after the backup leaves the server stopped with instructions to
-restore it, never to attempt a partial rollback.
+- **Database:** **never** run `php artisan migrate:rollback` in production. The migrations are not symmetric
+  and one `down()` is intentionally a no-op (the age-consent removal), leaving a schema no version of the code
+  expects. Restore the dump from `storage/app/backups/zapar-*.sql.gz` instead.
+- **Bridge:** a failure before commit rolls the transaction back, so restore the backup only if the command
+  reported success and a later step failed. The marker is in `settings` (`zapar_upgrade_data`); do not delete
+  it to guess a second run.
 
+### Rehearsal
+
+Before the first data-migrating release, OBS-09 runs the same order against a copy of production: backup,
+restore test, `migrate`, `zapar:upgrade-data --dry-run --profile=rehearsal`, parity report and login. The
+release does not ship until it is green; a deploy that fails after the backup leaves the server stopped with
+instructions to restore it, never to attempt a partial rollback.
+
+Locally the same order runs on MariaDB, the production engine: `make db` starts the database container,
+`make db:legacy` imports the v9.2 dump into `koel_legacy`, and `make db:parity` checks the read-only parity
+assertions, with the exact commands in `docs/zapar/testing.md`.

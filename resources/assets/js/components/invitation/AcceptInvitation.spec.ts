@@ -19,6 +19,8 @@ const configuration: ConsentConfiguration = {
   texts: { terms: null, privacy: null },
 }
 
+const prospect = () => factory('user').state('prospect').make()
+
 describe('acceptInvitation.vue', () => {
   const h = createHarness()
 
