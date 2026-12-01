@@ -8,7 +8,15 @@
         <MenuItem @click="queueToTop">{{ $t('menu.playable.topOfQueue') }}</MenuItem>
       </template>
       <MenuItem v-else @click="queueToBottom">{{ $t('menu.playable.queue') }}</MenuItem>
-      
+      <template v-if="!isAnonymous">
+        <Separator v-if="normalPlaylists.length" />
+        <template class="block">
+          <ul v-if="normalPlaylists.length" class="scroll-mask-y relative max-h-48 overflow-y-auto">
+            <MenuItem v-for="playlist in normalPlaylists" :key="playlist.id" @click="addToExistingPlaylist(playlist)">
+              {{ playlist.name }}
+            </MenuItem>
+          </ul>
+        </template>
         <Separator />
         <MenuItem @click="addToNewPlaylist">{{ $t('menu.playable.newPlaylist') }}</MenuItem>
       </template>
@@ -28,6 +36,7 @@ const props = defineProps<{ playables: Playable[] }>()
 const { playables } = toRefs(props)
 
 const { MenuItem, Separator, closeContextMenu } = useContextMenu()
+const { isAnonymous } = useAnonymousSession()
 
 const { queueAfterCurrent, queueToBottom, queueToTop, addToExistingPlaylist, addToNewPlaylist } =
   usePlayableMenuMethods(playables, closeContextMenu)
