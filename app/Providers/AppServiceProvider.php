@@ -27,11 +27,13 @@ use App\Services\Integrations\MusicBrainzService;
 use App\Services\Integrations\NullEncyclopedia;
 use App\Services\Integrations\SpotifyService;
 use App\Services\License\Contracts\LicenseServiceInterface;
+use App\Services\License\ForcedPlusLicenseService;
 use App\Services\License\LicenseService;
 use App\Services\Scanners\Contracts\ScannerCacheStrategy as ScannerCacheStrategyContract;
 use App\Services\Scanners\ScannerCacheStrategy;
 use App\Services\Scanners\ScannerNoCacheStrategy;
 use App\Settings\SettingGroupRegistry;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -90,7 +92,11 @@ class AppServiceProvider extends ServiceProvider
             return app(NullEncyclopedia::class);
         });
 
-        $this->app->bind(LicenseServiceInterface::class, LicenseService::class);
+        $this->app->bind(LicenseServiceInterface::class, static function (Application $app): LicenseServiceInterface {
+            $licenseService = $app->make(LicenseService::class);
+
+            return config('koel.force_plus_license') ? new ForcedPlusLicenseService($licenseService) : $licenseService;
+        });
 
         $this->app->bind(ScannerCacheStrategyContract::class, static function () {
             // Use a no-cache strategy for unit tests to ensure consistent results
