@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Values;
+
+use App\Helpers\HexColor;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Facades\URL;
 
@@ -63,6 +65,13 @@ final class Branding implements Arrayable
             shareImage: self::stringOrNull($settings, 'share_image'),
             accentColor: HexColor::normalize(self::stringOrNull($settings, 'accent_color')),
         );
+    }
+
+    private static function stringOrNull(array $settings, string $key): ?string
+    {
+        $value = $settings[$key] ?? null;
+
+        return is_string($value) ? $value : null;
     }
 
     /** @inheritdoc */
