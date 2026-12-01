@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -115,6 +116,18 @@ class Album extends Model implements AuditableContract, Favoriteable, Rateable
     public function songs(): HasMany
     {
         return $this->hasMany(Song::class);
+    }
+
+    public function hasPublicSongs(): bool
+    {
+        return static::query()->whereKey($this->getKey())->whereHasPublicSongs()->exists();
+    }
+
+    protected function isShareable(): Attribute
+    {
+        return Attribute::get(fn (): bool => array_key_exists('has_public_songs', $this->attributes)
+            ? (bool) $this->attributes['has_public_songs']
+            : $this->hasPublicSongs());
     }
 
     public function user(): BelongsTo
