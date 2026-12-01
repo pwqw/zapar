@@ -78,6 +78,38 @@ const getPlayUrlEndpoint = (playable: Playable) => {
   return params.size ? `${endpoint}?${params}` : endpoint
 }
 
+/**
+ * Episodes play from the provider's own enclosure. No signed URL and no relay: the browser
+ * connects to the third party, so the host must be one recorded by the feed.
+ */
+const getEpisodeSourceUrl = (episode: Episode): string => {
+  if (!episode.episode_source_url) {
+    throw new Error('The episode has no playable source.')
+  }
+
+  let url: URL
+
+  try {
+    url = new URL(episode.episode_source_url)
+  } catch {
+    throw new Error('The episode source URL is invalid.')
+  }
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('The episode source must be an HTTP(S) URL.')
+  }
+
+  if (!episode.episode_source_origins.includes(url.origin)) {
+    throw new Error('The episode source host is not allowed.')
+  }
+
+  if (url.protocol === 'http:' && window.location.protocol === 'https:') {
+    throw new Error('The episode source uses HTTP on an HTTPS page.')
+  }
+
+  return url.href
+}
+
 let isPlayStatsRefreshScheduled = false
 
 const schedulePlayStatsRefresh = () => {
@@ -271,6 +303,14 @@ export const playableStore = {
     }
 
     return signedUrlService.getCached(getPlayUrlEndpoint(playable))
+  },
+
+  forgetResolvedSourceUrl: (playable: Playable) => {
+    if (isEpisode(playable)) {
+      return
+    }
+
+    signedUrlService.forget(getPlayUrlEndpoint(playable))
   },
 
   getShareableUrl: (song: Playable) => clientUrl(`/songs/${song.id}`),

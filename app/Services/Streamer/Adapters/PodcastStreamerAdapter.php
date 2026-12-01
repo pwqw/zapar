@@ -3,8 +3,10 @@
 namespace App\Services\Streamer\Adapters;
 
 use App\Models\Song as Episode;
+use App\Services\Network\Network;
 use App\Values\RequestedStreamingConfig;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Webmozart\Assert\Assert;
 
 class PodcastStreamerAdapter implements StreamerAdapter

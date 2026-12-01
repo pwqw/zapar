@@ -164,6 +164,11 @@ order (default `10`), each returning the next value. Example:
 | `HOME_BLOCKS` | `HomeBlock[]` | `components/screens/HomeScreen.vue` |
 | `ENCYCLOPEDIA_INFO` | `EncyclopediaInfoPanels` | `components/album/AlbumInfo.vue`, `components/artist/ArtistInfo.vue` |
 
+`PLAYABLE_CAN_BE_SHARED` and `SHAREABLE_URL` are the sharing seam: a shareable resource's native
+menu asks the first before offering Share and passes the URL through the second; a non-public
+resource is blocked with `false`, and the URL filter rewrites only cases that need another canonical
+form.
+
 `ENCYCLOPEDIA_INFO` replaces instead of adding: a module panel for `album` or `artist` replaces the
 native body, which stops requesting data. A new filter is a platform change: declare it in
 `config/hooks.ts` and add the consumer in the same base layer, before a module uses it.
@@ -174,6 +179,10 @@ native body, which stops requesting data. A new filter is a platform change: dec
 Names: `app.top`, `sidebar.footer`, `screen.header`, `accept-invitation-form.footer`,
 `about.version.footer`, `footer.bar`, `login.banner`, `login.side`, `login-form.footer`,
 `profile-tab.footer`, `resource.context-menu`, `resource.detail.actions`.
+
+`app.top` is rendered by `App.vue` and used by consent, anonymous sessions, streaming and promo
+banners; `login-form.footer` by `components/auth/LoginMethods.vue`, for the anonymous-session button.
+The name must be in `HookSlotNames` (`types.d.ts`) to typecheck: a new slot is a platform change.
 
 ## 6. Endpoint manifest
 

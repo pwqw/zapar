@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 
 class RadioStreamMetadata
 {
+    private const int DEFAULT_CACHE_TTL_SECONDS = 15;
 
     /**
      * Parse an ICY metadata block from raw bytes.
