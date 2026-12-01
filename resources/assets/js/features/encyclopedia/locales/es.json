@@ -1,0 +1,27 @@
+{
+  "encyclopedia": {
+    "title": "Acerca de",
+    "load": "Cargar información",
+    "clear": "Borrar datos de la enciclopedia",
+    "source": "Fuente",
+    "loading": "Cargando información…",
+    "error": "No se pudo cargar la información.",
+    "noResults": {
+      "artist": "No encontramos información para este artista.",
+      "album": "No encontramos información para este álbum."
+    },
+    "retry": "Reintentar",
+    "confirm": {
+      "title": "¿Borrar los datos de la enciclopedia?",
+      "body": "Se borrarán el texto, la fuente y la portada que agregó el proveedor. La descripción propia y las imágenes que subiste se conservan.",
+      "action": "Borrar datos"
+    },
+    "cancel": "Cancelar",
+    "cleared": "Datos de la enciclopedia borrados.",
+    "loaded": "Información cargada.",
+    "showMore": "Mostrar más",
+    "showLess": "Mostrar menos",
+    "tracks": "Temas",
+    "newTab": "Se abre en una pestaña nueva"
+  }
+}
