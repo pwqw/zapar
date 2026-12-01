@@ -3,7 +3,8 @@
     <img v-if="brandIconUrl" :src="brandIconUrl" :alt="label" class="w-4 h-4" />
     <Icon v-else :icon="faKey" />
     <span class="text-sm">{{ label }}</span>
-  </Btn></template>
+  </Btn>
+</template>
 
 <script lang="ts" setup>
 import { faKey } from '@fortawesome/free-solid-svg-icons'
