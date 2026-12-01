@@ -613,6 +613,80 @@ interface Settings {
   youtube?: YouTubeSettings
 }
 
+type ConsentDocumentKey = 'terms' | 'privacy'
+type ConsentLinkState = 'ok' | 'missing' | 'invalid'
+
+interface ConsentLink {
+  url: string | null
+  state: ConsentLinkState
+}
+
+interface ConsentConfiguration {
+  configured: boolean
+  version: string | null
+  fingerprint: string
+  links: {
+    terms: ConsentLink
+    privacy: ConsentLink
+  }
+  texts: Record<ConsentDocumentKey, string | null>
+}
+
+interface ConsentStatus {
+  pending: boolean
+  required: ConsentDocumentKey[]
+  version: string | null
+  fingerprint: string
+}
+
+interface LegalSettings {
+  terms_url: string | null
+  privacy_url: string | null
+  terms_text: string | null
+  privacy_text: string | null
+  version: string | null
+}
+
+interface LegalSettingsResponse {
+  settings: LegalSettings
+  effective: ConsentConfiguration
+  configured: boolean
+}
+
+interface LegalAcceptance {
+  id: number
+  account: {
+    id: string
+    name: string
+    email: string
+  }
+  document: ConsentDocumentKey
+  version: string | null
+  source: string
+  accepted_at: string
+}
+
+interface LegalAcceptancePage {
+  current_page: number
+  last_page: number
+  per_page: number
+  total: number
+  data: LegalAcceptance[]
+  next_page_url: string | null
+  prev_page_url: string | null
+  links: Array<{
+    url: string | null
+    label: string
+    active: boolean
+  }>
+}
+
+interface LegalAcceptanceQuery {
+  email?: string
+  page?: number
+  per_page?: number
+}
+
 interface Interaction {
   type: 'interactions'
   readonly id: number

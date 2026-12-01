@@ -76,6 +76,17 @@ return [
     'safe_url_not_valid' => 'El :attribute no es una URL válida.',
     'safe_url_unsafe_scheme' => 'El campo :attribute contiene un esquema de URL no seguro.',
 
+    // Consent and legal
+    'consent_required' => 'Revisá y aceptá los términos del servicio y la política de privacidad para seguir usando tu cuenta.',
+    'consent_accept_all_required' => 'Aceptá los términos del servicio y la política de privacidad para crear tu cuenta.',
+    'consent_links_missing' => 'El registro no está disponible hasta que se configuren los enlaces legales.',
+    'consent_terms_link_invalid' => 'El enlace de términos no es válido.',
+    'consent_privacy_link_invalid' => 'El enlace de la política de privacidad no es válido.',
+    'legal_url_scheme' => 'Este enlace usa un esquema no admitido. Usá http o https.',
+    'legal_url_credentials' => 'Quitá el usuario y la contraseña del enlace.',
+    'legal_url_protocol_relative' => 'Los enlaces que empiezan con // no están permitidos. Usá https:// o una sola / para una ruta de este sitio.',
+    'legal_url_invalid' => 'Ingresá una dirección http o https válida, o una ruta de este sitio.',
+
     // Shell / errors / callbacks
     'remote_controller_title' => ':brand Control remoto',
     'sso_callback_title' => 'Callback de SSO | :brand',

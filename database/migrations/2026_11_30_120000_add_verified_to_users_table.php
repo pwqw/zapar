@@ -1,0 +1,25 @@
+
+
+return new class extends Migration {
+    public function up(): void
+    {
+        if (Schema::hasColumn('users', 'verified')) {
+            return;
+        }
+
+        Schema::table('users', static function (Blueprint $table): void {
+            $table->boolean('verified')->default(false);
+        });
+    }
+
+    public function down(): void
+    {
+        if (!Schema::hasColumn('users', 'verified')) {
+            return;
+        }
+
+        Schema::table('users', static function (Blueprint $table): void {
+            $table->dropColumn('verified');
+        });
+    }
+}
