@@ -1,4 +1,70 @@
 {
+  "consent": {
+    "form": {
+      "legend": "Antes de crear tu cuenta",
+      "terms": "Acepto los términos del servicio",
+      "privacy": "Acepto la política de privacidad",
+      "accept_all": "Acepto los términos del servicio y la política de privacidad",
+      "read_terms": "Leer términos",
+      "read_privacy": "Leer política de privacidad",
+      "error": {
+        "required": "Aceptá los términos y la política de privacidad para crear tu cuenta.",
+        "links_missing": "El registro no está disponible hasta que se configuren los enlaces legales.",
+        "invalid_link": "El enlace de {document} no es válido."
+      }
+    },
+    "settings": {
+      "tab": "Legal",
+      "links": {
+        "title": "Enlaces legales",
+        "terms": "URL de los términos del servicio",
+        "privacy": "URL de la política de privacidad",
+        "help": "Dirección absoluta http o https, o una ruta de este sitio que empiece con /."
+      },
+      "texts": {
+        "title": "Textos de consentimiento",
+        "terms": "Texto del consentimiento de términos",
+        "privacy": "Texto del consentimiento de privacidad",
+        "version": "Versión",
+        "version_help": "Se muestra en el historial de aceptaciones. Si cambiás los textos o la versión, todas las cuentas deberán aceptar de nuevo."
+      },
+      "history": {
+        "title": "Historial de aceptaciones",
+        "filter": "Buscar por cuenta",
+        "search": "Buscar",
+        "empty": "Todavía no hay aceptaciones.",
+        "error": "No se pudo cargar el historial de aceptaciones.",
+        "account": "Cuenta",
+        "document": "Documento",
+        "version": "Versión",
+        "date": "Fecha",
+        "source": "Origen",
+        "page": "Página {page} de {last}",
+        "previous": "Anterior",
+        "next": "Siguiente"
+      },
+      "error": "No se pudo cargar la configuración legal."
+    },
+    "update": {
+      "title": "Actualizamos nuestros términos legales",
+      "body": "Revisá y aceptá los términos y la política de privacidad para seguir usando tu cuenta.",
+      "legend": "Consentimientos",
+      "accept": "Aceptar y continuar",
+      "sign_out": "Cerrar sesión"
+    },
+    "documents": {
+      "terms": "Términos del servicio",
+      "privacy": "Política de privacidad"
+    },
+    "sources": {
+      "registration": "Registro",
+      "google": "Google",
+      "anonymous": "Sesión anónima",
+      "invitation": "Invitación",
+      "update": "Re-aceptación"
+    },
+    "opens_new_tab": "(abre en una pestaña nueva)"
+  },
   "sidebar": {
     "yourLibrary": "Tu biblioteca",
     "allSongs": "Todas las canciones",

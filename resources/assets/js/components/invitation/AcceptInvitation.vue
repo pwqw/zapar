@@ -25,7 +25,9 @@
       </FormRow>
 
       <FormRow>
-        <template #label>{{ t('content.invitation.password') }}</template><template #help>{{ t('content.invitation.passwordMinRequirements') }}</template>
+        <template #label>{{ t('content.invitation.password') }}</template>
+        <PasswordField v-model="data.password" data-testid="password" required />
+        <template #help>{{ t('content.invitation.passwordMinRequirements') }}</template>
       </FormRow>
 
       <ConsentAgreement
@@ -55,7 +57,9 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useForm } from '@/services/http'
+import { useForm } from '@/composables/useForm'
+import { consentService } from '@/services/consentService'
+import { getHttpErrorBody, isHttpError } from '@/services/http'
 import { invitationService } from '@/services/invitationService'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useRouter } from '@/composables/useRouter'
@@ -66,12 +70,18 @@ import PasswordField from '@/components/ui/form/PasswordField.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'
 import HookSlot from '@/components/utils/HookSlot.vue'
-import ConsentAgreement from
+import ConsentAgreement from '@/components/consent/ConsentAgreement.vue'
+
+const CONSENT_ERROR_KEYS = ['accept_terms', 'accept_privacy', 'consent']
 
 const { t } = useI18n()
 const { getRouteParam } = useRouter()
 const { handleHttpError } = useErrorHandler('dialog')
+
+const configuration = ref<ConsentConfiguration | null>(null)
+const consentError = ref<string | null>(null)
 const userProspect = ref<User>()
+const agreement = ref<InstanceType<typeof ConsentAgreement>>()
 
 const token = String(getRouteParam('token')!)
 
