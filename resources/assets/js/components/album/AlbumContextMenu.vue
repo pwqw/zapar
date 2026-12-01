@@ -22,7 +22,9 @@
     <ContextMenuRatingItem v-if="!isAnonymous" :rateable="album" />
     <template v-if="allowEdit">
       <MenuItem @click="edit">{{ t('menu.playable.edit') }}</MenuItem>
-    </template><template v-if="isStandardAlbum && allowDownload && !isAnonymous">
+    </template>
+    <Separator v-if="!isAnonymous" />
+    <template v-if="isStandardAlbum && allowDownload && !isAnonymous">
       <MenuItem @click="download">{{ t('albums.download') }}</MenuItem>
     </template>
     <ContextMenuOfflineItem :playables="albumSongs" :collection-name="album.name" />
@@ -69,6 +71,7 @@ const { MenuItem, Separator, trigger } = useContextMenu()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
 const allowDownload = toRef(commonStore.state, 'allows_download')
+const { isAnonymous } = useAnonymousSession()
 
 const allowEmbedding = computed(() => commonStore.state.allows_embedding && currentUserCan.createEmbeds())
 const allowEdit = computed(() => currentUserCan.editAlbum(album.value))

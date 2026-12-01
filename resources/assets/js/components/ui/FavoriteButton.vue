@@ -14,6 +14,8 @@ import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymo
 const props = withDefaults(defineProps<{ favorite: boolean; size?: 'sm' | 'md' }>(), { size: 'sm' })
 const emit = defineEmits<{ (e: 'toggle'): void }>()
 
+const { isAnonymous } = useAnonymousSession()
+
 const title = computed(() => (props.favorite ? 'Undo Favorite' : 'Favorite'))
 const iconSize = computed(() => (props.size === 'md' ? undefined : props.size))
 </script>

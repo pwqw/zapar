@@ -1,0 +1,24 @@
+{
+  "anonymous": {
+    "login": {
+      "keep_listening": "Seguir escuchando como invitado"
+    },
+    "consent": {
+      "title": "Escuchar como invitado",
+      "body": "Puedes escuchar contenido público sin crear una cuenta. Acepta los términos y la privacidad para continuar.",
+      "legend": "Antes de empezar a escuchar",
+      "submit": "Empezar a escuchar",
+      "starting": "Iniciando…"
+    },
+    "banner": {
+      "message": "Estás escuchando sin cuenta. Solo hay contenido público disponible.",
+      "create_account": "Crear cuenta"
+    },
+    "expired": "Tu sesión de invitado expiró. Empieza de nuevo o crea una cuenta.",
+    "error": {
+      "start": "No pudimos iniciar la sesión de invitado. Intenta de nuevo.",
+      "forbidden": "Las sesiones de invitado solo pueden reproducir contenido público.",
+      "config": "No pudimos cargar el consentimiento legal. Intenta de nuevo."
+    }
+  }
+}
