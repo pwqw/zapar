@@ -5,6 +5,7 @@ namespace Tests\Feature\KoelPlus\Ai;
 use App\Ai\AiAssistantResult;
 use App\Ai\AiRequestContext;
 use App\Ai\Tools\SubscribeToPodcast;
+use App\Enums\Acl\Role;
 use App\Exceptions\ApplePodcastsFeedNotFoundException;
 use App\Exceptions\FailedToParsePodcastFeedException;
 use App\Exceptions\UserAlreadySubscribedToPodcastException;

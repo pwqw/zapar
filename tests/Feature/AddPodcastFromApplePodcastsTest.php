@@ -1,11 +1,15 @@
 <?php
 
 namespace Tests\Feature;
+
+use App\Enums\Acl\Role;
 use App\Http\Integrations\iTunes\Requests\LookupPodcastRequest;
 use PHPUnit\Framework\Attributes\Test;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Saloon;
 use Tests\TestCase;
+
+use function Tests\create_user;
 
 class AddPodcastFromApplePodcastsTest extends TestCase
 {

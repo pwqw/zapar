@@ -1,6 +1,8 @@
 <?php
 
 namespace Tests\Feature;
+
+use App\Enums\Acl\Role;
 use App\Http\Resources\UserProspectResource;
 use App\Mail\UserInvite;
 use App\Models\Organization;
@@ -11,7 +13,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 use function Tests\create_admin;
+use function Tests\create_guest;
 use function Tests\create_manager;
+use function Tests\create_user;
 
 class UserInvitationTest extends TestCase
 {
@@ -82,6 +86,113 @@ class UserInvitationTest extends TestCase
         )->assertForbidden();
 
         Mail::assertNothingQueued();
+    }
+
+    #[Test]
+    public function userRoleCanInviteAccountsAtItsLevel(): void
+    {
+        Mail::fake();
+        $user = create_user();
+        $user->syncRoles(Role::USER);
+
+        $this->postAs(
+            'api/invitations',
+            [
+                'emails' => ['foo@bar.io'],
+                'role' => 'user',
+            ],
+            $user,
+        )->assertSuccessful();
+
+        Mail::assertQueued(UserInvite::class, 1);
+    }
+
+    #[Test]
+    public function userRoleCannotInviteHigherRoles(): void
+    {
+        $user = create_user();
+        $user->syncRoles(Role::USER);
+
+        $this
+            ->postAs(
+                'api/invitations',
+                [
+                    'emails' => ['foo@bar.io'],
+                    'role' => 'admin',
+                ],
+                $user,
+            )
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role');
+    }
+
+    #[Test]
+    public function invitationCapIsEnforcedPerInvitor(): void
+    {
+        Mail::fake();
+        $admin = create_admin();
+
+        for ($i = 0; $i < 20; $i++) {
+            User::factory()->for($admin, 'invitedBy')->createOne([
+                'invitation_token' => Str::uuid()->toString(),
+                'invited_at' => now(),
+            ]);
+        }
+
+        $this
+            ->postAs(
+                'api/invitations',
+                [
+                    'emails' => ['extra@bar.io'],
+                    'role' => 'user',
+                ],
+                $admin,
+            )
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('emails');
+
+        Mail::assertNothingQueued();
+    }
+
+    #[Test]
+    public function invitationRequestsAreRateLimited(): void
+    {
+        Mail::fake();
+        $admin = create_admin();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->postAs(
+                'api/invitations',
+                [
+                    'emails' => ["invitee{$i}@bar.io"],
+                    'role' => 'user',
+                ],
+                $admin,
+            )->assertSuccessful();
+        }
+
+        $this->postAs(
+            'api/invitations',
+            [
+                'emails' => ['blocked@bar.io'],
+                'role' => 'user',
+            ],
+            $admin,
+        )->assertTooManyRequests();
+
+        Mail::assertQueued(UserInvite::class, 10);
+    }
+
+    #[Test]
+    public function managerCannotRevokeAnotherManagersInvitation(): void
+    {
+        $invitor = create_manager();
+        $otherManager = create_manager();
+        $prospect = self::createProspectFor($invitor);
+
+        $this->deleteAs('api/invitations', ['email' => $prospect->email], $otherManager)->assertForbidden();
+
+        $this->assertModelExists($prospect);
     }
 
     #[Test]
