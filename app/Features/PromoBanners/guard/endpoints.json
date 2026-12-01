@@ -1,0 +1,5 @@
+[
+  { "method": "GET", "path": "banners", "owner": "promo-banners" },
+  { "method": "GET", "path": "settings/promo-banners", "owner": "promo-banners" },
+  { "method": "PUT", "path": "settings/promo-banners", "owner": "promo-banners" }
+]
