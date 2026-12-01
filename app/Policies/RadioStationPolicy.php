@@ -43,6 +43,11 @@ class RadioStationPolicy
         return $this->edit($user, $station);
     }
 
+    public function publish(User $user): bool
+    {
+        return $user->verified;
+    }
+
     public function delete(User $user, RadioStation $station): bool
     {
         // The delete policy is the same as edit for radio stations.

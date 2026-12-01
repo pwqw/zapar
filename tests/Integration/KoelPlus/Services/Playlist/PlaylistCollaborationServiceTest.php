@@ -8,6 +8,7 @@ use App\Exceptions\NotAPlaylistCollaboratorException;
 use App\Exceptions\OperationNotApplicableForSmartPlaylistException;
 use App\Exceptions\PlaylistCollaborationTokenExpiredException;
 use App\Models\PlaylistCollaborationToken;
+use App\Models\Song;
 use App\Services\Playlist\PlaylistCollaborationService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
@@ -60,6 +61,18 @@ class PlaylistCollaborationServiceTest extends PlusTestCase
 
         self::assertTrue($token->refresh()->playlist->collaborators->contains($user));
         Event::assertDispatched(NewPlaylistCollaboratorJoined::class);
+    }
+
+    #[Test]
+    public function acceptingTokenDoesNotPublishPlaylistSongs(): void
+    {
+        $token = PlaylistCollaborationToken::factory()->createOne();
+        $songs = Song::factory()->for($token->playlist->owner, 'owner')->private()->createMany(2);
+        $token->playlist->addPlayables($songs);
+
+        $this->service->acceptUsingToken($token->token, create_user());
+
+        $songs->each(static fn (Song $song) => self::assertFalse($song->refresh()->is_public));
     }
 
     #[Test]
