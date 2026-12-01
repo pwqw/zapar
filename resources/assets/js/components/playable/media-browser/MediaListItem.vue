@@ -14,7 +14,7 @@
           <!-- on a mobile device, show a Play button for a better UX -->
           <button class="sm:hidden py-px" @click.prevent.stop="emit('play-song')">
             <PlayCircleIcon :size="16" />
-            <span class="sr-only">Play</span>
+            <span class="sr-only">{{ $t('ui.buttons.play') }}</span>
           </button>
         </template>
       </template>
@@ -28,7 +28,7 @@
         class="sm:hidden border border-k-fg-10 rounded-sm px-1.5 py-px"
         @click.prevent.stop="emit('open-folder')"
       >
-        Open
+        {{ $t('ui.buttons.open') }}
       </button>
     </div>
   </article>

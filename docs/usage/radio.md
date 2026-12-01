@@ -1,5 +1,5 @@
 ---
-description: Adding and streaming internet radio stations in Koel with ICY metadata support.
+description: Adding and listening to internet radio stations in Koel, with playback direct from the station's own address, ICY metadata for the current track, and no audio relay through the server.
 ---
 
 # Radio
@@ -14,18 +14,14 @@ You can mark radio stations as favorites and edit or delete the stations you own
 ::: info Information
 When adding or editing a radio station, Koel checks the URL to ensure it is a valid radio stream,
 i.e., it must have a content type of `audio/*`. An error will be thrown if it's not the case.
+Koel also rejects a URL that points to a private network address, or that redirects to one.
 :::
 
 ## Streaming Radio Stations
-
-Streaming radio stations is not much different from streaming songs: You basically click the play button to start listening.
-Most of the interface elements you are familiar with, such as volume control, equalizer, and visualizer, work the same way.
-However, there are a couple of differences:
 
 * Radio stations do not use a queue, and therefore there are no next or previous buttons. Repeat and shuffle modes are also not available.
 * You cannot rewind, fast-forward, or seek a radio stream.
 * You cannot add radio stations to playlists.
 * Inapplicable interface elements such as the side sheet (artist, albums, lyrics, etc.) will be hidden.
-* If the radio stream supports [ICY metadata](https://liquidsoap.readthedocs.io/en/stable/content/icy_metadata.html), Koel will display the currently playing song name in the footer.
 * As of current, Koel doesn't maintain the "state" of radio stations. This means when you open Koel again, it will revert to the queued songs (or podcast episodes).
   This limitation applies to both the web interface and the [mobile apps](../mobile-apps.md) (which don't support radio stations yet).

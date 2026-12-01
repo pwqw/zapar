@@ -1,24 +1,17 @@
 <template>
   <form
     :class="{ error: failed }"
-    class="w-[288px] sm:border duration-500 p-7 rounded-xl border border-k-fg-3 bg-linear-to-b from-k-fg-3 to-k-fg-5 space-y-3"
+    class="w-full max-w-[288px] space-y-3 rounded-xl border border-k-fg-3 bg-linear-to-b from-k-fg-3 to-k-fg-5 p-6 duration-500 sm:border sm:p-7"
     @submit.prevent="$emit('submit')"
   >
-    <div class="text-center mb-8 -mt-44">
-      <img alt="Logo" class="inline-block" :src="logo" width="156" />
-    </div>
-
+    <slot name="methods" />
     <slot />
   </form>
 </template>
 
 <script lang="ts" setup>
-import { useBranding } from '@/composables/useBranding'
-
 withDefaults(defineProps<{ failed?: boolean }>(), { failed: false })
 defineEmits<{ (e: 'submit'): void }>()
-
-const { logo } = useBranding()
 </script>
 
 <style lang="postcss" scoped>

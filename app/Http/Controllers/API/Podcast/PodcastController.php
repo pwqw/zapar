@@ -42,9 +42,9 @@ class PodcastController extends Controller
         try {
             return PodcastResource::make($this->podcastService->addPodcast($request->url, $this->user));
         } catch (UserAlreadySubscribedToPodcastException) {
-            abort(Response::HTTP_CONFLICT, 'You have already subscribed to this podcast.');
+            abort(Response::HTTP_CONFLICT, __('app.already_subscribed_to_podcast'));
         } catch (ApplePodcastsFeedNotFoundException) {
-            throw ValidationException::withMessages(['url' => "Couldn't find this podcast's feed on Apple Podcasts."]);
+            throw ValidationException::withMessages(['url' => __('app.podcast_feed_not_found_on_apple')]);
         }
     }
 

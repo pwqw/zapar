@@ -1,5 +1,5 @@
 <template>
-  <template v-if="swReady && hasOfflineCapablePlayables(playables)">
+  <template v-if="!isAnonymous && swReady && hasOfflineCapablePlayables(playables)">
     <Separator />
     <MenuItem @click="toggleOffline">{{ allCached ? 'Remove Offline Versions' : 'Make Available Offline' }}</MenuItem>
   </template>
@@ -9,6 +9,7 @@
 import { computed } from 'vue'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useOfflinePlayback } from '@/composables/useOfflinePlayback'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 const props = defineProps<{
   playables: Playable[]

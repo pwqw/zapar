@@ -33,7 +33,7 @@ class ArtistTest extends PlusTestCase
     }
 
     #[Test]
-    public function adminCannotUpdateIfNonOwner(): void
+    public function adminWithManageSongsCanUpdateAnyArtist(): void
     {
         $artist = Artist::factory()->createOne();
         $scaryBossMan = create_admin();
@@ -46,7 +46,9 @@ class ArtistTest extends PlusTestCase
                 'name' => 'Updated Artist Name',
             ],
             $scaryBossMan,
-        )->assertForbidden();
+        )->assertJsonStructure(ArtistResource::JSON_STRUCTURE);
+
+        self::assertEquals('Updated Artist Name', $artist->refresh()->name);
     }
 
     #[Test]

@@ -1,7 +1,9 @@
 <template>
   <div class="add-to w-full max-w-[256px] min-w-[200px] p-3 space-y-3" data-testid="add-to-menu" tabindex="0">
     <section class="existing-playlists">
-      <p class="mb-2 text-[0.9rem]">Add {{ pluralize(playables, 'item') }} to</p>
+      <p class="mb-2 text-[0.9rem]">
+        {{ t('misc.addItemTo', { count: playables.length, item: pluralize(playables, 'item') }) }}
+      </p>
 
       <ul class="scroll-mask-y relative max-h-48 overflow-y-scroll space-y-1.5">
         <template v-if="config.queue">
@@ -15,7 +17,7 @@
               @click="queueAfterCurrent"
               @keydown.enter.space.prevent="queueAfterCurrent"
             >
-              After Current
+              {{ t('menu.playable.afterCurrent') }}
             </li>
             <li
               class="bottom-queue"
@@ -25,7 +27,7 @@
               @click="queueToBottom"
               @keydown.enter.space.prevent="queueToBottom"
             >
-              Bottom of Queue
+              {{ t('menu.playable.bottomOfQueue') }}
             </li>
             <li
               class="top-queue"
@@ -35,7 +37,7 @@
               @click="queueToTop"
               @keydown.enter.space.prevent="queueToTop"
             >
-              Top of Queue
+              {{ t('menu.playable.topOfQueue') }}
             </li>
           </template>
           <li
@@ -46,12 +48,12 @@
             @click="queueToBottom"
             @keydown.enter.space.prevent="queueToBottom"
           >
-            Queue
+            {{ t('menu.playable.queue') }}
           </li>
         </template>
 
         <li
-          v-if="config.favorites"
+          v-if="config.favorites && !isAnonymous"
           class="favorites"
           data-testid="add-to-favorites"
           role="button"
@@ -59,7 +61,7 @@
           @click="addToFavorites"
           @keydown.enter.space.prevent="addToFavorites"
         >
-          Favorites
+          {{ t('menu.playable.favorites') }}
         </li>
 
         <li
@@ -77,8 +79,13 @@
       </ul>
     </section>
 
-    <Btn variant="ghost" class="w-full! border! border-solid! border-white/20!" @click.prevent="addToNewPlaylist">
-      New Playlist…
+    <Btn
+      v-if="!isAnonymous"
+      variant="ghost"
+      class="w-full! border! border-solid! border-white/20!"
+      @click.prevent="addToNewPlaylist"
+    >
+      {{ t('menu.playable.newPlaylist') }}
     </Btn>
   </div>
 </template>
@@ -89,6 +96,8 @@ import { pluralize } from '@/utils/formatters'
 import { playlistStore } from '@/stores/playlistStore'
 import { queueStore } from '@/stores/queueStore'
 import { usePlayableMenuMethods } from '@/composables/usePlayableMenuMethods'
+import { useI18n } from 'vue-i18n'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import Btn from '@/components/ui/form/Btn.vue'
 
@@ -96,12 +105,12 @@ const props = defineProps<{ playables: Playable[]; config: AddToMenuConfig }>()
 const emit = defineEmits<{ (e: 'closing'): void }>()
 
 const { playables, config } = toRefs(props)
+const { t } = useI18n()
 
 const queue = toRef(queueStore.state, 'playables')
 const currentPlayable = computed(() => queueStore.current)
 
 const allPlaylists = toRef(playlistStore.state, 'playlists')
-const playlists = computed(() => allPlaylists.value.filter(({ is_smart }) => !is_smart))
 
 const close = () => emit('closing')
 

@@ -1,19 +1,26 @@
 <template>
   <ShelfSection>
-    <template #header>Recently Played</template>
+    <template #header>{{ t('screens.recentlyPlayed') }}</template>
     <template #actions>
       <ViewAllRecentlyPlayedPlayablesButton v-if="playables.length" />
     </template>
-    <PlayableCardGridSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableCardGridSkeleton
+      v-if="loading"
+      class="-mx-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('misc.loading')"
+    />
     <template v-else>
       <PlayableCardGrid v-if="playables.length" class="-mx-6" :playables />
-      <p v-else>Nothing played as of late.</p>
+      <p v-else>{{ t('emptyStates.mostPlayedEmpty') }}</p>
     </template>
   </ShelfSection>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { recentlyPlayedStore } from '@/stores/recentlyPlayedStore'
 import { isSong } from '@/utils/typeGuards'
 
@@ -24,6 +31,8 @@ import PlayableCardGridSkeleton from '@/components/screens/home/PlayableCardGrid
 
 const props = withDefaults(defineProps<{ loading?: boolean }>(), { loading: false })
 const { loading } = toRefs(props)
+
+const { t } = useI18n()
 
 const playables = computed(() =>
   recentlyPlayedStore.excerptState.playables.filter(

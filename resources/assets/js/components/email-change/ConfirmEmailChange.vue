@@ -2,13 +2,13 @@
   <div class="flex items-center justify-center h-screen flex-col">
     <div v-if="newEmail" class="w-full sm:w-[320px] p-7 sm:bg-k-fg-10 rounded-lg flex flex-col space-y-5">
       <template v-if="changed">
-        <p data-testid="changed">Your email address is now {{ newEmail }}.</p>
-        <Btn class="text-center" href="/" tag="a">Go to {{ appName }}</Btn>
+        <p data-testid="changed">{{ t('auth.emailChangedTo', { email: newEmail }) }}</p>
+        <Btn class="text-center" href="/" tag="a">{{ t('auth.goToApp', { app: appName }) }}</Btn>
       </template>
 
       <form v-else class="flex flex-col space-y-5" @submit.prevent="confirm">
-        <p>Change your email address to {{ newEmail }}?</p>
-        <Btn :disabled="loading" type="submit">Confirm</Btn>
+        <p>{{ t('auth.confirmEmailChange', { email: newEmail }) }}</p>
+        <Btn :disabled="loading" type="submit">{{ t('settings.confirm') }}</Btn>
       </form>
     </div>
   </div>
@@ -16,6 +16,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { authService } from '@/services/authService'
 import { base64Decode } from '@/utils/crypto'
 import { logger } from '@/utils/logger'
@@ -26,12 +27,13 @@ import { useRouter } from '@/composables/useRouter'
 
 import Btn from '@/components/ui/form/Btn.vue'
 
+const { t } = useI18n()
 const { getRouteParam } = useRouter()
 const { name: appName } = useBranding()
 const { handleHttpError } = useErrorHandler('dialog')
 const { toastError } = useMessageToaster()
 
-const INVALID_LINK_MESSAGE = 'The link is invalid or has expired.'
+const INVALID_LINK_MESSAGE = t('auth.invalidLink')
 
 const signedPath = ref('')
 const newEmail = ref('')
@@ -57,7 +59,7 @@ const confirm = async () => {
   } catch (error: unknown) {
     handleHttpError(error, {
       403: INVALID_LINK_MESSAGE,
-      409: 'Another account already uses this email address.',
+      409: t('auth.emailAlreadyUsed'),
     })
   } finally {
     loading.value = false

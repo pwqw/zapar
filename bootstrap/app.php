@@ -5,6 +5,7 @@ use App\Http\Middleware\AddBuildHeader;
 use App\Http\Middleware\AddRequestContextForLogging;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\AuthenticateAudioRequests;
+use App\Http\Middleware\ContentSecurityPolicy;
 use App\Http\Middleware\EnsureEmbedsEnabled;
 use App\Http\Middleware\EnsurePodcastsEnabled;
 use App\Http\Middleware\EnsureRadioEnabled;
@@ -12,6 +13,7 @@ use App\Http\Middleware\ForceHttps;
 use App\Http\Middleware\HandleDemoMode;
 use App\Http\Middleware\ObjectStorageAuthenticate;
 use App\Http\Middleware\RestrictPlusFeatures;
+use App\Http\Middleware\SetLocaleFromBrowser;
 use App\Http\Middleware\TrustHosts;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\AuthenticationException;
@@ -38,50 +40,6 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__ . '/../routes/channels.php',
         health: '/up',
     )
-    ->withMiddleware(static function (Middleware $middleware): void {
-        $middleware->prepend(TrustHosts::class);
-
-        $middleware->trustProxies(
-            headers: Request::HEADER_X_FORWARDED_FOR
-            | Request::HEADER_X_FORWARDED_HOST
-            | Request::HEADER_X_FORWARDED_PORT
-            | Request::HEADER_X_FORWARDED_PROTO,
-        );
-
-        $middleware->api(prepend: [
-            AddRequestContextForLogging::class,
-        ]);
-
-        $middleware->web(prepend: [
-            AddRequestContextForLogging::class,
-        ]);
-
-        $middleware->api(append: [
-            AddBuildHeader::class,
-            RestrictPlusFeatures::class,
-            HandleDemoMode::class,
-            ForceHttps::class,
-        ]);
-
-        $middleware->web(append: [
-            RestrictPlusFeatures::class,
-            HandleDemoMode::class,
-            ForceHttps::class,
-        ]);
-
-        $middleware->alias([
-            'auth' => Authenticate::class,
-            'audio.auth' => AuthenticateAudioRequests::class,
-            'os.auth' => ObjectStorageAuthenticate::class,
-            'embeds.enabled' => EnsureEmbedsEnabled::class,
-            'podcasts.enabled' => EnsurePodcastsEnabled::class,
-            'radio.enabled' => EnsureRadioEnabled::class,
-        ]);
-
-        // Koel is an SPA without a `login` route, so the Authenticate middleware would otherwise
-        // throw RouteNotFoundException when it tries to resolve route('login') on guest requests.
-        $middleware->redirectGuestsTo('/');
-    })
     ->withExceptions(static function (Exceptions $exceptions): void {
         if (config('sentry.dsn')) {
             SentryIntegration::handles($exceptions);

@@ -1,6 +1,6 @@
 <template>
   <article class="relative aspect-square block rounded-md overflow-hidden">
-    <img :src alt="Thumbnail" class="w-full aspect-square object-cover" loading="lazy" />
+    <img :src :alt="$t('ui.altText.thumbnail')" class="w-full aspect-square object-cover" loading="lazy" />
   </article>
 </template>
 

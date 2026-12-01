@@ -1,78 +1,121 @@
-# koel [![Frontend Unit Tests](https://github.com/koel/koel/actions/workflows/unit-frontend.yml/badge.svg)](https://github.com/koel/koel/actions/workflows/unit-frontend.yml) ![Code Quality](https://scrutinizer-ci.com/g/phanan/koel/badges/quality-score.png?b=master) [![OpenCollective](https://opencollective.com/koel/backers/badge.svg)](#sponsors-and-backers) [![OpenCollective](https://opencollective.com/koel/sponsors/badge.svg)](#sponsors-and-backers)
+# Zapar
 
-![Showcase](https://user-images.githubusercontent.com/8056274/115028055-bc02a280-9ec4-11eb-991c-69cd2a45b69c.png)
+Zapar is a fork of Koel v10 for a Spanish-language music and podcast platform. Koel's engine stays
+(scanning, library, playback, radio, podcasts); the product layer is Zapar's: private by default,
+verified publishing, anonymous sessions, SSO, per-installation branding and Spanish administration.
+`main` is a linear stack of 18 layers over `upstream/master`, documented under
+`docs/zapar/features/`.
 
-## Intro
+## Five journeys
 
-> [!TIP]
-> **Don't want to run a server?** [Koel in the cloud](https://onkoel.com) takes care of the nitty-gritty for you: no server to pay for or patch, no Docker, no command line, and new features and fixes arrive on their own. Just upload your music and press play. Try it free for 14 days.
+### Sign in
 
-**Koel** (also stylized as **koel**, with a lowercase k) is a free, open-source music streaming solution
-that turns your personal collection into a sleek, web-based listening experience.
+- **Consent and legal** (`feat/consent`, layer 2): one terms-and-privacy checkbox at sign-up and
+  re-acceptance; two versioned documents with history; no age document.
+- **Anonymous sessions** (`feat/anonymous-sessions`, layer 3): with `KOEL_ALLOW_ANONYMOUS`, a visitor
+  plays public content account-free in an ephemeral read-only session that expires on inactivity and is
+  pruned.
+- **Google SSO** (`feat/google-sso`, layer 4): Plus; consent precedes the account, and the verified
+  email links it.
 
-Built on [Laravel](https://laravel.com/) and [Vue](https://vuejs.org/), it scans your music library and 
-serves it back through a fast, modern interface that works in any browser. Beyond playback, Koel handles 
-playlists, smart playlists, scrobbling, podcasts, radio, Last.fm/Spotify/MusicBrainz integrations, and 
-an AI assistant that responds to natural-language commands. 
+### Listen
 
-The premium Koel Plus adds multi-user libraries, collaboration, SSO, cloud storage drivers, custom themes, 
-and white-labeling for organizations that want to host their own Spotify-style experience without paying
-anyone else.
+- **Encyclopedia** (`feat/encyclopedia`, layer 7): About panel for artists and albums: local
+  description, explicit Last.fm or MusicBrainz loading.
+- **Streaming** (`feat/streaming`, layer 8): radio and episodes play from the source, no proxy; the
+  radio title comes from ICY, `media-src` from the visible origins.
+- **My songs** (`feat/my-songs`, layer 12): your own screen with real totals, cursor pagination,
+  persisted sort and your own queue.
 
-## Install and Upgrade Guide
+### Publish and share
 
-For system requirements, installation/upgrade guides, troubleshooting etc., head over to
-the [Official Documentation](https://docs.koel.dev).
+- **ACL and private visibility** (`feat/acl`, layer 1): five permissions, four roles; songs and radio
+  start private; albums and artists derive from their songs; playlists have no visibility column;
+  management scoped by inviter.
+- **Verified publishing** (`feat/verified-publishing`, layer 6): only a `verified` account publishes or
+  unpublishes songs and radio; only an Admin sets the flag; Plus plays no part; podcasts and episodes
+  are public by design.
+- **Shareable links** (`feat/share-metadata`, layer 16): canonical, Open Graph and Twitter Card in the
+  initial HTML for song, album, artist, document, podcast, episode and radio; playlists excluded.
 
-## Development
+### Administer
 
-See the [Development Guide](https://docs.koel.dev/development).
+- **Forced Plus** (`feat/forced-plus`, layer 5): `FORCE_PLUS_LICENSE` runs Plus without an external
+  license, changing no permission or data.
+- **Demo data** (`feat/demo-seeders`, layer 13): `php artisan dev:setup` rebuilds the database with
+  eight accounts, artists, albums, radio and podcasts, verified and unverified.
+- **Promo banners** (`feat/promo-banners`, layer 14): temporary messages in the About modal or footer
+  bar, off by default, one per placement.
+- **Remove Plus** (`feat/remove-plus`, layer 15): hides the commercial surface, Koel attribution and
+  sponsors bar, keeping Plus capabilities.
 
-## Koel Player
+### Present the installation
 
-![Koel Player screenshots](https://user-images.githubusercontent.com/8056274/126907318-f3e1e09d-556e-4696-8277-29fd5332aaa1.jpg)
+- **Welcome message** (`feat/welcome-message`, layer 9): configurable text over login, second factor
+  and recovery, variables as safe links.
+- **Embedded pages** (`feat/embedded-pages`, layer 10): public pages from Google Docs or elsewhere,
+  published by slug, managed from Settings.
+- **Branding** (`feat/branding`, layer 11): name, logo, cover, favicon, description, share image and
+  accent color, with fallbacks.
+- **Login cover** (`feat/login-cover`, layer 17): a brand column beside the native form, stacked on
+  mobile, no uploader.
 
-[Koel Player](https://github.com/koel/player) is the official mobile app for Koel, which supports both iOS and Android
-without the limitations of the mobile web version. For more information on the project,
-visit [its repository](https://github.com/koel/player).
+## The 18-layer stack
 
-## Sponsors and Backers
+```text
+upstream/master
+ |
+ +--  0  base/zapar             platform + scaffolding
+ +--  1  feat/acl               ACL, private by default
+ +--  2  feat/consent           legal consent
+ +--  3  feat/anonymous-sessions
+ +--  4  feat/google-sso
+ +--  5  feat/forced-plus
+ +--  6  feat/verified-publishing
+ +--  7  feat/encyclopedia
+ +--  8  feat/streaming
+ +--  9  feat/welcome-message
+ +-- 10  feat/embedded-pages
+ +-- 11  feat/branding
+ +-- 12  feat/my-songs
+ +-- 13  feat/demo-seeders
+ +-- 14  feat/promo-banners
+ +-- 15  feat/remove-plus
+ +-- 16  feat/share-metadata
+ +-- 17  feat/login-cover       tip of main
+```
 
-[<img style="margin-right: 5px" src="./.github/assets/sponsors/whatthediff.svg" height="32" alt="What The Diff logo" title="What The Diff — AI assistant for your pull requests">](https://whatthediff.ai/)
-[<img style="margin-right: 5px" src="./.github/assets/sponsors/ray.svg" height="32" alt="Ray logo" title="Understand and fix bugs faster using Ray">](https://myray.app/)
+`main` is 18 commits over `upstream/master`. The anchors (`base/zapar` and each
+`feat/...`) are local review tips; `origin` receives `main` and the release tags only. Review a layer
+by its own delta, never `merge-base`:
 
-[Support me on OpenCollective](https://opencollective.com/koel#backer) with a monthly donation and help me continue
-building Koel.
+```bash
+git diff feat/streaming~1..feat/streaming
+```
 
-<a href="https://opencollective.com/koel/backer/0/website" target="_blank"><img src="https://opencollective.com/koel/backer/0/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/1/website" target="_blank"><img src="https://opencollective.com/koel/backer/1/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/2/website" target="_blank"><img src="https://opencollective.com/koel/backer/2/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/3/website" target="_blank"><img src="https://opencollective.com/koel/backer/3/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/4/website" target="_blank"><img src="https://opencollective.com/koel/backer/4/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/5/website" target="_blank"><img src="https://opencollective.com/koel/backer/5/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/6/website" target="_blank"><img src="https://opencollective.com/koel/backer/6/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/7/website" target="_blank"><img src="https://opencollective.com/koel/backer/7/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/8/website" target="_blank"><img src="https://opencollective.com/koel/backer/8/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/9/website" target="_blank"><img src="https://opencollective.com/koel/backer/9/avatar.svg"></a>
-<a href="https://opencollective.com/koel/backer/10/website" target="_blank"><img src="https://opencollective.com/koel/backer/10/avatar.svg"></a>
+No per-feature branches: a change enters its owning layer or becomes a new layer at the end. A
+central file is legitimate when the page declares it.
 
-### GitHub Sponsors
+## Run it locally
 
-* [You](https://github.com/users/phanan/sponsorship)?
+Only Docker and `make` are required; no PHP or Node on the host.
 
-### OpenCollective
+| Step | Command | What it does |
+|---|---|---|
+| Prepare | `make setup` | Builds the image, installs Composer and Node, and seeds the database. |
+| Start | `make dev` | MariaDB + PHP 8.4 + asset watch on `http://localhost:8000`. |
+| Test | `make test` | Frontend and backend suites. |
+| Re-seed | `make data` | Recreates the database and seeds the demo when the Seeders module is in the tree. |
+| List | `make help` | Lists the targets from the Makefile's `##` comments. |
 
-[Become a sponsor on OpenCollective](https://opencollective.com/koel#sponsor) and get your logo on this README on Github
-with a link to your site.
+`make dev` mounts the code and compiles in the container; no separate Vite. Demo admin:
+`admin@zapar.test` / `zapar-demo`. `make data` recreates the local database; `make migrate` applies
+migrations. Neither touches a real database.
 
-<a href="https://opencollective.com/koel/sponsor/0/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/0/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/1/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/1/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/2/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/2/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/3/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/3/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/4/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/4/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/5/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/5/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/6/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/6/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/7/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/7/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/8/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/8/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/9/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/9/avatar.svg"></a>
-<a href="https://opencollective.com/koel/sponsor/10/website" target="_blank"><img src="https://opencollective.com/koel/sponsor/10/avatar.svg"></a>
+## Documentation
+
+- [`docs/zapar/README.md`](docs/zapar/README.md): overview and the 19-page index.
+- [`docs/zapar/workflow.md`](docs/zapar/workflow.md): how a change joins the stack.
+- [`docs/zapar/feature-modules.md`](docs/zapar/feature-modules.md): the module contract.
+- [`docs/zapar/deploy.md`](docs/zapar/deploy.md): deploy by tag and rollback.
+- [`AGENTS.md`](AGENTS.md): development and operations guide for agents.

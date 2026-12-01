@@ -9,13 +9,16 @@
     >
       <dd v-if="statistic.limit" class="flex flex-col gap-1 mt-1">
         <UsageMeter :aria-label="statistic.label" :limit="statistic.limit" :used="statistic.used ?? statistic.value" />
-        <span class="text-sm text-k-fg-50">of {{ formatAmount(statistic, statistic.limit) }}</span>
+        <span class="text-sm text-k-fg-50">{{
+          t('screens.statistics.ofAmount', { amount: formatAmount(statistic, statistic.limit) })
+        }}</span>
       </dd>
     </StatisticTile>
   </dl>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { formatBytes } from '@/utils/formatters'
 import type { StatisticTileTone } from '@/components/screens/statistics/StatisticTile.vue'
 
@@ -23,6 +26,8 @@ import StatisticTile from '@/components/screens/statistics/StatisticTile.vue'
 import UsageMeter from '@/components/ui/UsageMeter.vue'
 
 defineProps<{ statistics: LibraryStatistic[] }>()
+
+const { t } = useI18n()
 
 const tonesByKey: Record<string, StatisticTileTone> = {
   songs: 'primary',

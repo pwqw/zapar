@@ -78,13 +78,25 @@ describe('preferencesForm', () => {
   })
 
   it('shows the upload visibility and public media options to Plus users', async () => {
-    h.actingAsUser(h.factory('user').make({ abilities: [] }) as CurrentUser)
+    h.actingAsUser(h.factory('user').make({ abilities: [], verified: true }) as CurrentUser)
 
     await h.withPlusEdition(() => {
       const { container } = h.render(Component)
 
       expect(container.querySelector('[name="make_uploads_public"]')).not.toBeNull()
       expect(container.querySelector('[name="include_public_media"]')).not.toBeNull()
+    })
+  })
+
+  it('disables the upload visibility option for unverified users', async () => {
+    h.actingAsUser(h.factory('user').make({ abilities: [], verified: false }) as CurrentUser)
+
+    await h.withPlusEdition(() => {
+      const { container } = h.render(Component)
+      const input = container.querySelector('[name="make_uploads_public"]') as HTMLInputElement
+
+      expect(input.disabled).toBe(true)
+      screen.getByText('Only verified users can publish uploads. Ask an administrator to verify your account.')
     })
   })
 })

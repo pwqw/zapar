@@ -147,6 +147,23 @@ describe('http service', () => {
       expect(emitMock).toHaveBeenCalledWith('LOG_OUT')
     })
 
+    it('handles an expired anonymous session without a generic logout', async () => {
+      mockFetch(401, { message: 'Guest session expired.', code: 'anonymous_session_expired' })
+      h.restoreAllMocks()
+      const emitMock = h.mock(eventBus, 'emit')
+      const destroyMock = h.mock(authService, 'destroy')
+      const noticeMock = h.mock(authService, 'setAnonymousSessionExpiredNotice')
+      const redirectMock = h.mock(authService, 'setRedirect')
+
+      await expect(http.get('songs')).rejects.toThrow()
+
+      expect(destroyMock).toHaveBeenCalled()
+      expect(noticeMock).toHaveBeenCalled()
+      expect(emitMock).toHaveBeenCalledWith('ANONYMOUS_SESSION_EXPIRED')
+      expect(emitMock).not.toHaveBeenCalledWith('LOG_OUT')
+      expect(redirectMock).not.toHaveBeenCalled()
+    })
+
     it('does not emit LOG_OUT on 401 for login request', async () => {
       mockFetch(401, {})
       h.restoreAllMocks()
@@ -154,6 +171,24 @@ describe('http service', () => {
 
       await expect(http.post('me', {})).rejects.toThrow()
       expect(emitMock).not.toHaveBeenCalledWith('LOG_OUT')
+    })
+
+    it('emits CONSENT_REQUIRED on 403 with the consent code', async () => {
+      mockFetch(403, { message: 'Review and accept the three consents.', code: 'consent_required' })
+      h.restoreAllMocks()
+      const emitMock = h.mock(eventBus, 'emit')
+
+      await expect(http.post('songs', {})).rejects.toThrow()
+      expect(emitMock).toHaveBeenCalledWith('CONSENT_REQUIRED')
+    })
+
+    it('does not emit CONSENT_REQUIRED on 403 without the consent code', async () => {
+      mockFetch(403, { message: 'Forbidden' })
+      h.restoreAllMocks()
+      const emitMock = h.mock(eventBus, 'emit')
+
+      await expect(http.post('songs', {})).rejects.toThrow()
+      expect(emitMock).not.toHaveBeenCalledWith('CONSENT_REQUIRED')
     })
 
     it('does not emit LOG_OUT on 400', async () => {

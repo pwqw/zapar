@@ -223,6 +223,8 @@ class PodcastService
                 );
             }
         });
+
+        $this->mediaSources->invalidate();
     }
 
     public function subscribeUserToPodcast(User $user, Podcast $podcast): void
@@ -236,6 +238,8 @@ class PodcastService
 
         // Refreshing so that $podcast->subscribers are updated
         $podcast->refresh();
+
+        $this->mediaSources->invalidate();
     }
 
     public function updateEpisodeProgress(User $user, Episode $episode, int $position): void
@@ -256,6 +260,8 @@ class PodcastService
     {
         $user->podcasts()->detach($podcast);
         event(new UserUnsubscribedFromPodcast($user, $podcast));
+
+        $this->mediaSources->invalidate();
     }
 
     public function unsubscribeUserFromAllPodcasts(User $user): void
@@ -336,6 +342,8 @@ class PodcastService
     public function deletePodcast(Podcast $podcast): void
     {
         $podcast->delete();
+
+        $this->mediaSources->invalidate();
     }
 
     private static function parseFeedDate(?string $date): ?Carbon

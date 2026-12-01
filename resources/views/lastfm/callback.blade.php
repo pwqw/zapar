@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
-    <title>Authentication successful!</title>
+    <title>{{ __('app.authentication_successful') }}</title>
     <meta charset="utf-8">
     <style>
         body {
@@ -10,10 +10,10 @@
     </style>
 </head>
 <body>
-<h3>Perfecto!</h3>
+<h3>{{ __('app.lastfm_perfect') }}</h3>
 
-<p>Koel has successfully connected to your Last.fm account and is now restarting for the exciting features.</p>
-<p>This window will automatically close in 3 seconds.</p>
+<p>{{ __('app.lastfm_connected') }}</p>
+<p>{{ __('app.lastfm_window_close') }}</p>
 
 <script>
     window.opener.onbeforeunload = function () {

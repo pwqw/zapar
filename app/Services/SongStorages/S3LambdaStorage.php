@@ -76,7 +76,6 @@ class S3LambdaStorage extends S3CompatibleStorage
                 'lyrics' => $lyrics,
                 'mtime' => time(),
                 'owner_id' => $user->id,
-                'is_public' => true,
                 'storage' => SongStorageType::S3_LAMBDA,
             ]);
     }

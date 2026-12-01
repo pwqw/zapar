@@ -33,12 +33,12 @@ class ArtistPolicy
             return false;
         }
 
-        // For CE, if the user can manage songs, they can update any artist.
-        if ($user->hasPermissionTo(Permission::MANAGE_SONGS) && License::isCommunity()) {
+        // A user who can manage songs can update any artist, on Community and Plus alike.
+        if ($user->hasPermissionTo(Permission::MANAGE_SONGS)) {
             return true;
         }
 
-        // For Plus, only the owner of the artist can update it.
+        // Without that ability, only the owner of the artist can update it, and only on Plus.
         return $artist->belongsToUser($user) && License::isPlus();
     }
 
@@ -53,7 +53,10 @@ class ArtistPolicy
             return false;
         }
 
-        return License::isCommunity() || $this->ownsEveryAlbumToMerge($user, $source, $target);
+        return (
+            $user->hasPermissionTo(Permission::MANAGE_SONGS)
+            || License::isPlus() && $this->ownsEveryAlbumToMerge($user, $source, $target)
+        );
     }
 
     private function ownsEveryAlbumToMerge(User $user, Artist $source, Artist $target): bool

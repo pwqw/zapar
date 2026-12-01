@@ -2,7 +2,7 @@
   <div>
     <FooterBtn ref="button" class="text-sm tabular-nums">
       {{ formatSpeed(currentSpeed) }}
-      <span class="sr-only">Playback speed</span>
+      <span class="sr-only">{{ t('ui.tooltips.playbackSpeed') }}</span>
     </FooterBtn>
 
     <Popover ref="popover" :anchor="button?.$el" placement="top" class="context-menu">
@@ -27,6 +27,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { playback } from '@/services/playbackManager'
 import { crossfadeService } from '@/services/crossfadeService'
 import { playbackSpeedService, playbackSpeeds } from '@/services/playbackSpeedService'
@@ -35,6 +36,8 @@ import FooterBtn from '@/components/layout/app-footer/FooterButton.vue'
 import Popover from '@/components/ui/Popover.vue'
 
 const props = defineProps<{ playable: Playable }>()
+
+const { t } = useI18n()
 
 const button = ref<InstanceType<typeof FooterBtn>>()
 const popover = ref<InstanceType<typeof Popover>>()

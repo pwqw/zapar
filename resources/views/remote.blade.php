@@ -1,6 +1,6 @@
 @extends('base')
 
-@section('title', koel_branding('name') . ' - Remote Controller')
+@section('title', __('app.remote_controller_title', ['brand' => koel_branding('name')]))
 @section('manifest', route('manifest.remote'))
 
 @push('scripts')

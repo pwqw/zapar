@@ -17,14 +17,14 @@
         <ScreenHeaderPinned>
           <div class="artist-table-header sortable flex bg-k-fg-3 pl-5">
             <SortableColumnHeader :active="field === 'name'" :order class="name" @sort="onSort('name')">
-              Name
+              {{ $t('ui.table.name') }}
             </SortableColumnHeader>
             <SortableColumnHeader
               v-if="shouldShowColumn('rating')"
               :active="field === 'rating'"
               :order
               class="rating"
-              label="Rating"
+              :label="$t('ui.table.rating')"
               @sort="onSort('rating')"
             />
             <SortableColumnHeader
@@ -35,7 +35,7 @@
               @sort="onSort('favorite')"
             >
               <Icon :icon="faHeart" />
-              <span class="sr-only">Favorite</span>
+              <span class="sr-only">{{ $t('ui.table.favorite') }}</span>
             </SortableColumnHeader>
             <span class="extra">
               <TableHeaderActionMenu

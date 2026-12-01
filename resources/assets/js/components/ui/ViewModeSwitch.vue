@@ -4,27 +4,30 @@
     <label :class="{ active: value === 'grid' }" data-testid="view-mode-grid">
       <input v-model="value" class="hidden" name="view-mode" type="radio" value="grid" />
       <LayoutGridIcon :size="16" />
-      <span class="sr-only">View as grid</span>
+      <span class="sr-only">{{ t('ui.viewMode.grid') }}</span>
     </label>
 
     <label v-if="secondary === 'table'" :class="{ active: value === 'table' }" data-testid="view-mode-table">
       <input v-model="value" class="hidden" name="view-mode" type="radio" value="table" />
       <TableIcon :size="16" />
-      <span class="sr-only">View as table</span>
+      <span class="sr-only">{{ t('ui.viewMode.table') }}</span>
     </label>
 
     <label v-else :class="{ active: value === 'list' }" data-testid="view-mode-list">
       <input v-model="value" class="hidden" name="view-mode" type="radio" value="list" />
       <LayoutListIcon :size="16" />
-      <span class="sr-only">View as list</span>
+      <span class="sr-only">{{ t('ui.viewMode.list') }}</span>
     </label>
   </span>
 </template>
 
 <script lang="ts" setup>
 import { LayoutGridIcon, LayoutListIcon, TableIcon } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 
 withDefaults(defineProps<{ secondary?: 'list' | 'table' }>(), { secondary: 'list' })
+
+const { t } = useI18n()
 
 const value = defineModel<ViewMode>({ default: 'grid' })
 </script>

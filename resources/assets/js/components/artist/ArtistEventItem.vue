@@ -9,16 +9,16 @@
         <img :src="event.image" alt="" class="w-full aspect-3/2 object-cover rounded-md" />
       </aside>
       <dl class="flex-1 flex flex-col justify-center border-l border-white/20 border-dashed p-4 overflow-hidden">
-        <dt class="sr-only">Name</dt>
+        <dt class="sr-only">{{ t('artistEvents.name') }}</dt>
         <dd :title="event.name" class="text-xl text-k-fg mb-2 truncate">
           {{ event.name }}
         </dd>
-        <dt class="sr-only">Date and Time</dt>
+        <dt class="sr-only">{{ t('artistEvents.dateTime') }}</dt>
         <dd>
           {{ event.dates.start }}
           <template v-if="event.dates.end"> - {{ event.dates.end }} </template>
         </dd>
-        <dt class="sr-only">Venue</dt>
+        <dt class="sr-only">{{ t('artistEvents.venue') }}</dt>
         <dd>
           {{ [event.venue.name, event.venue.city, event.venue.country].filter(Boolean).join(', ') }}
         </dd>
@@ -34,6 +34,9 @@
 
 <script setup lang="ts">
 import { faTicket } from '@fortawesome/free-solid-svg-icons'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 defineProps<{ event: LiveEvent }>()
 </script>

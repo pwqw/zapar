@@ -20,15 +20,18 @@
         stroke-width="1"
       />
     </svg>
-    <span class="sr-only">Preview and buy this song on Apple Music</span>
+    <span class="sr-only">{{ t('ui.tooltips.previewAppleMusic') }}</span>
   </a>
 </template>
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ url: string }>()
 const { url } = toRefs(props)
+
+const { t } = useI18n()
 </script>
 
 <style lang="postcss" scoped>

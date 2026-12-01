@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Your Favorites
+        {{ t('screens.favorites') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails="thumbnails" />
@@ -23,14 +23,14 @@
           >
             <Btn v-if="hasMoreActions" variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('misc.moreActions') }}</span>
             </Btn>
           </PlayableListControls>
         </template>
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" :aria-label="t('misc.loading')" />
     <PlayableList
       v-else-if="playables.length"
       ref="playableList"
@@ -45,10 +45,13 @@
       <template #icon>
         <Icon :icon="faHeartBroken" />
       </template>
-      No favorites yet.
+      {{ t('misc.noFavoritesYet') }}
       <span class="secondary block">
-        Click the&nbsp;
-        <Icon :icon="faHeart" />&nbsp; icon to mark a song as favorite.
+        <i18n-t keypath="screens.favoritesEmptyHintIcon" scope="global" tag="span">
+          <template #icon>
+            <Icon :icon="faHeart" />
+          </template>
+        </i18n-t>
       </span>
     </ScreenEmptyState>
   </ScreenBase>
@@ -58,6 +61,7 @@
 import { faEllipsis, faHeartBroken } from '@fortawesome/free-solid-svg-icons'
 import { faHeart } from '@fortawesome/free-regular-svg-icons'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { pluralize } from '@/utils/formatters'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { commonStore } from '@/stores/commonStore'
@@ -77,6 +81,8 @@ import PlayableListSkeleton from '@/components/playable/playable-list/PlayableLi
 import Btn from '@/components/ui/form/Btn.vue'
 
 const ContextMenu = defineAsyncComponent(() => import('@/components/playable/FavoritesContextMenu.vue'))
+
+const { t } = useI18n()
 
 const allPlayables = ref<Playable[]>([])
 

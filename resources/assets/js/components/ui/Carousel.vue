@@ -12,12 +12,12 @@
 
     <button v-if="canScrollLeft" ref="leftButton" class="scroll-button left-2" type="button" @click="slide(-1)">
       <Icon :icon="faChevronLeft" />
-      <span class="sr-only">Scroll left</span>
+      <span class="sr-only">{{ t('ui.tooltips.scrollLeft') }}</span>
     </button>
 
     <button v-if="canScrollRight" ref="rightButton" class="scroll-button right-2" type="button" @click="slide(1)">
       <Icon :icon="faChevronRight" />
-      <span class="sr-only">Scroll right</span>
+      <span class="sr-only">{{ t('ui.tooltips.scrollRight') }}</span>
     </button>
   </div>
 </template>
@@ -25,6 +25,9 @@
 <script setup lang="ts">
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const scroller = ref<HTMLDivElement>()
 const leftButton = ref<HTMLButtonElement>()

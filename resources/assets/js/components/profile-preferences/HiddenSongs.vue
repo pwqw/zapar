@@ -1,22 +1,26 @@
 <template>
   <div class="flex flex-col gap-4 h-full">
     <p class="text-k-fg-70">
-      Hidden songs are left out of shuffles, suggestions, and smart playlists. Right-click songs to unhide them.
+      {{ t('preferences.hiddenSongsDescription') }}
+      {{ t('preferences.hiddenSongsHint') }}
     </p>
 
-    <PlayableListSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
-    <p v-else-if="!playables.length" class="text-k-fg-50">You haven’t hidden any songs.</p>
+    <PlayableListSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" :aria-label="t('ui.loading')" />
+    <p v-else-if="!playables.length" class="text-k-fg-50">{{ t('preferences.noHiddenSongs') }}</p>
     <PlayableList v-else ref="playableList" class="flex-1 min-h-0 -mx-6" @press:enter="onPressEnter" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { playableStore } from '@/stores/playableStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { usePlayableList } from '@/composables/usePlayableList'
 
 import PlayableListSkeleton from '@/components/playable/playable-list/PlayableListSkeleton.vue'
+
+const { t } = useI18n()
 
 const fetchedSongs = ref<Song[]>([])
 const loading = ref(true)

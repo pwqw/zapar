@@ -58,6 +58,22 @@ describe('sidebarManageSection.vue', () => {
     removeFilter(handle)
   })
 
+  it('renders the badge with the accent token', () => {
+    const handle = addFilter<ManageSidebarItem[]>(Filter.MANAGE_SIDEBAR_ITEMS, items => [
+      ...items,
+      { label: 'Extra', icon: faTools, route: 'home', screens: ['Home'], visible: () => true, badge: () => 'Trial' },
+    ])
+
+    h.actingAsUser().render(Component)
+
+    const badge = screen.getByTestId('sidebar-item-badge')
+
+    expect(badge.classList.contains('bg-k-highlight')).toBe(true)
+    expect(badge.classList.contains('text-k-highlight-fg')).toBe(true)
+
+    removeFilter(handle)
+  })
+
   it.each([
     ['Uploading', 1],
     ['Uploaded', 0],

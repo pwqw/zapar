@@ -4,6 +4,7 @@ import { commonStore } from '@/stores/commonStore'
 export const useKoelPlus = () => {
   return {
     isPlus: computed(() => commonStore.state.koel_plus.active),
+    isForced: computed(() => commonStore.state.koel_plus.forced),
     license: {
       shortKey: commonStore.state.koel_plus.short_key,
       customerName: commonStore.state.koel_plus.customer_name,

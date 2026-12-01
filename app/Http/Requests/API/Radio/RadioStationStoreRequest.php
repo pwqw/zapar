@@ -40,7 +40,7 @@ class RadioStationStoreRequest extends Request
             name: $this->name,
             description: $this->string('description'),
             logo: $this->logo,
-            isPublic: $this->is_public,
+            isPublic: $this->boolean('is_public'),
             homepageUrl: $this->homepage_url,
         );
     }

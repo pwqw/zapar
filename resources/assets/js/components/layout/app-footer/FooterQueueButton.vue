@@ -9,13 +9,14 @@
     @dragover.prevent
   >
     <Icon :icon="faListOl" fixed-width />
-    <span class="sr-only">Queue (Q)</span>
+    <span class="sr-only">{{ t('ui.tooltips.queue') }}</span>
   </FooterButton>
 </template>
 
 <script setup lang="ts">
 import { faListOl } from '@fortawesome/free-solid-svg-icons'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDroppable } from '@/composables/useDragAndDrop'
 import { useRouter } from '@/composables/useRouter'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -25,6 +26,7 @@ import { pluralize } from '@/utils/formatters'
 import FooterButton from '@/components/layout/app-footer/FooterButton.vue'
 
 const { go, isCurrentScreen, url } = useRouter()
+const { t } = useI18n()
 const { toastWarning, toastSuccess } = useMessageToaster()
 
 const { acceptsDrop, resolveDroppedItems } = useDroppable([
@@ -55,9 +57,9 @@ const onDrop = async (event: DragEvent) => {
 
   if (items.length) {
     queueStore.queue(items)
-    toastSuccess(`Added ${pluralize(items, 'item')} to queue.`)
+    toastSuccess(t('misc.addedItemsToQueue', { count: items.length, item: pluralize(items, 'item') }))
   } else {
-    toastWarning('No applicable items to queue.')
+    toastWarning(t('misc.noApplicableItemsToQueue'))
   }
 
   return false

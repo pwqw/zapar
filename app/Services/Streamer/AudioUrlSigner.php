@@ -3,7 +3,6 @@
 namespace App\Services\Streamer;
 
 use App\Enums\NativelyPlayableLosslessFormat;
-use App\Models\RadioStation;
 use App\Models\Song;
 use App\Models\User;
 use Illuminate\Support\Facades\URL;
@@ -27,14 +26,6 @@ class AudioUrlSigner
         }
 
         return static_url(self::signRoute('song.play', $parameters, playbackSeconds: (int) ceil($song->length)));
-    }
-
-    public function signRadioStreamUrl(RadioStation $station, User $user): string
-    {
-        return static_url(self::signRoute('radio.stream', [
-            'radioStation' => $station->id,
-            'user' => $user->public_id,
-        ]));
     }
 
     public function signSongDownloadUrl(Song $song, User $user): string

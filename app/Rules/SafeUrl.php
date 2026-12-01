@@ -32,13 +32,13 @@ class SafeUrl implements ValidationRule
         try {
             $uri = Uri::of((string) $value);
         } catch (Throwable) {
-            $fail('The :attribute is not a valid URL.');
+            $fail(__('app.attribute_not_valid_url'));
 
             return;
         }
 
         if (!in_array($uri->scheme(), self::ALLOWED_SCHEMES, true)) {
-            $fail('The :attribute must use HTTP or HTTPS.');
+            $fail(__('app.attribute_must_use_http_or_https'));
 
             return;
         }
@@ -46,15 +46,15 @@ class SafeUrl implements ValidationRule
         try {
             $this->safeHttp->head((string) $value);
         } catch (UnsafeUrlException) {
-            $fail('The :attribute must point to a public URL.');
+            $fail(__('app.attribute_must_point_to_public_url'));
         } catch (Throwable) {
             // Some streaming servers don't support HEAD — try GET as a stream.
             try {
                 $this->safeHttp->getAsStream((string) $value);
             } catch (UnsafeUrlException) {
-                $fail('The :attribute must point to a public URL.');
+                $fail(__('app.attribute_must_point_to_public_url'));
             } catch (Throwable) {
-                $fail("The $attribute couldn't be reached.");
+                $fail(__('app.attribute_could_not_be_reached'));
             }
         }
     }

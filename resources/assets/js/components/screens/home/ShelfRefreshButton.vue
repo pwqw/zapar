@@ -1,17 +1,20 @@
 <template>
   <Btn size="small" variant="ghost" rounded :disabled="refreshing" @click.prevent="refreshShelf">
     <Icon :icon="faRotateRight" :class="{ 'animate-spin': refreshing }" />
-    <span class="sr-only">Refresh</span>
+    <span class="sr-only">{{ t('ui.buttons.refresh') }}</span>
   </Btn>
 </template>
 
 <script lang="ts" setup>
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons'
+import { useI18n } from 'vue-i18n'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 
 import Btn from '@/components/ui/form/Btn.vue'
 
 const props = defineProps<{ refresh: () => Promise<unknown> }>()
+
+const { t } = useI18n()
 
 const refreshing = defineModel<boolean>('refreshing', { default: false })
 

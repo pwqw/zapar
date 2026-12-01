@@ -30,9 +30,9 @@ describe('settingsScreen.vue', () => {
       global: {
         stubs: {
           MediaPathSettingGroup: h.stub('media-path-setting-group'),
-          BrandingSettingGroup: h.stub('branding-setting-group'),
           AiSettingGroup: h.stub('ai-setting-group'),
           ServicesSettingGroup: h.stub('services-setting-group'),
+          LegalSettingGroup: h.stub('legal-setting-group'),
           UsersSettingGroup: h.stub('users-setting-group'),
         },
       },
@@ -59,11 +59,11 @@ describe('settingsScreen.vue', () => {
     expect(sectionIds()).toEqual(accountSectionIds)
   })
 
-  it('adds the users, media path and services sections for admins in the Community edition', () => {
+  it('adds the users, media path, services and legal sections for admins in the Community edition', () => {
     h.actingAsAdmin()
     renderComponent()
 
-    expect(sectionIds()).toEqual([...accountSectionIds, 'users', 'media-path', 'services'])
+    expect(sectionIds()).toEqual([...accountSectionIds, 'users', 'media-path', 'services', 'legal'])
   })
 
   it('adds only the users section for someone who can manage users but not settings', () => {
@@ -78,7 +78,7 @@ describe('settingsScreen.vue', () => {
     expect(sectionIds()).toEqual([...accountSectionIds, 'users'])
   })
 
-  it('adds the branding and AI sections for admins in the Plus edition', async () => {
+  it('adds the AI section for admins in the Plus edition', async () => {
     h.actingAsAdmin()
 
     await h.withPlusEdition(() => {
@@ -90,9 +90,9 @@ describe('settingsScreen.vue', () => {
         ...accountSectionIds.slice(5),
         'users',
         'media-path',
-        'branding',
         'ai',
         'services',
+        'legal',
       ])
     })
   })
@@ -163,7 +163,7 @@ describe('settingsScreen.vue', () => {
     h.actingAsAdmin()
     renderComponent()
 
-    expect(sectionIds()).toEqual([...accountSectionIds, 'users', 'media-path', 'services', 'billing'])
+    expect(sectionIds()).toEqual([...accountSectionIds, 'users', 'media-path', 'services', 'legal', 'billing'])
   })
 
   it('opens the first remaining section when the section groups filter drops the account group', () => {
@@ -173,7 +173,7 @@ describe('settingsScreen.vue', () => {
     h.actingAsAdmin()
     renderComponent()
 
-    expect(sectionIds()).toEqual(['users', 'media-path', 'services'])
+    expect(sectionIds()).toEqual(['users', 'media-path', 'services', 'legal'])
     expect(screen.getByTestId('settings-section-users').getAttribute('aria-selected')).toBe('true')
   })
 

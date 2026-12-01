@@ -1,8 +1,8 @@
 <template>
   <SidebarSection>
     <SidebarSectionHeader class="flex items-center">
-      <span class="flex-1">Playlists</span>
-      <CreatePlaylistContextMenuButton />
+      <span class="flex-1">{{ $t('sidebar.playlists') }}</span>
+      <CreatePlaylistContextMenuButton v-if="!isAnonymous" />
     </SidebarSectionHeader>
 
     <ul
@@ -10,7 +10,7 @@
       @dragover="onDragOver"
       @drop="onDrop"
     >
-      <PlaylistSidebarItem :list="{ name: 'Favorites', playables: favorites }" />
+      <PlaylistSidebarItem v-if="!isAnonymous" :list="{ name: 'Favorites', playables: favorites }" />
       <PlaylistSidebarItem :list="{ name: 'Recently Played', playables: [] }" />
       <PlaylistFolderSidebarItem v-for="folder in rootFolders" :key="folder.id" :folder />
       <PlaylistSidebarItem v-for="playlist in orphanPlaylists" :key="playlist.id" :list="playlist" />
@@ -24,6 +24,7 @@ import { playlistFolderStore } from '@/stores/playlistFolderStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { playableStore } from '@/stores/playableStore'
 import { currentDragType, setDragText, useDroppable } from '@/composables/useDragAndDrop'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 import { DraggedPlaylistFolderKey, DraggedPlaylistKey, PlaylistFolderDropTargetKey } from '@/config/symbols'
 
 import PlaylistSidebarItem from './PlaylistSidebarItem.vue'
