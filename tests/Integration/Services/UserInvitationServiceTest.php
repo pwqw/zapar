@@ -5,6 +5,7 @@ namespace Tests\Integration\Services;
 use App\Enums\Acl\Role;
 use App\Exceptions\InvitationNotFoundException;
 use App\Mail\UserInvite;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\UserInvitationService;
 use Illuminate\Support\Facades\Hash;

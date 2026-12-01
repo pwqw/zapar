@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\Acl\Role;
 use App\Exceptions\InvitationNotFoundException;
+use App\Features\Auth\Enums\ConsentSource;
+use App\Features\Auth\Services\ConsentService;
 use App\Helpers\Uuid;
 use App\Mail\UserInvite;
 use App\Models\User;
@@ -17,6 +19,11 @@ use SensitiveParameter;
 class UserInvitationService
 {
     private const int MAX_PENDING_INVITATIONS = 20;
+
+    public function __construct(
+        private readonly UserRepository $userRepository,
+        private readonly ConsentService $consentService,
+    ) {}
 
     /** @return Collection<array-key, User> */
     public function invite(array $emails, Role $role, User $invitor): Collection
