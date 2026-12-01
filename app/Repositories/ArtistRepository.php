@@ -51,6 +51,11 @@ class ArtistRepository extends Repository implements ScoutableRepository
             ->find($id);
     }
 
+    public function hasPublicSongs(string $id): bool
+    {
+        return Artist::query()->whereKey($id)->whereHasPublicSongs()->exists();
+    }
+
     public function getRecentlyAdded(int $count = 6, ?User $user = null): Collection
     {
         $user ??= $this->auth->user();
