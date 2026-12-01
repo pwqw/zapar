@@ -41,6 +41,16 @@ class UserFactory extends Factory
         return $this->afterCreating(static fn (User $user) => $user->syncRoles(Role::GUEST)); // @phpstan-ignore-line
     }
 
+    public function verified(): self
+    {
+        return $this->state(static fn (): array => ['verified' => true]);
+    }
+
+    public function unverified(): self
+    {
+        return $this->state(static fn (): array => ['verified' => false]);
+    }
+
     public function prospect(): self
     {
         // @mago-ignore lint:prefer-static-closure
