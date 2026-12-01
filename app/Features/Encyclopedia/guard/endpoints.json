@@ -1,0 +1,8 @@
+[
+  { "method": "GET", "path": "encyclopedia/artists/{artist}", "owner": "encyclopedia" },
+  { "method": "GET", "path": "encyclopedia/albums/{album}", "owner": "encyclopedia" },
+  { "method": "POST", "path": "encyclopedia/artists/{artist}/load", "owner": "encyclopedia" },
+  { "method": "POST", "path": "encyclopedia/albums/{album}/load", "owner": "encyclopedia" },
+  { "method": "DELETE", "path": "encyclopedia/artists/{artist}", "owner": "encyclopedia" },
+  { "method": "DELETE", "path": "encyclopedia/albums/{album}", "owner": "encyclopedia" }
+]
