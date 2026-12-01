@@ -148,6 +148,11 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
         return (bool) $this->two_factor_confirmed_at;
     }
 
+    public function shouldPublishUploads(): bool
+    {
+        return $this->verified && $this->preferences->makeUploadsPublic;
+    }
+
     public function isPendingDeletion(): bool
     {
         return (bool) $this->deletion_requested_at;

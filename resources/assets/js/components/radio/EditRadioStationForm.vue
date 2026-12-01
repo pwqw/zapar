@@ -75,6 +75,9 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { station } = props
 const { t } = useI18n()
+const { currentUser } = useAuthorization()
+
+const canPublish = computed(() => Boolean(currentUser.value?.verified))
 
 const close = () => emit('close')
 
