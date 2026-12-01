@@ -4,10 +4,20 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Support\Uri;
 
 class PwaManifestService
 {
     private const string PLACEHOLDER_HOST = 'https://your.koel.host';
+
+    /** @var array<string, string> */
+    private const array RASTER_IMAGE_MIME_TYPES = [
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'webp' => 'image/webp',
+        'avif' => 'image/avif',
+    ];
 
     /** @return array<mixed> */
     public function getAppManifest(): array

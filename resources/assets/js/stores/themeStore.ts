@@ -20,6 +20,16 @@ export interface ThemeData {
 const setHighlightForeground = (highlight: string) =>
   document.body.style.setProperty('--color-highlight-fg', pickReadableTextColor(highlight))
 
+const currentBackgroundColor = () => {
+  const inlineBackground = document.body.style.getPropertyValue('--color-bg').trim()
+
+  if (inlineBackground) {
+    return inlineBackground
+  }
+
+  return window.getComputedStyle(document.body).getPropertyValue('--color-bg').trim() || '#111111'
+}
+
 export const themeStore = {
   defaultProperties: {
     '--color-fg': undefined,
@@ -32,6 +42,8 @@ export const themeStore = {
     '--font-family': undefined,
     '--font-size': undefined,
   } as Record<ThemeableProperty, string | undefined>,
+
+  brandAccentColor: null as string | null,
 
   state: reactive({
     themes,
@@ -89,6 +101,22 @@ export const themeStore = {
     this.applyBrandAccent()
 
     preferences.theme = theme.id
+  },
+
+  setBrandAccentColor(accentColor: string | null) {
+    this.brandAccentColor = accentColor
+    this.applyBrandAccent()
+  },
+
+  applyBrandAccent() {
+    if (!this.brandAccentColor) {
+      return
+    }
+
+    const highlight = accessibleHighlightColor(this.brandAccentColor, currentBackgroundColor())
+
+    document.body.style.setProperty('--color-highlight', highlight)
+    setHighlightForeground(highlight)
   },
 
   setCoverColors(colors: { background: string; highlight: string } | null) {

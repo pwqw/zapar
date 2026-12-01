@@ -1,0 +1,4 @@
+[
+  { "method": "GET", "path": "settings/branding-identity", "owner": "branding" },
+  { "method": "PUT", "path": "settings/branding-identity", "owner": "branding" }
+]
