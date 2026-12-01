@@ -3,6 +3,8 @@
 /** @noinspection PhpIncompatibleReturnTypeInspection */
 
 namespace App\Repositories;
+
+use App\Builders\UserBuilder;
 use App\Enums\Acl\Role as RoleEnum;
 use App\Models\Organization;
 use App\Models\User;
