@@ -23,11 +23,18 @@ export const cssColorToRgb = (cssColor: string): Rgb | null => {
   return [red, green, blue]
 }
 
+export const isHexColor = (color: string) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)
+
+const WCAG_AA_NORMAL_TEXT_CONTRAST = 4.5
+
 const channelLuminance = (channel: number) => {
   const normalizedChannel = channel / 255
 
   return normalizedChannel <= 0.04045 ? normalizedChannel / 12.92 : ((normalizedChannel + 0.055) / 1.055) ** 2.4
 }
+
+export const relativeLuminance = ([red, green, blue]: Rgb) =>
+  0.2126 * channelLuminance(red) + 0.7152 * channelLuminance(green) + 0.0722 * channelLuminance(blue)
 
 /**
  * Returns the WCAG 2.1 contrast ratio between two colors, from 1 (identical) to 21 (black on white).
@@ -41,6 +48,10 @@ export const contrastRatio = (first: Rgb, second: Rgb) => {
 
   return (lighterLuminance + 0.05) / (darkerLuminance + 0.05)
 }
+
+const LIGHT_TEXT = { css: '#ffffff', rgb: [255, 255, 255] as Rgb }
+const DARK_TEXT = { css: '#111111', rgb: [17, 17, 17] as Rgb }
+const BLACK_TEXT = { css: '#000000', rgb: [0, 0, 0] as Rgb }
 
 export const pickReadableTextColor = (backgroundColor: string) => {
   const background = cssColorToRgb(backgroundColor)
@@ -89,6 +100,8 @@ const hslToRgb = (hue: number, saturation: number, lightness: number): Rgb => {
 
   return channels.map(channel => Math.round((channel + match) * 255)) as Rgb
 }
+
+const rgbToHex = ([red, green, blue]: Rgb) =>
   `#${[red, green, blue].map(channel => Math.round(channel).toString(16).padStart(2, '0')).join('')}`
 
 /**

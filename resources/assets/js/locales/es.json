@@ -1,4 +1,7 @@
 {
+  "app": {
+    "tagline": "Solución de streaming de música que funciona."
+  },
   "consent": {
     "form": {
       "legend": "Antes de crear tu cuenta",
