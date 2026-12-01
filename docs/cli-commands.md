@@ -281,12 +281,16 @@ php artisan koel:prune
 
 Scan for songs in the configured directory.
 
+Newly scanned songs are created **private** (`is_public = false`) by default. Pass `--public` to opt in to making newly scanned songs public. Re-scanning an existing song never changes its current visibility. `--public` and `--private` can't be combined: passing both makes the command fail instead of silently preferring `--public`.
+
 #### Usage
 
 ```bash
 php artisan koel:scan [options]
 php artisan koel:sync [options] # Alias, deprecated
 ```
+
+`koel:sync` is a deprecated alias of `koel:scan` and inherits all options, including `--public`, `P`, and `--private`.
 
 #### Options:
 

@@ -73,6 +73,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 const { user } = props
 
 const { t } = useI18n()
+const { currentUser } = useAuthorization()
 
 const isAdmin = computed(() => currentUser.value.role === 'admin')
 const canEditCredentials = computed(() => isAdmin.value && !user.is_prospect)

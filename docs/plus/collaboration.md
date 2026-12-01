@@ -21,6 +21,10 @@ The default visibility for uploaded songs is Private. For other users to be able
 
 ### Scanning Music
 
+When you scan for music with the `koel:scan` command, discovered songs stay private (not marked public) and are assigned to the first admin user.
+You can opt in to mark newly scanned songs as public with the `--public` option and/or explicitly specify the owner of the songs with the `--owner` option.
+The `--private` flag is a no-op kept for backward compatibility; scanning already creates songs privately by default, and re-scanning an existing song does not change its visibility.
+
 ```bash
 # public:
 php artisan koel:scan --public --owner=2
