@@ -21,6 +21,24 @@ interface NowPlayingResponse {
 
 const POLL_INTERVAL = 15_000
 
+const resolveOrigin = (url: string) => {
+  try {
+    return new URL(url).origin
+  } catch {
+    return null
+  }
+}
+
+const hasMovedToAnotherHost = (station: RadioStation) => {
+  if (!station.stream_origins) {
+    return false
+  }
+
+  const stationOrigin = resolveOrigin(station.url)
+
+  return !stationOrigin || !station.stream_origins.some(origin => resolveOrigin(origin) === stationOrigin)
+}
+
 export const radioStationStore = {
   // Unlike songs, we don't expect a lot of radio stations per user.
   // Keep it simple by using state.stations only (without the vault/local cache algorithm).
@@ -50,6 +68,25 @@ export const radioStationStore = {
 
       return local
     })
+  },
+
+  async resolveSourceUrl(station: RadioStation) {
+    this.clearPlaybackError()
+
+    if (hasMovedToAnotherHost(station)) {
+      this.reportPlaybackError('host-changed')
+      throw new Error('Radio station stream host changed.')
+    }
+
+    return station.url
+  },
+
+  reportPlaybackError(code: RadioPlaybackErrorCode) {
+    this.state.playbackError = code
+  },
+
+  clearPlaybackError() {
+    this.state.playbackError = null
   },
 
   // Unlike playable/playable, we don't support queueing radio stations and thus don't need a dedicated queue for them.
