@@ -8,6 +8,12 @@ import Component from './SsoLoginOptions.vue'
 
 const token = { 'audio-token': 'audio-token', token: 'api-token' }
 const challenge = { two_factor: true, login_token: 'login-token' }
+const navigateToMock = vi.fn()
+
+vi.mock('@/utils/helpers', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/utils/helpers')>()),
+  navigateTo: (...args: any[]) => navigateToMock(...args),
+}))
 
 const OpenIDLoginButtonStub = defineComponent({
   emits: ['success', 'error'],
@@ -24,6 +30,18 @@ const OpenIDLoginButtonStub = defineComponent({
 const h = createHarness({
   authenticated: false,
 })
+
+const renderWithProviders = (providers: SSOProvider[]) => {
+  window.KOEL.sso_providers = providers
+
+  return h.render(Component, {
+    global: {
+      stubs: {
+        OpenIDLoginButton: OpenIDLoginButtonStub,
+      },
+    },
+  })
+}
 
 describe('ssoLoginOptions.vue', () => {
   afterEach(() => {
