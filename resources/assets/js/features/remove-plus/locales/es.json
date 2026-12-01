@@ -1,0 +1,20 @@
+{
+  "removePlus": {
+    "title": "Capa comercial",
+    "intro": "Ocultá las partes de la interfaz que venden, auspician o acreditan a Koel. Las funciones Plus que ya tenés siguen funcionando.",
+    "master": "Capa comercial",
+    "masterHelp": "Oculta de una vez todas las superficies comerciales y de atribución.",
+    "hidePlusPrompts": "Ocultar avisos de Plus",
+    "hidePlusPromptsHelp": "Quita botones de upgrade, insignias de edición y enlaces de apoyo.",
+    "hideAttribution": "Ocultar atribución a Koel",
+    "hideAttributionHelp": "Quita el crédito a Koel en “Acerca de” y los avisos de versión.",
+    "hideSponsorshipBar": "Ocultar barra de auspicio",
+    "hideSponsorshipBarHelp": "Libera la barra inferior para tu propio banner.",
+    "saved": "Capa comercial actualizada.",
+    "unavailable": "Esta función no está disponible.",
+    "errors": {
+      "load": "No se pudo cargar la capa comercial.",
+      "save": "No se pudo guardar la capa comercial. Intentá de nuevo."
+    }
+  }
+}
