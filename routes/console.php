@@ -12,4 +12,5 @@ Schedule::job(new RunCommandJob('koel:podcasts:sync'))->daily()->skip(static fn 
 ));
 Schedule::job(new RunCommandJob('koel:clean-up-temp-files'))->daily();
 Schedule::job(new RunCommandJob('koel:clean-up-duplicate-uploads'))->daily();
+Schedule::job(new RunCommandJob('koel:prune-anonymous-sessions'))->daily();
 Schedule::job(new RunCommandJob('model:prune'))->daily();

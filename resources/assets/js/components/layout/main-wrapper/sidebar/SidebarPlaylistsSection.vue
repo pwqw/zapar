@@ -36,6 +36,7 @@ import SidebarSection from '@/components/layout/main-wrapper/sidebar/SidebarSect
 const folders = toRef(playlistFolderStore.state, 'folders')
 const playlists = toRef(playlistStore.state, 'playlists')
 const favorites = toRef(playableStore.state, 'favorites')
+const { isAnonymous } = useAnonymousSession()
 
 const rootFolders = computed(() => playlistFolderStore.byParent(null))
 
