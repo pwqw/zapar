@@ -4,6 +4,7 @@ namespace Tests\Integration\KoelPlus\Services;
 
 use App\Enums\Acl\Role;
 use App\Models\User;
+use App\Services\Auth\SsoUserProvisioner;
 use App\Services\UserService;
 use App\Values\User\SsoUser;
 use App\Values\User\UserCreateData;
@@ -19,6 +20,15 @@ use function Tests\create_user;
 class UserServiceTest extends PlusTestCase
 {
     private UserService $service;
+    private SsoUserProvisioner $provisioner;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        $this->service = app(UserService::class);
+        $this->provisioner = app(SsoUserProvisioner::class);
+    }
 
     #[Test]
     public function createUserViaSsoProvider(): void
@@ -62,6 +72,25 @@ class UserServiceTest extends PlusTestCase
         self::assertSame('123', $user->sso_id);
         self::assertSame('https://lh3.googleusercontent.com/a/vatar', $user->avatar);
         self::assertSame(Role::default(), $user->role);
+    }
+
+    #[Test]
+    public function createUserFromSsoUsesConfiguredDefaultRole(): void
+    {
+        config(['koel.sso.default_role' => Role::GUEST]);
+        $provisioner = app(SsoUserProvisioner::class);
+
+        $socialiteUser = Mockery::mock(SocialiteUser::class, [
+            'getRaw' => ['email_verified' => true],
+            'getId' => '456',
+            'getEmail' => 'steve@iron.com',
+            'getName' => 'Steve Harris',
+            'getAvatar' => null,
+        ]);
+
+        $user = $provisioner->createOrUpdate(SsoUser::fromSocialite($socialiteUser, 'Google'));
+
+        self::assertSame(Role::GUEST, $user->role);
     }
 
     #[Test]
