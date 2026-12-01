@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Facades\License;
+use App\Services\License\Contracts\LicenseServiceInterface;
 use Tests\Fakes\FakePlusLicenseService;
 use Tests\TestCase as BaseTestCase;
 
