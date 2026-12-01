@@ -15,14 +15,12 @@ use SensitiveParameter;
 
 class UserInvitationService
 {
-    public function __construct(
-        private readonly UserRepository $userRepository,
-    ) {}
 
     /** @return Collection<array-key, User> */
     public function invite(array $emails, Role $role, User $invitor): Collection
     {
         $role->assertAvailable();
+        $this->assertPendingInvitationLimit($emails, $invitor);
 
         return DB::transaction(function () use ($emails, $role, $invitor) {
             return collect($emails)->map(fn ($email) => $this->inviteOne($email, $role, $invitor));
@@ -39,11 +37,24 @@ class UserInvitationService
             });
     }
 
-    public function revokeByEmail(string $email): void
+    public function findProspectByEmail(string $email): User
     {
         $user = $this->userRepository->findOneByEmail($email);
         throw_unless($user?->is_prospect, new InvitationNotFoundException());
-        $user->delete();
+
+        return $user;
+    }
+
+    private function assertPendingInvitationLimit(array $emails, User $invitor): void
+    {
+        $pendingInvitations = $this->userRepository->countPendingInvitationsBy($invitor);
+
+        throw_if(
+            ($pendingInvitations + count($emails)) > self::MAX_PENDING_INVITATIONS,
+            ValidationException::withMessages([
+                'emails' => __('app.too_many_pending_invitations', ['max' => self::MAX_PENDING_INVITATIONS]),
+            ]),
+        );
     }
 
     private function inviteOne(string $email, Role $role, User $invitor): User
@@ -77,15 +88,21 @@ class UserInvitationService
         #[SensitiveParameter]
         ?string $password,
     ): User {
-        $user = $this->getUserProspectByToken($token);
+        return DB::transaction(function () use ($token, $name, $password): User {
+            $user = $this->getUserProspectByToken($token);
 
-        $user->update(attributes: [
-            'name' => $name,
-            'password' => $password,
-            'invitation_token' => null,
-            'invitation_accepted_at' => now(),
-        ]);
+            $this->consentService->assertConfigured();
 
-        return $user;
+            $user->update(attributes: [
+                'name' => $name,
+                'password' => $password,
+                'invitation_token' => null,
+                'invitation_accepted_at' => now(),
+            ]);
+
+            $this->consentService->recordAcceptance($user, ConsentSource::INVITATION);
+
+            return $user;
+        });
     }
 }

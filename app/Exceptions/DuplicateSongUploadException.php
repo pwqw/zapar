@@ -20,7 +20,7 @@ final class DuplicateSongUploadException extends RuntimeException implements Sho
 
     public static function create(string $filePath, DuplicateUpload $duplicateUpload): self
     {
-        return new self(sprintf('"%s" already exists in your library.', basename($filePath)), $duplicateUpload);
+        return new self(__('app.duplicate_song_exists', ['name' => basename($filePath)]), $duplicateUpload);
     }
 
     public function render(): JsonResponse

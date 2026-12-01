@@ -1,34 +1,38 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play</MenuItem>
-    <MenuItem @click="shuffle">Shuffle</MenuItem>
-    <MenuItem @click="addToQueue">Add to Queue</MenuItem>
+    <MenuItem @click="play">{{ t('playlists.play') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('playlists.shuffle') }}</MenuItem>
+    <MenuItem @click="addToQueue">{{ t('playlists.addToQueue') }}</MenuItem>
     <MenuItem v-if="canShare">
-      Share
+      {{ t('playlists.share') }}
       <template #subMenuItems>
-        <MenuItem v-if="allowEmbedding" @click="showEmbedModal">Embed…</MenuItem>
-        <MenuItem v-if="canShowCollaboration" @click="showCollaborationModal">Collaborate…</MenuItem>
+        <MenuItem v-if="allowEmbedding" @click="showEmbedModal">{{ t('playlists.embed') }}</MenuItem>
+        <MenuItem v-if="canShowCollaboration" @click="showCollaborationModal">
+          {{ t('playlists.collaborate') }}
+        </MenuItem>
       </template>
     </MenuItem>
-    <template v-if="allowDownload">
+    <HookSlot name="resource.context-menu" :context="{ resource: playlist, resourceType: 'playlist' }" />
+    <template v-if="allowDownload && !isAnonymous">
       <Separator />
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="download">{{ t('playlists.download') }}</MenuItem>
     </template>
     <ContextMenuOfflineItem :playables="playlistSongs" :collection-name="playlist.name" />
     <template v-if="canMoveOutOfFolder">
       <Separator />
-      <MenuItem @click="moveOutOfFolder">Move Out of Folder</MenuItem>
+      <MenuItem @click="moveOutOfFolder">{{ t('playlists.moveOutOfFolder') }}</MenuItem>
     </template>
     <template v-if="canEditPlaylist || canDeletePlaylist">
       <Separator />
-      <MenuItem v-if="canEditPlaylist" @click="edit">Edit…</MenuItem>
-      <MenuItem v-if="canDeletePlaylist" @click="destroy">Delete</MenuItem>
+      <MenuItem v-if="canEditPlaylist" @click="edit">{{ t('playlists.edit') }}</MenuItem>
+      <MenuItem v-if="canDeletePlaylist" @click="destroy">{{ t('playlists.delete') }}</MenuItem>
     </template>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, toRef, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { eventBus } from '@/utils/eventBus'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'
@@ -44,8 +48,10 @@ import { useDialogBox } from '@/composables/useDialogBox'
 import { commonStore } from '@/stores/commonStore'
 import { useDownload } from '@/composables/useDownload'
 import { usePlayCollection } from '@/composables/usePlayCollection'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import ContextMenuOfflineItem from '@/components/ui/context-menu/ContextMenuOfflineItem.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const props = defineProps<{ playlist: Playlist }>()
 const { playlist } = toRefs(props)
@@ -60,13 +66,14 @@ const PlaylistCollaborationModal = defineAsyncComponent(
 const CreateEmbedForm = defineAsyncComponent(() => import('@/components/embed/CreateEmbedForm.vue'))
 
 const { MenuItem, Separator, trigger } = useContextMenu()
+const { t } = useI18n()
 const { openModal } = useModal()
 const { toastWarning, toastSuccess } = useMessageToaster()
 const { isPlus } = useKoelPlus()
 const { currentUserCan } = usePolicies()
+const allowDownload = toRef(commonStore.state, 'allows_download')
 const { showConfirmDialog } = useDialogBox()
 
-const allowDownload = toRef(commonStore.state, 'allows_download')
 const allowEmbedding = computed(() => commonStore.state.allows_embedding && currentUserCan.createEmbeds())
 
 const canEditPlaylist = computed(() => currentUserCan.editPlaylist(playlist.value))
@@ -85,9 +92,9 @@ const edit = () =>
 
 const destroy = () =>
   trigger(async () => {
-    if (await showConfirmDialog(`Delete the playlist "${playlist.value.name}"?`)) {
+    if (await showConfirmDialog(t('playlists.deleteConfirm', { name: playlist.value.name }))) {
       await playlistStore.delete(playlist.value)
-      toastSuccess(`Playlist "${playlist.value.name}" deleted.`)
+      toastSuccess(t('playlists.deleted', { name: playlist.value.name }))
       eventBus.emit('PLAYLIST_DELETED', playlist.value)
     }
   })
@@ -101,7 +108,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchForPlaylist(playlist.value), {
       shuffle,
-      emptyMessage: 'The playlist is empty.',
+      emptyMessage: t('playlists.empty'),
     }),
   )
 
@@ -114,9 +121,9 @@ const addToQueue = () =>
 
     if (songs.length) {
       queueStore.queueAfterCurrent(songs)
-      toastSuccess('Playlist added to queue.')
+      toastSuccess(t('playlists.addedToQueue'))
     } else {
-      toastWarning('The playlist is empty.')
+      toastWarning(t('playlists.empty'))
     }
   })
 

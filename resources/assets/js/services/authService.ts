@@ -17,6 +17,7 @@ export interface UpdateCurrentProfileData {
 const API_TOKEN_STORAGE_KEY = 'api-token'
 const AUDIO_TOKEN_STORAGE_KEY = 'audio-token'
 const REDIRECT_KEY = 'redirect'
+const ANONYMOUS_SESSION_EXPIRED_KEY = 'anonymous-session-expired'
 
 const { get: lsGet, set: lsSet, remove: lsRemove } = useLocalStorage(false) // authentication local storage data aren't namespaced
 

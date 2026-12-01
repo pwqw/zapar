@@ -10,6 +10,16 @@ const device = vi.hoisted(() => ({ any: false }))
 
 vi.mock('ismobilejs', () => ({ default: device }))
 
+vi.mock('vue-i18n', async importOriginal => {
+  const actual = await importOriginal<typeof import('vue-i18n')>()
+  return {
+    ...actual,
+    useI18n: () => ({
+      t: (key: string) => key,
+    }),
+  }
+})
+
 vi.mock('@/utils/mediaHelper', () => ({
   acceptedExtensions: ['mp3', 'flac', 'ogg'],
   acceptsFile: (file: File) => file.name.endsWith('.mp3'),

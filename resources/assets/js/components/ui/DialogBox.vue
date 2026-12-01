@@ -22,8 +22,10 @@
     </div>
 
     <footer class="flex justify-end gap-2 px-6 py-4 bg-k-fg-3">
-      <Btn variant="neutral" v-if="showCancelButton" name="cancel" @click.prevent="cancel">Cancel</Btn>
-      <Btn name="ok">OK</Btn>
+      <Btn variant="neutral" v-if="showCancelButton" name="cancel" @click.prevent="cancel">{{
+        t('dialogs.cancel')
+      }}</Btn>
+      <Btn name="ok">{{ t('dialogs.ok') }}</Btn>
     </footer>
   </dialog>
 </template>
@@ -32,12 +34,14 @@
 import { computed, ref } from 'vue'
 import { faCheck, faExclamation, faInfo, faQuestion, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { useModalDialogs } from '@/composables/useModalDialogs'
+import { useI18n } from 'vue-i18n'
 
 import Btn from '@/components/ui/form/Btn.vue'
 
 type DialogType = 'info' | 'success' | 'warning' | 'danger' | 'confirm'
 
 const { showModalDialog } = useModalDialogs()
+const { t } = useI18n()
 
 const dialog = ref<HTMLDialogElement>()
 const type = ref<DialogType>('info')

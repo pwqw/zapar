@@ -33,6 +33,10 @@ class RadioStationController extends Controller
     {
         $this->authorize('create', RadioStation::class);
 
+        if ($request->boolean('is_public')) {
+            $this->authorize('publish', RadioStation::class);
+        }
+
         $station = $this->radioService->createRadioStation($request->toDto(), $this->user);
 
         return RadioStationResource::make($station)->response()->setStatusCode(Response::HTTP_CREATED);
@@ -42,6 +46,10 @@ class RadioStationController extends Controller
     public function update(RadioStation $station, RadioStationUpdateRequest $request)
     {
         $this->authorize('update', $station);
+
+        if ($request->has('is_public') && $request->boolean('is_public') !== $station->is_public) {
+            $this->authorize('publish', RadioStation::class);
+        }
 
         return RadioStationResource::make($this->radioService->updateRadioStation($station, $request->toDto()));
     }

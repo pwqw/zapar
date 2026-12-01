@@ -13,29 +13,29 @@
     <ButtonGroup :class="{ 'reveal-on-hover': !collapsible }" class="absolute top-4 right-4">
       <button type="button" @click="zoomOut">
         <Icon :icon="faSearchMinus" fixed-width />
-        <span class="sr-only">Zoom out</span>
+        <span class="sr-only">{{ $t('ui.tooltips.zoomOut') }}</span>
       </button>
       <button type="button" @click="zoomIn">
         <Icon :icon="faSearchPlus" fixed-width />
-        <span class="sr-only">Zoom in</span>
+        <span class="sr-only">{{ $t('ui.tooltips.zoomIn') }}</span>
       </button>
       <button v-if="expandable" type="button" @click="openLyricsOverlay">
         <Icon :icon="faUpRightAndDownLeftFromCenter" fixed-width />
-        <span class="sr-only">Show lyrics full screen</span>
+        <span class="sr-only">{{ $t('content.lyrics.showFullScreen') }}</span>
       </button>
       <button v-if="collapsible" type="button" @click="closeLyricsOverlay">
         <Icon :icon="faDownLeftAndUpRightToCenter" fixed-width />
-        <span class="sr-only">Close lyrics</span>
+        <span class="sr-only">{{ $t('content.lyrics.close') }}</span>
       </button>
     </ButtonGroup>
   </div>
   <p v-else class="px-6 py-8">
     <template v-if="userCanUpdateLyrics">
-      No lyrics found.
-      <LinkButton @click.prevent="showEditSongForm"> Click here </LinkButton>
-      to add lyrics.
+      {{ $t('misc.noLyricsFound') }}
+      <LinkButton @click.prevent="showEditSongForm">{{ $t('misc.clickHere') }}</LinkButton>
+      {{ $t('misc.addLyrics') }}
     </template>
-    <span v-else>No lyrics available. Are you listening to Bach?</span>
+    <span v-else>{{ $t('misc.noLyricsAvailable') }}</span>
   </p>
 </template>
 

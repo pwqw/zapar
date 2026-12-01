@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
+        // This migration predates users.deleted_at; bypass the soft-delete scope it would add.
         // @phpstan-ignore-next-line
-        User::query()->where('is_admin', true)->each(static function (User $user): void {
+        User::withoutGlobalScopes()->where('is_admin', true)->each(static function (User $user): void {
             $user->syncRoles(Role::ADMIN);
         });
 

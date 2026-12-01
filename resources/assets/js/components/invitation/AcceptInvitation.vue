@@ -1,33 +1,50 @@
 <template>
-  <div class="flex items-center justify-center h-screen flex-col">
+  <div class="flex min-h-screen flex-col items-center justify-center py-8">
     <form
       v-if="userProspect"
       autocomplete="off"
-      class="w-full sm:w-[320px] p-7 sm:bg-k-fg-10 rounded-lg flex flex-col space-y-5"
-      @submit.prevent="submit"
+      class="flex w-full flex-col space-y-5 rounded-lg p-7 sm:w-[320px] sm:bg-k-fg-10"
+      @submit.prevent="handleSubmit"
     >
-      <header class="mb-4">
-        Welcome to Koel! To accept the invitation, fill in the form below and click that button.
-      </header>
+      <header class="mb-4">{{ t('content.invitation.welcomeInvitation') }}</header>
 
       <FormRow>
-        <template #label>Your email</template>
+        <template #label>{{ t('content.invitation.yourEmail') }}</template>
         <TextInput v-model="userProspect.email" disabled />
       </FormRow>
 
       <FormRow>
-        <template #label>Your name</template>
-        <TextInput v-model="name" v-koel-focus data-testid="name" placeholder="Erm… Bruce Dickinson?" required />
+        <template #label>{{ t('content.invitation.yourName') }}</template>
+        <TextInput
+          v-model="data.name"
+          v-koel-focus
+          data-testid="name"
+          :placeholder="t('form.placeholders.erne')"
+          required
+        />
       </FormRow>
 
       <FormRow>
-        <template #label>Password</template>
-        <PasswordField v-model="password" data-testid="password" required />
-        <template #help>Min. 10 characters. Should be a mix of characters, numbers, and symbols.</template>
+        <template #label>{{ t('content.invitation.password') }}</template><template #help>{{ t('content.invitation.passwordMinRequirements') }}</template>
       </FormRow>
 
+      <ConsentAgreement
+        ref="agreement"
+        v-model:accepted="data.accepted"
+        :configuration="configuration"
+        :error="consentError"
+        :legend="t('consent.form.legend')"
+      />
+
       <FormRow>
-        <Btn :disabled="loading" class="w-full" data-testid="submit" type="submit">Accept &amp; Log In</Btn>
+        <Btn
+          :disabled="loading || legalLinksBlockSubmission(configuration)"
+          class="w-full"
+          data-testid="submit"
+          type="submit"
+        >
+          {{ t('content.invitation.acceptLogin') }}
+        </Btn>
       </FormRow>
 
       <HookSlot :context="{ email: userProspect.email }" name="accept-invitation-form.footer" />
@@ -37,43 +54,80 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useForm } from '@/services/http'
 import { invitationService } from '@/services/invitationService'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useRouter } from '@/composables/useRouter'
+import { legalLinksBlockSubmission } from '@/utils/consent'
 
 import Btn from '@/components/ui/form/Btn.vue'
 import PasswordField from '@/components/ui/form/PasswordField.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'
 import HookSlot from '@/components/utils/HookSlot.vue'
+import ConsentAgreement from
 
+const { t } = useI18n()
 const { getRouteParam } = useRouter()
 const { handleHttpError } = useErrorHandler('dialog')
-
-const name = ref('')
-const password = ref('')
 const userProspect = ref<User>()
-const loading = ref(false)
 
 const token = String(getRouteParam('token')!)
 
-const submit = async () => {
-  try {
-    loading.value = true
-    await invitationService.accept(token, name.value, password.value)
+const { data, loading, handleSubmit } = useForm({
+  initialValues: {
+    name: '',
+    password: '',
+    accepted: false,
+  },
+  validator: () => {
+    if (!data.accepted) {
+      consentError.value = t('consent.form.error.required')
+      agreement.value?.focusFirstUnchecked()
+      return false
+    }
+
+    consentError.value = null
+    return true
+  },
+  onSubmit: async () => {
+    await invitationService.accept(token, data.name, data.password, {
+      accept_terms: data.accepted,
+      accept_privacy: data.accepted,
+    })
+
     window.location.href = '/'
-  } catch (error: unknown) {
+  },
+  onError: (error: unknown) => {
+    const body = isHttpError(error) ? getHttpErrorBody(error) : undefined
+    const errors = body?.errors ?? {}
+    const consentMessages = CONSENT_ERROR_KEYS.flatMap(key => errors[key] ?? [])
+
+    if (consentMessages.length) {
+      consentError.value = consentMessages[0]
+      agreement.value?.focusFirstUnchecked()
+      return
+    }
+
     handleHttpError(error)
-  } finally {
-    loading.value = false
-  }
-}
+  },
+})
 
 onMounted(async () => {
-  try {
-    userProspect.value = await invitationService.getUserProspect(token)
-  } catch (error: unknown) {
-    handleHttpError(error, { 404: 'Invalid or expired invite.' })
+  const [prospectResult, configurationResult] = await Promise.allSettled([
+    invitationService.getUserProspect(token),
+    consentService.getConfiguration(),
+  ])
+
+  if (prospectResult.status === 'fulfilled') {
+    userProspect.value = prospectResult.value
+  } else {
+    handleHttpError(prospectResult.reason, { 404: t('content.invitation.invalidInvite') })
+  }
+
+  if (configurationResult.status === 'fulfilled' && typeof configurationResult.value?.configured === 'boolean') {
+    configuration.value = configurationResult.value
   }
 })
 </script>

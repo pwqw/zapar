@@ -10,6 +10,6 @@ class ArtistNameConflictException extends DomainException
     public function __construct(
         public readonly Artist $existingArtist,
     ) {
-        parent::__construct('An artist with the same name already exists.');
+        parent::__construct(__('app.artist_name_conflict'));
     }
 }

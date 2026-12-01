@@ -6,8 +6,9 @@
     <Separator />
     <MenuItem @click="toggleFavorite">{{ station.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
     <Separator />
-    <MenuItem v-if="allowEdit" @click="requestEditForm">Edit…</MenuItem>
-    <MenuItem v-if="allowDelete" @click="maybeDelete">Delete</MenuItem>
+    <MenuItem v-if="allowEdit" @click="requestEditForm">{{ $t('menu.playable.edit') }}</MenuItem>
+    <MenuItem v-if="allowDelete" @click="maybeDelete">{{ $t('ui.buttons.delete') }}</MenuItem>
+    <HookSlot name="resource.context-menu" :context="{ resource: station, resourceType: 'radio-station' }" />
   </ul>
 </template>
 
@@ -21,6 +22,9 @@ import { playback } from '@/services/playbackManager'
 import { usePolicies } from '@/composables/usePolicies'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useMessageToaster } from '@/composables/useMessageToaster'
+import { useI18n } from 'vue-i18n'
+
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const props = defineProps<{ station: RadioStation }>()
 const { station } = toRefs(props)
@@ -30,6 +34,7 @@ const EditRadioStationForm = defineAsyncComponent(() => import('@/components/rad
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { openModal } = useModal()
 const { toastSuccess } = useMessageToaster()
+const { t } = useI18n()
 const { showConfirmDialog } = useDialogBox()
 const { currentUserCan } = usePolicies()
 
@@ -54,9 +59,9 @@ const requestEditForm = () =>
 
 const maybeDelete = () =>
   trigger(async () => {
-    if (await showConfirmDialog('Delete the radio station? This action is NOT reversible!')) {
+    if (await showConfirmDialog(t('radio.deleteConfirm'))) {
       await radioStationStore.delete(station.value)
-      toastSuccess(`Radio station deleted.`)
+      toastSuccess(t('radio.deleted'))
     }
   })
 </script>

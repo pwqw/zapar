@@ -58,11 +58,14 @@ class UserInvitationController extends Controller
         $this->authorize('manage', User::class);
 
         try {
-            $this->invitationService->revokeByEmail($request->email);
-
-            return response()->noContent();
+            $prospect = $this->invitationService->findProspectByEmail($request->email);
         } catch (InvitationNotFoundException) {
             abort(Response::HTTP_NOT_FOUND, 'The invitation token is invalid.');
         }
+
+        $this->authorize('destroy', $prospect);
+        $this->invitationService->revoke($prospect);
+
+        return response()->noContent();
     }
 }

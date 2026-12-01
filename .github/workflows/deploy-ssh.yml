@@ -1,0 +1,158 @@
+name: Deploy SSH
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'SHA exacto a desplegar (debe estar en main)'
+        required: true
+        type: string
+      build_run_id:
+        description: 'ID del run que produjo el artifact public-build'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      sha:
+        description: 'SHA exacto a desplegar (debe estar en main)'
+        required: true
+        type: string
+      build_run_id:
+        description: 'ID del run que produjo el artifact; vacío usa el run actual'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy via SSH
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Resolve deploy target
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SHA: ${{ inputs.sha }}
+          INPUT_RUN_ID: ${{ inputs.build_run_id || '' }}
+          CURRENT_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-}"
+          run_id="${INPUT_RUN_ID:-$CURRENT_RUN_ID}"
+          [ -n "$sha" ] || { echo 'Sin SHA objetivo.'; exit 1; }
+          case "$sha" in
+            *[!0-9a-f]*) echo "SHA inválido: $sha"; exit 1 ;;
+          esac
+          [ "${#sha}" -eq 40 ] || { echo "SHA inválido: $sha"; exit 1; }
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -z "$INPUT_RUN_ID" ]; then
+            echo 'workflow_dispatch necesita build_run_id para descargar el artifact.'
+            exit 1
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/commits/$sha" --jq '.sha' >/dev/null
+          artifact_sha="$(gh run view "$run_id" --json headSha -q .headSha)"
+          [ "$artifact_sha" = "$sha" ] \
+            || { echo "El artifact del run $run_id es de $artifact_sha, no de $sha."; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deployando $sha (Build run $run_id)"
+
+      - name: Download built assets
+        uses: actions/download-artifact@v7
+        with:
+          name: public-build
+          path: public/build
+          run-id: ${{ steps.target.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_DEPLOY_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p ${{ secrets.SSH_PORT }} -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Pull exact commit
+        env:
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          filter_motd() {
+            awk 'done { print; next } /^#+$/ { skip = !skip; if (!skip) done=1; next } !skip'
+          }
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT }}" \
+              -o StrictHostKeyChecking=no -o LogLevel=ERROR \
+              "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" /bin/bash --norc --noprofile -s << EOF | filter_motd
+            set -euo pipefail
+            cd "${{ secrets.REPO_PATH }}"
+            git fetch origin main --tags
+            git cat-file -e "$TARGET_SHA^{commit}"
+            git merge-base --is-ancestor "$TARGET_SHA" origin/main
+            git reset --hard "$TARGET_SHA"
+            git clean -fd
+          EOF
+          exit ${PIPESTATUS[0]}
+
+      - name: Copy built assets to server
+        run: |
+          rsync -avz -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.SSH_PORT }} -o StrictHostKeyChecking=no -o LogLevel=ERROR" \
+            public/build/ \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.REPO_PATH }}/public/build/
+
+      - name: Run deployment commands
+        run: |
+          filter_motd() {
+            awk 'done { print; next } /^#+$/ { skip = !skip; if (!skip) done=1; next } !skip'
+          }
+          ssh -i ~/.ssh/deploy_key -p "${{ secrets.SSH_PORT }}" -o StrictHostKeyChecking=no -o LogLevel=ERROR ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} /bin/bash --norc --noprofile -s << 'EOF' | filter_motd
+            set -euo pipefail
+            cd "${{ secrets.REPO_PATH }}"
+            PHP_BIN="/opt/alt/php84/usr/bin/php"
+            COMPOSER_BIN="/opt/alt/php84/usr/bin/composer"
+
+            "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
+
+            "$PHP_BIN" artisan zapar:upgrade-data --from=9.2 --preflight
+
+            "$PHP_BIN" artisan zapar:backup-database
+
+            "$PHP_BIN" artisan migrate:status --no-interaction
+            migration_preview="$("$PHP_BIN" artisan migrate --force --pretend --no-interaction 2>&1)" || {
+              printf '%s\n' "$migration_preview" | tail -n 60
+              exit 1
+            }
+            printf '%s\n' "$migration_preview" | sed -n '1,50p'
+            "$PHP_BIN" artisan migrate --force --no-interaction
+
+            migration_status="$("$PHP_BIN" artisan migrate:status --no-interaction)"
+            if printf '%s\n' "$migration_status" | grep -q 'Pending'; then
+              echo "Error: quedan migraciones pendientes despues del deploy."
+              exit 1
+            fi
+
+            "$PHP_BIN" artisan zapar:upgrade-data --from=9.2 --profile=production --report=storage/app/zapar-upgrade.json
+            test -s storage/app/zapar-upgrade.json
+
+            "$PHP_BIN" artisan config:cache
+            "$PHP_BIN" artisan route:cache
+            "$PHP_BIN" artisan view:cache
+            "$PHP_BIN" artisan queue:restart
+
+            "$PHP_BIN" artisan zapar:smoke-test
+          EOF
+          exit ${PIPESTATUS[0]}
+
+      - name: Deploy failed
+        if: failure()
+        run: |
+          echo "::error::Deploy abortado. Restaurá el backup generado por zapar:backup-database en storage/app/backups/. Seguí las instrucciones de docs/zapar/deploy.md y no corras migrate:rollback en producción."

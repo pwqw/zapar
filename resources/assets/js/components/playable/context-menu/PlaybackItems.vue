@@ -1,9 +1,11 @@
 <template>
   <template v-if="playables.length === 1">
-    <MenuItem @click="doPlayback">{{ playable.playback_state === 'Playing' ? 'Pause' : 'Play' }}</MenuItem>
+    <MenuItem @click="doPlayback">
+      {{ playable.playback_state === 'Playing' ? $t('ui.buttons.pause') : $t('ui.buttons.play') }}
+    </MenuItem>
     <Separator />
     <MenuItem>
-      Go to
+      {{ $t('menu.playable.goTo') }}
       <template #subMenuItems>
         <template v-if="isSong(playable)">
           <MenuItem :title="playable.album_name" @click="viewAlbum(playable)">
@@ -24,27 +26,27 @@
             <template #icon>
               <Icon :icon="faPodcast" fixed-width />
             </template>
-            Podcast
+            {{ $t('menu.playable.podcast') }}
           </MenuItem>
           <MenuItem @click="viewEpisode(playable as Episode)">
             <template #icon>
               <Icon :icon="faHeadphones" fixed-width />
             </template>
-            Episode
+            {{ $t('menu.playable.episode') }}
           </MenuItem>
           <MenuItem v-if="(playable as Episode).episode_link" @click="visitEpisodeWebpage(playable as Episode)">
             <template #icon>
               <Icon :icon="faExternalLink" fixed-width />
             </template>
-            Webpage
+            {{ $t('menu.playable.webpage') }}
           </MenuItem>
         </template>
       </template>
     </MenuItem>
   </template>
   <template v-else>
-    <MenuItem @click="playAll">Play</MenuItem>
-    <MenuItem @click="shuffleAll">Shuffle</MenuItem>
+    <MenuItem @click="playAll">{{ $t('ui.buttons.play') }}</MenuItem>
+    <MenuItem @click="shuffleAll">{{ $t('playlists.shuffle') }}</MenuItem>
     <Separator />
   </template>
 </template>

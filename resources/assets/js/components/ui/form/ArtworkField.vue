@@ -11,13 +11,14 @@
       </button>
     </span>
     <FileInput accept="image/*" name="cover" @change="onImageInputChange">
-      <slot>Select or paste a file…</slot>
+      <slot>{{ t('form.placeholders.selectOrPasteFile') }}</slot>
     </FileInput>
   </article>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useFileReader } from '@/composables/useFileReader'
 import { useImageFileInput } from '@/composables/useImageFileInput'
 
@@ -26,6 +27,7 @@ import FileInput from '@/components/ui/form/FileInput.vue'
 const model = defineModel<string | null | undefined>()
 const defaultValue = model.value
 
+const { t } = useI18n()
 const hasCustomArtwork = computed(() => defaultValue && model.value !== defaultValue)
 
 const removeOrRevert = () => (model.value = hasCustomArtwork.value ? defaultValue : '')

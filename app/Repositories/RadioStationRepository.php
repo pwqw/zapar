@@ -57,5 +57,4 @@ class RadioStationRepository extends Repository implements ScoutableRepository
         return RadioStation::query()
             ->withUserContext(user: $user, includeFavoriteStatus: $withFavoriteStatus)
             ->findOrFail($id);
-    }
-}
+    }}

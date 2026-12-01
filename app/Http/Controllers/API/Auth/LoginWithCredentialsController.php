@@ -19,7 +19,7 @@ class LoginWithCredentialsController extends Controller
         try {
             $user = $this->auth->authenticate($request->email, $request->password);
         } catch (InvalidCredentialsException) {
-            abort(Response::HTTP_UNAUTHORIZED, 'Invalid credentials');
+            abort(Response::HTTP_UNAUTHORIZED, __('app.invalid_credentials'));
         }
 
         return response()->json($this->auth->logUserInOrStartTwoFactorChallenge($user));

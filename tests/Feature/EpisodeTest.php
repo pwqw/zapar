@@ -15,5 +15,4 @@ class EpisodeTest extends TestCase
         $episode = Song::factory()->asEpisode()->createOne();
 
         $this->getAs("api/songs/{$episode->id}")->assertJsonStructure(SongResource::JSON_STRUCTURE);
-    }
-}
+    }}

@@ -22,14 +22,40 @@
         <!-- "database" driver doesn't support SQLite -->
         <env name="SCOUT_DRIVER" value="null"/>
         <env name="SESSION_DRIVER" value="array"/>
-        <env name="QUEUE_DRIVER" value="sync"/>
+        <server name="QUEUE_CONNECTION" value="sync"/>
         <env name="BROADCAST_CONNECTION" value="log"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="AI_ENABLED" value="false"/>
-        <env name="OPENAI_API_KEY" value=""/>
-        <env name="ANTHROPIC_API_KEY" value=""/>
-        <env name="GEMINI_API_KEY" value=""/>
+        <!-- server, not env: Laravel reads $_SERVER first, and <env> can't override a host-exported variable -->
+        <server name="OPENAI_API_KEY" value=""/>
+        <server name="ANTHROPIC_API_KEY" value=""/>
+        <server name="GEMINI_API_KEY" value=""/>
+        <server name="DEEPSEEK_API_KEY" value=""/>
+        <server name="GROQ_API_KEY" value=""/>
+        <server name="MISTRAL_API_KEY" value=""/>
+        <server name="OPENROUTER_API_KEY" value=""/>
+        <server name="XAI_API_KEY" value=""/>
+        <server name="APP_DEBUG" value="false"/>
+        <!-- CSP -->
+        <server name="CSP_EMBED_FRAME_ANCESTORS" value="*"/>
+        <server name="CSP_ENABLED" value="false"/>
+        <server name="CSP_FRAME_ANCESTORS" value="&quot;'self'&quot;"/>
+        <server name="CSP_REPORT_ONLY" value="true"/>
+        <!-- Feature flags -->
+        <server name="ALLOW_DOWNLOAD" value="true"/>
+        <server name="CLEAN_URLS_ENABLED" value="false"/>
+        <server name="EMBED_ENABLED" value="true"/>
+        <server name="MEDIA_BROWSER_ENABLED" value="false"/>
+        <server name="PODCASTS_ENABLED" value="true"/>
+        <server name="PROXY_AUTH_ENABLED" value="false"/>
+        <server name="RADIO_ENABLED" value="true"/>
+        <server name="TRANSCODE_FLAC" value="true"/>
+        <!-- Legal pages -->
+        <server name="FORCE_PLUS_LICENSE" value="false"/>
+        <server name="LEGAL_PRIVACY_URL" value=""/>
+        <server name="LEGAL_TERMS_URL" value=""/>
+        <server name="LEGAL_VERSION" value=""/>
         <env name="LASTFM_API_KEY" value="foo"/>
         <env name="LASTFM_API_SECRET" value="bar"/>
         <!-- Spotify integration during tests must be opt-in -->

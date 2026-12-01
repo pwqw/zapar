@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Enums\Acl\Permission;
-use App\Facades\License;
+use App\Features\Support\UiFlagRegistry;
 use App\Hooks\Filter;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PlaylistFolderResource;
@@ -46,20 +46,20 @@ class FetchInitialDataController extends Controller
         LicenseServiceInterface $licenseService,
         SettingService $settingService,
         YouTubeService $youTubeService,
+        UiFlagRegistry $uiFlagRegistry,
         Authenticatable $user,
     ) {
         $licenseStatus = $licenseService->getStatus();
+        $isPlus = $licenseService->isPlus();
         $aiSettings = $settingService->getAiSettings($user->organization);
         $managesSettings = $user->hasPermissionTo(Permission::MANAGE_SETTINGS);
         $youTubeSettings = ['has_api_key' => $youTubeService->hasStoredApiKey($user->organization)];
-        $theme = $licenseStatus->isValid()
-            ? $themeRepository->findUserThemeById($user->preferences->theme, $user)
-            : null;
+        $theme = $isPlus ? $themeRepository->findUserThemeById($user->preferences->theme, $user) : null;
 
         return response()->json(apply_filters(Filter::INITIAL_DATA_FETCHED, [
             'settings' => match (true) {
                 !$managesSettings => [],
-                License::isPlus() => [
+                $isPlus => [
                     ...$settingRepository->getInstallWideAsKeyValueArray(),
                     'ai' => $aiSettings->toArrayWithoutApiKey(),
                     'youtube' => $youTubeSettings,
@@ -81,7 +81,7 @@ class FetchInitialDataController extends Controller
             'uses_ticketmaster' => TicketmasterService::used(),
             'allows_download' => config('koel.download.allow'),
             'uses_media_browser' => MediaBrowser::used(),
-            'uses_ai' => License::isPlus() && $aiSettings->isUsable(),
+            'uses_ai' => $isPlus && $aiSettings->isUsable(),
             'allows_embedding' => (bool) config('koel.embed.enabled'),
             'uses_podcasts' => (bool) config('koel.podcasts.enabled'),
             'uses_radio' => (bool) config('koel.radio.enabled'),
@@ -99,7 +99,8 @@ class FetchInitialDataController extends Controller
             'song_length' => $librarySummaryService->getTotalSongLength($user),
             'queue_state' => QueueStateResource::make($queueService->getQueueState($user)),
             'koel_plus' => [
-                'active' => $licenseStatus->isValid(),
+                'active' => $isPlus,
+                'forced' => $licenseService->isForced(),
                 'short_key' => $licenseStatus->license?->short_key,
                 'customer_name' => $licenseStatus->license?->meta->customerName,
                 'customer_email' => $licenseStatus->license?->meta->customerEmail,
@@ -112,6 +113,7 @@ class FetchInitialDataController extends Controller
             ),
             'dir_separator' => DIRECTORY_SEPARATOR,
             'current_theme' => $theme ? ThemeResource::make($theme) : null,
+            'ui' => (object) $uiFlagRegistry->all(),
         ]));
     }
 }

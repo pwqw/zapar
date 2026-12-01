@@ -18,7 +18,7 @@
     <template #thumbnail>
       <img
         :src="podcast.image"
-        alt="Podcast image"
+        :alt="t('ui.altText.podcastImage')"
         class="cover-art w-full h-full object-cover"
         loading="lazy"
         decoding="async"
@@ -29,6 +29,7 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from '@/composables/useRouter'
 import { podcastStore } from '@/stores/podcastStore'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -43,6 +44,7 @@ const ContextMenu = defineAsyncComponent(() => import('@/components/podcast/Podc
 
 const { podcast, layout } = toRefs(props)
 
+const { t } = useI18n()
 const { openContextMenu } = useContextMenu()
 const { go, url } = useRouter()
 

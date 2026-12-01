@@ -26,7 +26,7 @@ trait ScansAndStoresSong
     ): Song {
         $config = ScanConfiguration::make(
             owner: $owner,
-            makePublic: $owner->preferences->makeUploadsPublic,
+            makePublic: $owner->shouldPublishUploads(),
             extractFolderStructure: $storage->getStorageType()->supportsFolderStructureExtraction(),
         );
 

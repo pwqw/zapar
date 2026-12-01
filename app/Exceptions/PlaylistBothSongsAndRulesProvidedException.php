@@ -8,6 +8,6 @@ class PlaylistBothSongsAndRulesProvidedException extends InvalidArgumentExceptio
 {
     public function __construct()
     {
-        parent::__construct('A playlist cannot have both songs and rules');
+        parent::__construct(__('app.playlist_both_songs_and_rules'));
     }
 }

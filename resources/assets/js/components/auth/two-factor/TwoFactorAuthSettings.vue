@@ -1,10 +1,8 @@
 <template>
   <SettingGroup>
-    <template #title>Two-Factor Authentication</template>
+    <template #title>{{ t('auth.twoFactorAuthentication') }}</template>
     <template v-if="stage === 'idle' && !currentUser.two_factor" #subtitle>
-      Two-factor authentication adds an extra layer of security to your account by requiring a second form of
-      verification when you log in. You can use an authenticator app like Google Authenticator or Authy to generate
-      time-based one-time passwords.
+      {{ t('auth.twoFactorSettingsDescription') }}
     </template>
 
     <Btn
@@ -14,7 +12,7 @@
       bordered
       @click.prevent="stage = 'enrolling'"
     >
-      Enable Two-Factor Authentication
+      {{ t('auth.enableTwoFactor') }}
     </Btn>
 
     <TwoFactorManageActions
@@ -35,6 +33,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { userStore } from '@/stores/userStore'
 
@@ -46,6 +45,7 @@ import TwoFactorRecoveryCodes from '@/components/auth/two-factor/TwoFactorRecove
 
 type Stage = 'idle' | 'enrolling' | 'showing-codes'
 
+const { t } = useI18n()
 const { currentUser } = useAuthorization()
 
 const stage = ref<Stage>('idle')

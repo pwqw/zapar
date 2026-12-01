@@ -6,8 +6,12 @@
       </div>
     </div>
 
-    <LinkButton v-if="overflowing && !showingFull" class="mt-2" variant="highlight" @click.prevent="showingFull = true"
-      >More</LinkButton
+    <LinkButton
+      v-if="overflowing && !showingFull"
+      class="mt-2"
+      variant="highlight"
+      @click.prevent="showingFull = true"
+      >{{ $t('ui.buttons.more') }}</LinkButton
     >
   </article>
 </template>

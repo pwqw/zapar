@@ -10,7 +10,10 @@ class PlusTestCase extends BaseTestCase
 {
     public static function enablePlusLicense(): void
     {
-        License::swap(app(FakePlusLicenseService::class));
+        $fakePlusLicenseService = app(FakePlusLicenseService::class);
+
+        License::swap($fakePlusLicenseService);
+        app()->instance(LicenseServiceInterface::class, $fakePlusLicenseService);
     }
 
     public function setUp(): void

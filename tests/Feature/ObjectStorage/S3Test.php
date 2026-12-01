@@ -48,6 +48,31 @@ class S3Test extends TestCase
         self::assertSame('When you wake up, turn your radio on, and you\'ll hear this simple song', $song->lyrics);
         self::assertSame(10, (int) $song->length);
         self::assertSame(5, $song->track);
+        self::assertFalse($song->is_public);
+    }
+
+    #[Test]
+    public function storingASongAgainKeepsAnExistingPublicSongPublic(): void
+    {
+        $song = Song::factory()->createOne([
+            'path' => 's3://koel/sample.mp3',
+            'storage' => 's3-lambda',
+            'is_public' => true,
+        ]);
+
+        $this->post('api/os/s3/song', [
+            'bucket' => 'koel',
+            'key' => 'sample.mp3',
+            'tags' => [
+                'title' => 'A Koel Song',
+                'album' => 'Koel Testing Vol. 1',
+                'artist' => 'Koel',
+                'duration' => 10,
+                'track' => 5,
+            ],
+        ])->assertSuccessful();
+
+        self::assertTrue($song->refresh()->is_public);
     }
 
     #[Test]

@@ -199,6 +199,14 @@ describe('authService', () => {
     expect(authService.hasRedirect()).toBe(true)
   })
 
+  it('persists and clears the anonymous session expired notice', () => {
+    authService.setAnonymousSessionExpiredNotice()
+    expect(authService.hasAnonymousSessionExpiredNotice()).toBe(true)
+
+    authService.clearAnonymousSessionExpiredNotice()
+    expect(authService.hasAnonymousSessionExpiredNotice()).toBe(false)
+  })
+
   it('redirects to the stored URL', () => {
     lsSet('redirect', 'http://localhost:3000/#/foo/bar')
 

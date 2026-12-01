@@ -9,6 +9,7 @@ use App\Models\User;
 
 class UserPolicy
 {
+
     public function manage(User $currentUser): bool
     {
         return $currentUser->hasPermissionTo(Permission::MANAGE_USERS);
@@ -19,8 +20,9 @@ class UserPolicy
         return (
             $currentUser->hasPermissionTo(Permission::MANAGE_USERS)
             && $userToUpdate->isNot($currentUser)
-            && $userToUpdate->organization_id === $currentUser->organization_id
+            && $this->isWithinScope($currentUser, $userToUpdate)
             && $currentUser->role->canManage($userToUpdate->role)
+            && ($currentUser->role === Role::ADMIN || $userToUpdate->invitation_accepted_at === null)
         );
     }
 
@@ -29,8 +31,9 @@ class UserPolicy
         return (
             $currentUser->hasPermissionTo(Permission::MANAGE_USERS)
             && $userToDestroy->isNot($currentUser)
-            && $userToDestroy->organization_id === $currentUser->organization_id
+            && $this->isWithinScope($currentUser, $userToDestroy)
             && $currentUser->role->canManage($userToDestroy->role)
+            && $this->isNotTheLastAdmin($currentUser, $userToDestroy)
         );
     }
 
@@ -48,5 +51,4 @@ class UserPolicy
         // On Plus, every authenticated user can upload to their own library — except Guests,
         // who have no library by design.
         return $currentUser->role !== Role::GUEST;
-    }
-}
+    }}

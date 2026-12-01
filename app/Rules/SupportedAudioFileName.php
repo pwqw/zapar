@@ -13,7 +13,7 @@ class SupportedAudioFileName implements ValidationRule
         $extension = Str::lower(pathinfo((string) $value, PATHINFO_EXTENSION));
 
         if (!in_array($extension, collect_accepted_audio_extensions(), true)) {
-            $fail('Unsupported audio file');
+            $fail(__('app.unsupported_audio_file'));
         }
     }
 }

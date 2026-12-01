@@ -1,9 +1,7 @@
 <template>
   <SettingGroup>
-    <template #title>Passkeys</template>
-    <template #subtitle>
-      Log in with your fingerprint, face, screen lock, or a security key instead of a password.
-    </template>
+    <template #title>{{ t('auth.passkeys') }}</template>
+    <template #subtitle>{{ t('auth.passkeysDescription') }}</template>
 
     <div class="flex flex-col gap-4">
       <ul v-if="passkeys.length" class="max-w-xl divide-y divide-k-fg-5" data-testid="passkey-list">
@@ -11,15 +9,16 @@
       </ul>
 
       <div v-if="supported">
-        <Btn type="button" variant="ghost" bordered @click.prevent="openAddPasskeyForm">Add a Passkey</Btn>
+        <Btn type="button" variant="ghost" bordered @click.prevent="openAddPasskeyForm">{{ t('auth.addPasskey') }}</Btn>
       </div>
-      <p v-else class="text-k-fg-70" data-testid="passkeys-unsupported">This browser doesn't support passkeys.</p>
+      <p v-else class="text-k-fg-70" data-testid="passkeys-unsupported">{{ t('auth.passkeysNotSupported') }}</p>
     </div>
   </SettingGroup>
 </template>
 
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { isPasskeySupported, passkeyService } from '@/services/passkeyService'
 import { eventBus } from '@/utils/eventBus'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -30,6 +29,7 @@ import PasskeyListItem from '@/components/auth/passkey/PasskeyListItem.vue'
 import Btn from '@/components/ui/form/Btn.vue'
 import SettingGroup from '@/components/screens/settings/SettingGroup.vue'
 
+const { t } = useI18n()
 const supported = isPasskeySupported()
 const passkeys = ref<Passkey[]>([])
 
