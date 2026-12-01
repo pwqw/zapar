@@ -74,6 +74,10 @@ const { user } = props
 
 const { t } = useI18n()
 
+const isAdmin = computed(() => currentUser.value.role === 'admin')
+const canEditCredentials = computed(() => isAdmin.value && !user.is_prospect)
+const canManageVerifiedFlag = computed(() => isAdmin.value && !user.is_prospect)
+
 const close = () => emit('close')
 
 const { data, loading, handleSubmit, maybeClose } = useForm<UpdateUserData>({

@@ -1,4 +1,5 @@
 
+use App\Models\User;
 use Illuminate\Support\Facades\File;
 
 class VerifiedPublishingTest extends PlusTestCase
