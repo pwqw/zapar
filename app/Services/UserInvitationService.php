@@ -11,10 +11,12 @@ use App\Repositories\UserRepository;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
 
 class UserInvitationService
 {
+    private const int MAX_PENDING_INVITATIONS = 20;
 
     /** @return Collection<array-key, User> */
     public function invite(array $emails, Role $role, User $invitor): Collection
@@ -43,6 +45,12 @@ class UserInvitationService
         throw_unless($user?->is_prospect, new InvitationNotFoundException());
 
         return $user;
+    }
+
+    public function revoke(User $prospect): void
+    {
+        throw_unless($prospect->is_prospect, new InvitationNotFoundException());
+        $prospect->forceDelete();
     }
 
     private function assertPendingInvitationLimit(array $emails, User $invitor): void
