@@ -31,8 +31,9 @@ the tag, runs the suite and builds the assets; `deploy-ssh.yml` is the documente
 | Deploy | `deploy-ssh.yml` | Backup, migrate, bridge, caches, smoke test |
 
 Nine workflows used to trigger on `integration/dev`, now retired: test and lint run on `pull_request` and
-`workflow_dispatch`, `pipeline.yml` is dispatch-only, and `regression-guardrails.yml` runs through
-`deploy-tag.yml` or a manual dispatch. No workflow names the branch.
+`workflow_dispatch`, `pipeline.yml` runs the full suite on every push to `main` (and on manual dispatch), and
+`regression-guardrails.yml` runs through `pipeline.yml`, `deploy-tag.yml` or a manual dispatch. No workflow
+names the branch.
 
 ## Tag rules
 
@@ -210,6 +211,11 @@ The stack's migrations run over the v9.2 schema before the bridge and are additi
 `scope_settings_to_organizations` either already ran on v9.2 or copy the settings instead of dropping them. The
 gate is `migrate --pretend` on the restored backup, then `migrate --force` with no `Pending` left.
 
+`2026_11_30_120000_add_verified_to_users_table` guards v9.2 compatibility: the column already exists there, so
+the migration skips it and the bridge copies the values 1:1.
+
+## Upgrading the v9.2 production data
+
 The production database started on `zapar_v9.2` (`.version` v9.1.1) and must reach the current schema without
 losing a row. Migrations alone cannot: roles changed, consent moved to `consent_acceptances`, SSO passwords are
 empty strings, settings were org-scoped and several zapar-only columns have no native destination. The bridge
@@ -219,6 +225,8 @@ runs **after** `migrate --force`:
 php artisan zapar:upgrade-data --from=9.2 --report=storage/app/zapar-upgrade.json
 php artisan zapar:upgrade-data --from=9.2 --dry-run --report=storage/app/zapar-upgrade-dry-run.json
 ```
+
+What it does:
 
 | Domain | Rule |
 |---|---|
@@ -230,6 +238,48 @@ php artisan zapar:upgrade-data --from=9.2 --dry-run --report=storage/app/zapar-u
 | Settings | The eight keys map to the current registry; unknown keys are copied to `legacy.*`; no setting is deleted. |
 | Media | Paths are preserved. Missing local files are counted in the report, never moved. |
 
+Safety rules:
+
+- **Fail-closed.** It aborts without writing when an applied migration is unknown, when the schema is not
+  fully migrated, when the source does not match the rehearsed v9.2 profile (counts, roles, verified,
+  visibility), when a role has no destination, or when consent logs exist without legal settings.
+- **Idempotent.** A marker in `settings` (`zapar_upgrade_data`) makes a second run a no-op; a lock
+  (`zapar_upgrade_data_lock`, stale after one hour) prevents two deploys from running it at once.
+- **Transactional.** Every write happens in one transaction; a failure rolls everything back and exits
+  non-zero, and the report records `rolled_back: true`.
+- **Non-destructive.** It never deletes rows, re-privatizes content, clears settings or drops the legacy
+  tables/columns; `model_has_roles` rows are remapped, so their count stays the same.
+- **No PII in the report.** Counts, role names, setting keys and migration names only.
+- **Portable.** The bridge uses the query builder; the only raw SQL is `SET column = other_column`, which
+  behaves the same on MySQL, SQLite and PostgreSQL.
+
+`--dry-run` validates the source and prints the planned role, visibility, consent and password counts without
+writing. `--report` writes the full before/after parity table.
+
+Feature layers add their migrations under `app/Features/<Module>/database/migrations/`; review the
+`migrate --pretend` output in the run log.
+
+## Checklist
+
+### Before
+
+1. **Back up the database** and verify the restore; the deploy enforces `DB_BACKUP_COMMAND`, and the release
+   owner repeats the restore in the rehearsal.
+2. Snapshot `REPO_PATH` (`tar`, or at least `.env` and `storage/`).
+3. Restore the backup into staging and rehearse `php artisan migrate --pretend` plus
+   `php artisan zapar:upgrade-data --from=9.2 --dry-run --report=...`; read the report.
+4. Review § Environment variables in the server's `.env`.
+5. PHP: CI runs 8.3, the server 8.4 (`/opt/alt/php84`); deploy uses that binary or newer.
+6. **v9.2 profile**: 144 users (1 admin, 3 managers, 1 moderator, 25 artists, 114 users), 12 verified, 243/9
+   songs, 3 radios and 3 podcasts; the bridge fails closed on a mismatch.
+7. Media path and a green `--dry-run` report from OBS-09.
+8. `.version` matches the tag (`git show <tag>:.version`), the tag is annotated, on `main`, and pushed by the
+   release owner.
+
+### After
+
+1. `GET /` returns 200 with fresh assets, not cached.
+2. Login works for an `ADMIN`, a v9.2 manager, a v9.2 artist (now a manager), a listener and an SSO account.
 3. Song playback, public share metadata and radio playback work.
 4. An unverified `USER` sees the publish button disabled and stays out of public listings; a verified manager
    can publish.
@@ -246,8 +296,20 @@ php artisan zapar:upgrade-data --from=9.2 --dry-run --report=storage/app/zapar-u
   `build_run_id` that built it), or cut a new tag (`zapar_vX.X.X-1`); never move or delete a published tag.
   Never `git reset --hard` back as a rollback strategy: history is lost and the next deploy pushes the change
   again.
+- **Database:** **never** run `php artisan migrate:rollback` in production. The migrations are not symmetric
+  and one `down()` is intentionally a no-op (the age-consent removal), leaving a schema no version of the code
+  expects. Restore the verified backup instead.
+- **Bridge:** a failure before commit rolls the transaction back, so restore the backup only if the command
+  reported success and a later step failed. The marker is in `settings` (`zapar_upgrade_data`); do not delete
+  it to guess a second run.
+
+### Rehearsal
+
 Before the first data-migrating release, OBS-09 runs the same order against a copy of production: backup,
 restore test, `migrate`, `zapar:upgrade-data --dry-run`, parity report and login. The release does not ship
 until it is green; a deploy that fails after the backup leaves the server stopped with instructions to
 restore it, never to attempt a partial rollback.
 
+Locally the same order runs on MariaDB, the production engine: `make db` starts the database container,
+`make db:legacy` imports the v9.2 dump into `koel_legacy`, and `make db:parity` checks the read-only parity
+assertions, with the exact commands in `docs/zapar/testing.md`.

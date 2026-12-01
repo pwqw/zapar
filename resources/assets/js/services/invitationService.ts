@@ -2,7 +2,10 @@ import { authService } from '@/services/authService'
 import { http } from '@/services/http'
 import { userStore } from '@/stores/userStore'
 
-export interface InvitationConsentPayload {}
+export interface InvitationConsentPayload {
+  accept_terms: boolean
+  accept_privacy: boolean
+}
 
 export const invitationService = {
   getUserProspect: async (token: string) => await http.get<User>(`invitations?token=${token}`),
