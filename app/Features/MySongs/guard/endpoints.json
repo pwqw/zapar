@@ -1,0 +1,5 @@
+[
+  { "method": "GET", "path": "my-songs", "owner": "my-songs" },
+  { "method": "GET", "path": "my-songs/summary", "owner": "my-songs" },
+  { "method": "GET", "path": "my-songs/queue", "owner": "my-songs" }
+]
