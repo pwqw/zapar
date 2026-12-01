@@ -42,6 +42,7 @@ class PodcastService
         private readonly Network $network,
         private readonly SafeHttp $http,
         private readonly ITunesService $iTunesService,
+        private readonly PodcastMediaSources $mediaSources,
         private readonly ?ClientInterface $client = null,
     ) {}
 

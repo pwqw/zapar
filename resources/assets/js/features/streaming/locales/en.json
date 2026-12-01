@@ -1,0 +1,24 @@
+{
+  "screens": {
+    "streamingIndex": "Streaming"
+  },
+  "radio": {
+    "streaming": "Streaming",
+    "live": "Live stream",
+    "open_player": "Open player",
+    "connecting": "Connecting…",
+    "now_playing_unavailable": "The current track is not available.",
+    "error": {
+      "play_failed": "This station could not be played.",
+      "retry": "Try again",
+      "mixed_content": "This station uses HTTP and cannot be played on an HTTPS page.",
+      "changed_server": "The station changed servers. Save it again.",
+      "format_unsupported": "This browser cannot play this format."
+    },
+    "empty": {
+      "title": "No stations yet…",
+      "hint": "Add a station to start listening.",
+      "action": "Add station"
+    }
+  }
+}
