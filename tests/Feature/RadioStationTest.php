@@ -78,6 +78,76 @@ class RadioStationTest extends TestCase
     }
 
     #[Test]
+    public function createWithoutIsPublicDefaultsToPrivate(): void
+    {
+        $user = create_user();
+
+        $this->postAs(
+            '/api/radio/stations',
+            [
+                'url' => 'https://example.com/stream',
+                'name' => 'Test Radio Station',
+            ],
+            $user,
+        )->assertCreated();
+
+        $this->assertDatabaseHas(RadioStation::class, [
+            'url' => 'https://example.com/stream',
+            'name' => 'Test Radio Station',
+            'is_public' => false,
+            'user_id' => $user->id,
+        ]);
+    }
+
+    #[Test]
+    public function updateWithoutIsPublicKeepsExistingVisibility(): void
+    {
+        $station = RadioStation::factory()->createOne(['is_public' => true]);
+
+        $this->putAs(
+            "/api/radio/stations/{$station->id}",
+            [
+                'url' => 'https://example.com/updated-stream',
+                'name' => 'Updated Radio Station',
+            ],
+            $station->user,
+        )->assertOk();
+
+        self::assertTrue($station->refresh()->is_public);
+    }
+
+    #[Test]
+    public function verifiedUserWithoutPlusTogglesStationVisibility(): void
+    {
+        $station = RadioStation::factory()->createOne(['is_public' => false]);
+        $station->user->update(['verified' => true]);
+
+        $this->putAs(
+            "/api/radio/stations/{$station->id}",
+            [
+                'url' => $station->url,
+                'name' => $station->name,
+                'is_public' => true,
+            ],
+            $station->user,
+        )->assertOk();
+
+        self::assertTrue($station->refresh()->is_public);
+
+        $this->putAs(
+            "/api/radio/stations/{$station->id}",
+            [
+                'url' => $station->url,
+                'name' => $station->name,
+                'is_public' => false,
+            ],
+            $station->user,
+        )->assertOk();
+
+        self::assertFalse($station->refresh()->is_public);
+    }
+
+    #[Test]
     public function updateKeepingLogoIntact(): void
     {
         $station = RadioStation::factory()->createOne([

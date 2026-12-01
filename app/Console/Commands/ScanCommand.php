@@ -16,6 +16,7 @@ use App\Values\WatchRecord\InotifyWatchRecord;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Console\Helper\ProgressBar;
 
@@ -95,6 +96,20 @@ class ScanCommand extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    private function ensureVisibilityFlagsAreCompatible(): void
+    {
+        $requestedVisibilityFlags = array_filter([
+            'public' => $this->option('public'),
+            'private' => $this->option('private'),
+        ]);
+
+        throw_if(
+            count($requestedVisibilityFlags) > 1,
+            InvalidArgumentException::class,
+            'Use either --public or --private, not both.',
+        );
     }
 
     /**

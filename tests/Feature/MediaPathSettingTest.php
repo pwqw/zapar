@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Setting;
+use App\Models\Song;
 use App\Services\Scanners\DirectoryScanner;
 use App\Values\Scanning\ScanSummary;
 use Mockery\MockInterface;
@@ -30,6 +31,19 @@ class MediaPathSettingTest extends TestCase
         $this->putAs('/api/settings/media-path', ['path' => __DIR__], create_admin())->assertSuccessful();
 
         self::assertSame(__DIR__, Setting::get('media_path'));
+    }
+
+    #[Test]
+    public function changingMediaPathScansNewSongsAsPrivate(): void
+    {
+        config(['koel.storage_driver' => 'local']);
+
+        $this->app->forgetInstance(DirectoryScanner::class);
+
+        $this->putAs('/api/settings/media-path', ['path' => $this->mediaPath], create_admin())->assertSuccessful();
+
+        $this->assertDatabaseHas(Song::class, ['is_public' => false]);
+        $this->assertDatabaseMissing(Song::class, ['is_public' => true]);
     }
 
     #[Test]
