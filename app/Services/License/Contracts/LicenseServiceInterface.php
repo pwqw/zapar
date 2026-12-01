@@ -11,6 +11,8 @@ interface LicenseServiceInterface
 
     public function isCommunity(): bool;
 
+    public function isForced(): bool;
+
     public function activate(string $key): License;
 
     public function deactivate(License $license): void;
