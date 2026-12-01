@@ -1,0 +1,14 @@
+{
+  "welcomeMessage": {
+    "ariaLabel": "Mensaje de bienvenida",
+    "help": "Enlaza a páginas como tu política de privacidad o tus términos escribiendo su nombre entre llaves.",
+    "reference": "Variables disponibles",
+    "errors": {
+      "name": "Los nombres de variables solo pueden contener letras, números, guiones y guiones bajos.",
+      "url": "Ingresa una URL válida que empiece con http://, https:// o /.",
+      "duplicate": "Este nombre de variable ya está en uso.",
+      "load": "No se pudo cargar el mensaje de bienvenida.",
+      "save": "No se pudo guardar el mensaje de bienvenida. Inténtalo de nuevo."
+    }
+  }
+}
