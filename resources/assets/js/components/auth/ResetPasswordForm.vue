@@ -34,6 +34,7 @@ import AuthFormCard from '@/components/auth/AuthFormCard.vue'
 import HookSlot from '@/components/utils/HookSlot.vue'
 
 const { t } = useI18n()
+const { logo } = useBranding()
 const { getRouteParam, go } = useRouter()
 const { toastSuccess, toastError } = useMessageToaster()
 
