@@ -1,0 +1,24 @@
+{
+  "screens": {
+    "streamingIndex": "Streaming"
+  },
+  "radio": {
+    "streaming": "Streaming",
+    "live": "En directo",
+    "open_player": "Abrir reproductor",
+    "connecting": "Conectando…",
+    "now_playing_unavailable": "El tema actual no está disponible.",
+    "error": {
+      "play_failed": "No se pudo reproducir esta emisora.",
+      "retry": "Reintentar",
+      "mixed_content": "Esta emisora usa HTTP y no se puede reproducir en una página HTTPS.",
+      "changed_server": "La emisora cambió de servidor. Volvé a guardarla.",
+      "format_unsupported": "Este navegador no puede reproducir este formato."
+    },
+    "empty": {
+      "title": "Sin emisoras",
+      "hint": "Añadí una emisora para empezar a escuchar.",
+      "action": "Añadir emisora"
+    }
+  }
+}

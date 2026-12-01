@@ -717,6 +717,22 @@ class SongRepository extends Repository implements ScoutableRepository
             ->get();
     }
 
+    /**
+     * @return LazyCollection<int, string>
+     */
+    public function lazyGetEpisodeSourceUrlsForSubscribedPodcasts(User $user): LazyCollection
+    {
+        return Song::query(type: PlayableType::PODCAST_EPISODE)
+            ->withoutEagerLoads()
+            ->whereHas('podcast.subscribers', static fn (Builder $query): Builder => $query->where(
+                'users.id',
+                $user->id,
+            ))
+            ->select(['songs.id', 'songs.path'])
+            ->lazyById(500, 'songs.id')
+            ->map(static fn (Song $episode): string => (string) $episode->path);
+    }
+
     public function countEpisodesSubscribedByUser(User $user): int
     {
         return Song::query(type: PlayableType::PODCAST_EPISODE)

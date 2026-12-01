@@ -6,11 +6,19 @@ use App\Models\RadioStation;
 use App\Models\User;
 use App\Repositories\RadioStationRepository;
 use App\Services\Image\ImageStorage;
+use App\Services\Radio\RadioMediaSources;
+use App\Services\Radio\RadioStationOriginResolver;
 use App\Values\Radio\RadioStationCreateData;
 use App\Values\Radio\RadioStationUpdateData;
 
 class RadioService
 {
+    public function __construct(
+        private readonly RadioStationRepository $repository,
+        private readonly ImageStorage $imageStorage,
+        private readonly RadioStationOriginResolver $originResolver,
+        private readonly RadioMediaSources $mediaSources,
+    ) {}
 
     public function createRadioStation(RadioStationCreateData $dto, User $user): RadioStation
     {

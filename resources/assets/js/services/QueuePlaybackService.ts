@@ -455,6 +455,35 @@ export class QueuePlaybackService extends BasePlaybackService {
     }
   }
 
+  private getPodcastMediaElement(): HTMLMediaElement {
+    if (!this.podcastMediaElement) {
+      const element = document.createElement('audio')
+
+      element.preload = 'metadata'
+      element.setAttribute('referrerpolicy', 'no-referrer')
+      element.setAttribute('x-webkit-airplay', 'allow')
+
+      this.podcastMediaElement = element
+    }
+
+    return this.podcastMediaElement
+  }
+
+  /**
+   * Songs need the queue's `crossorigin` element for Web Audio; episodes need a plain element
+   * that can play a provider URL without CORS and outside the audio graph.
+   */
+  private useMediaElementFor(playable: Playable) {
+    const target = isEpisode(playable) ? this.getPodcastMediaElement() : (this.queueMediaElement ?? this.media)
+
+    if (this.media === target) {
+      return
+    }
+
+    this.swapMediaElement(target)
+    this.setVolume(volumeManager.get())
+  }
+
   // Record the UNIX timestamp the playable starts playing, for scrobbling purpose
   private recordStartTime(song: Playable) {
     if (!isSong(song)) {
