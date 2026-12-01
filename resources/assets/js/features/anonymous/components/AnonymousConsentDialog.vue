@@ -48,7 +48,8 @@
         </footer>
       </form>
     </dialog>
-  </Teleport></template>
+  </Teleport>
+</template>
 
 <script lang="ts" setup>
 import { computed, nextTick, ref, useId, watch } from 'vue'
