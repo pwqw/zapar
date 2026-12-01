@@ -1,0 +1,8 @@
+{
+  "mySongs": {
+    "title": "Mis canciones",
+    "empty": "Aún no has subido ninguna canción.",
+    "error": "No pudimos cargar tus canciones.",
+    "retry": "Reintentar"
+  }
+}
