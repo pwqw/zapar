@@ -41,6 +41,11 @@ class UserPolicy
         );
     }
 
+    public function verify(User $currentUser): bool
+    {
+        return $currentUser->role === Role::ADMIN;
+    }
+
     public function embed(User $currentUser, User $favoritesOwner): bool
     {
         return !$currentUser->isGuest() && $currentUser->is($favoritesOwner);

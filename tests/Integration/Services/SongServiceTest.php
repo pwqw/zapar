@@ -71,6 +71,16 @@ class SongServiceTest extends TestCase
     }
 
     #[Test]
+    public function updateSingleSongDoesNotAlterIsPublic(): void
+    {
+        $song = Song::factory()->createOne(['is_public' => true]);
+
+        $this->service->updateSongs([$song->id], SongUpdateData::make(title: 'A New Title'));
+
+        self::assertTrue($song->refresh()->is_public);
+    }
+
+    #[Test]
     public function updateSingleSongWithAlbumChanged(): void
     {
         $song = Song::factory()->createOne();
