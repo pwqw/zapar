@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Facades\License;
+use App\Features\Support\Concerns\ProvidesFeatureFields;
 use App\Models\Artist;
 use App\Models\User;
 use App\Services\Integrations\MusicBrainzService;
@@ -10,6 +11,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ArtistResource extends JsonResource
 {
+    use ProvidesFeatureFields;
+
     public const array JSON_STRUCTURE = [
         'type',
         'id',
@@ -19,6 +22,7 @@ class ArtistResource extends JsonResource
         'created_at',
         'mbid',
         'rating',
+        'is_shareable',
         'permissions' => [
             'edit',
         ],
@@ -97,9 +101,11 @@ class ArtistResource extends JsonResource
             'is_external' => $this->unless($embedding, fn () => $isPlus && $this->artist->user_id !== $user->id),
             'favorite' => $this->unless($embedding, $this->artist->favorite),
             'rating' => $this->unless($embedding, fn () => (int) ($this->artist->rating ?? 0)),
+            'is_shareable' => $this->artist->is_shareable,
             'permissions' => $this->unless($embedding, fn () => [
                 'edit' => $user->can('edit', $this->artist),
             ]),
+            ...$this->featureFields($user, $embedding),
         ];
     }
 }

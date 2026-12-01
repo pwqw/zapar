@@ -1,7 +1,7 @@
 <template>
   <template v-if="musicBrainzUrl">
     <Separator />
-    <MenuItem @click="viewOnMusicBrainz">View on MusicBrainz</MenuItem>
+    <MenuItem @click="viewOnMusicBrainz">{{ $t('menu.viewOnMusicBrainz') }}</MenuItem>
   </template>
 </template>
 

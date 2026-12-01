@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class PwaManifestService
 {
@@ -17,7 +18,9 @@ class PwaManifestService
     /** @return array<mixed> */
     public function getRemoteManifest(): array
     {
-        return $this->buildManifest(koel_branding('name') . ' Remote Controller', base_url() . 'remote');
+        return $this->buildManifest(__('app.remote_controller_title', [
+            'brand' => koel_branding('name'),
+        ]), base_url() . 'remote');
     }
 
     public function removeUncustomizedLegacyFiles(): void
@@ -39,16 +42,35 @@ class PwaManifestService
             'start_url' => $startUrl,
             'display' => 'standalone',
             'orientation' => 'portrait',
-            'icons' => [
-                [
-                    'src' => static_url('img/icon.png'),
+            'icons' => [self::buildIcon()],
+            'background_color' => koel_branding('accent_color') ?: '#111111',
+            'description' => koel_branding('description') ?: __('app.personal_audio_streaming_service'),
+            'theme_color' => koel_branding('accent_color') ?: '#111111',
+        ];
+    }
+
+    /** @return array{src: string, sizes: string, type: string} */
+    private static function buildIcon(): array
+    {
+        $logo = koel_branding('logo');
+
+        if (is_string($logo)) {
+            $extension = strtolower(Str::afterLast(Uri::of($logo)->path(), '.'));
+            $mimeType = self::RASTER_IMAGE_MIME_TYPES[$extension] ?? null;
+
+            if ($mimeType) {
+                return [
+                    'src' => $logo,
                     'sizes' => '192x192',
-                    'type' => 'image/png',
-                ],
-            ],
-            'background_color' => '#111111',
-            'description' => 'Personal audio streaming service that works.',
-            'theme_color' => '#111111',
+                    'type' => $mimeType,
+                ];
+            }
+        }
+
+        return [
+            'src' => static_url('img/icon.png'),
+            'sizes' => '192x192',
+            'type' => 'image/png',
         ];
     }
 

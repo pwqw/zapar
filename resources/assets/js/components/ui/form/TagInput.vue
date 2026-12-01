@@ -11,7 +11,7 @@
     >
       {{ tag }}
       <button
-        :aria-label="`Remove ${tag}`"
+        :aria-label="t('form.removeTag', { tag })"
         class="grid place-items-center w-[18px] h-[18px] rounded-sm text-k-fg-50 hover:text-k-fg hover:bg-k-fg-10"
         type="button"
         @click.stop="removeTag(tag)"
@@ -47,6 +47,7 @@
 <script lang="ts" setup>
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(defineProps<{ name: string; id?: string; placeholder?: string; suggestions?: string[] }>(), {
   placeholder: '',
@@ -54,6 +55,8 @@ const props = withDefaults(defineProps<{ name: string; id?: string; placeholder?
 })
 
 const tags = defineModel<string[]>({ required: true })
+
+const { t } = useI18n()
 
 const input = ref<HTMLInputElement>()
 const draft = ref('')

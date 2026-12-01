@@ -7,13 +7,15 @@
       <Icon :icon="faPaperclip" fixed-width />
     </span>
     <span class="text-1 pointer-events-none">
-      <slot>Select a file…</slot>
+      <slot>{{ t('form.placeholders.selectFile') }}</slot>
     </span>
   </label>
 </template>
 
 <script setup lang="ts">
 import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
+import { useI18n } from 'vue-i18n'
 
 defineOptions({ inheritAttrs: false })
+const { t } = useI18n()
 </script>

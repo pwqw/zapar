@@ -45,7 +45,7 @@ class RadioStationUpdateRequest extends Request
             url: $this->url,
             description: $this->string('description'),
             logo: $this->optionalImageInput('logo'),
-            isPublic: $this->boolean('is_public'),
+            isPublic: $this->has('is_public') ? $this->boolean('is_public') : null,
             homepageUrl: $this->homepage_url,
         );
     }

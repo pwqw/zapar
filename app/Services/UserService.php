@@ -2,48 +2,38 @@
 
 namespace App\Services;
 
-use App\Enums\Acl\Role;
-use App\Exceptions\UserProspectUpdateDeniedException;
-use App\Facades\Dispatcher;
-use App\Jobs\DeleteUserJob;
 use App\Models\Organization;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Services\Auth\TokenManager;
 use App\Services\Image\ImageStorage;
 use App\Values\ImageWritingConfig;
-use App\Values\User\SsoUser;
+use App\Values\User\AvatarUpdateData;
 use App\Values\User\UserCreateData;
 use App\Values\User\UserPreferences;
 use App\Values\User\UserUpdateData;
 use Closure;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 
-// @mago-ignore lint:cyclomatic-complexity
 class UserService
 {
-    public function __construct(
-        private readonly UserRepository $repository,
-        private readonly ImageStorage $imageStorage,
-        private readonly OrganizationService $organizationService,
-        private readonly EmailChangeService $emailChangeService,
-        private readonly SecurityNoticeService $securityNoticeService,
-        private readonly TokenManager $tokenManager,
-        #[Config('koel.sso.default_role')]
-        private readonly Role $defaultSsoRole = Role::USER,
-    ) {}
 
-    public function createUser(UserCreateData $dto, ?Organization $organization = null): User
+    public function createUser(UserCreateData $dto, ?Organization $organization = null, ?User $invitedBy = null): User
     {
         $dto->role->assertAvailable();
 
         $organization ??= $this->organizationService->getCurrentOrganization();
         $data = $dto->toArray();
         $data['avatar'] = $dto->avatar ? $this->maybeStoreAvatar($dto->avatar) : null;
+        $data['avatar_source'] = match (true) {
+            !$dto->avatar => null,
+            $dto->ssoProvider === 'Google' => User::AVATAR_SOURCE_GOOGLE,
+            default => User::AVATAR_SOURCE_MANUAL,
+        };
+        $data['invited_by_id'] = $invitedBy?->id;
 
         /** @var User $user */
         $user = $organization->users()->create($data);
@@ -51,33 +41,6 @@ class UserService
         $organization->claimOwnership($user);
 
         return $user->syncRoles($dto->role);
-    }
-
-    public function createOrUpdateUserFromSso(SsoUser $ssoUser): User
-    {
-        $existingUser = $this->repository->findOneBySso($ssoUser);
-
-        if ($existingUser) {
-            if ($existingUser->is_prospect) {
-                $existingUser->fill([
-                    'name' => $ssoUser->name,
-                    'invitation_token' => null,
-                    'invitation_accepted_at' => now(),
-                ]);
-            }
-
-            $existingUser->update([
-                'avatar' => $existingUser->has_custom_avatar
-                    ? $existingUser->getRawOriginal('avatar')
-                    : $ssoUser->avatar,
-                'sso_id' => $ssoUser->id,
-                'sso_provider' => $ssoUser->provider,
-            ]);
-
-            return $existingUser;
-        }
-
-        return $this->createUser(UserCreateData::fromSsoUser($ssoUser, $this->defaultSsoRole));
     }
 
     public function changePassword(User $user, #[SensitiveParameter] string $newPassword): void
@@ -120,7 +83,7 @@ class UserService
 
     private function applyUpdate(User $user, UserUpdateData $dto, bool $keepCurrentEmail): void
     {
-        throw_if($user->is_prospect, new UserProspectUpdateDeniedException());
+        $this->prospectGuard->assertProspectSensitiveFieldsAreUnchanged($user, $dto);
         $dto->role?->assertAvailable();
 
         $data = [
@@ -129,9 +92,11 @@ class UserService
             'password' => $dto->password ?? $user->password,
         ];
 
-        if ($dto->avatar) {
-            $data['avatar'] = $dto->avatar->image ? $this->maybeStoreAvatar($dto->avatar->image) : null;
+        if ($dto->verified !== null) {
+            $data['verified'] = $dto->verified;
         }
+
+        $data = $this->withAvatarData($data, $dto->avatar);
 
         if ($user->sso_provider) {
             Arr::forget($data, 'email');
@@ -157,6 +122,24 @@ class UserService
     }
 
     /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function withAvatarData(array $data, ?AvatarUpdateData $avatar): array
+    {
+        if ($avatar === null) {
+            return $data;
+        }
+
+        $avatarFields = $avatar->image
+            ? ['avatar' => $this->maybeStoreAvatar($avatar->image), 'avatar_source' => User::AVATAR_SOURCE_MANUAL]
+            : ['avatar' => null, 'avatar_source' => null];
+
+        return [...$data, ...$avatarFields];
+    }
+
+    /**
      * @param string $avatar Either the URL of the avatar or image data
      */
     private function maybeStoreAvatar(string $avatar): string
@@ -168,18 +151,9 @@ class UserService
         return basename($this->imageStorage->storeImage($avatar, ImageWritingConfig::make(maxWidth: 480)));
     }
 
-    public function scheduleUserDeletion(User $user): void
-    {
-        $user->deletion_requested_at = now();
-        $user->save();
-
-        $this->tokenManager->destroyTokens($user);
-
-        Dispatcher::dispatch(new DeleteUserJob($user));
-    }
-
     public function deleteUser(User $user): void
     {
+        $this->tokenManager->destroyTokens($user);
         $user->delete();
     }
 

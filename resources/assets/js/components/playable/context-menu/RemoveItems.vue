@@ -1,13 +1,13 @@
 <template>
   <template v-if="isCurrentScreen('Queue')">
     <Separator />
-    <MenuItem @click="removeFromQueue">Remove from Queue</MenuItem>
+    <MenuItem @click="removeFromQueue">{{ $t('menu.playable.removeFromQueue') }}</MenuItem>
     <Separator />
   </template>
 
   <template v-if="isCurrentScreen('Favorites')">
     <Separator />
-    <MenuItem @click="removeFromFavorites">Remove from Favorites</MenuItem>
+    <MenuItem @click="removeFromFavorites">{{ $t('menu.playable.removeFromFavorites') }}</MenuItem>
   </template>
 </template>
 

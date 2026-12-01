@@ -1,4 +1,5 @@
 declare module '*.vue'
+declare module '*.ico'
 declare module '*.jpg'
 declare module '*.png'
 declare module '*.svg'
@@ -115,6 +116,8 @@ interface KoelGlobals {
   clean_urls?: boolean
   build: string | null
   is_demo: boolean
+  allow_anonymous?: boolean
+  locale: string
   pusher: {
     readonly app_key: string
     readonly app_cluster: string
@@ -128,6 +131,9 @@ interface KoelGlobals {
   mailer_configured: boolean
   sso_providers: SSOProvider[]
   sso_oidc_label?: string
+  sso_error?: string | null
+  sso_notice?: string | null
+  sso_redirect?: string | null
   accepted_audio_extensions: string[]
   demo_account?: {
     email: string
@@ -162,6 +168,10 @@ interface Branding {
   name: string
   logo: string
   cover: string
+  favicon?: string | null
+  description?: string | null
+  share_image?: string | null
+  accent_color?: string | null
 }
 
 type EncyclopediaDisplayMode = 'aside' | 'full'
@@ -266,6 +276,7 @@ interface Song extends BasePlayable {
   album_id: Album['id']
   album_name: Album['name']
   album_cover: Album['cover']
+  song_cover?: string | null
   album_small_cover: Album['small_cover']
   artist_id: Artist['id']
   artist_name: Artist['name']
@@ -296,6 +307,8 @@ interface Song extends BasePlayable {
 interface Episode extends BasePlayable {
   type: 'episodes'
   episode_link: string | null
+  episode_source_url: string | null
+  episode_source_origins: string[]
   episode_description: string
   episode_image: string
   podcast_id: string
@@ -307,6 +320,7 @@ interface RadioStation extends IStreamable {
   readonly type: 'radio-stations'
   name: string
   url: string
+  stream_origins?: string[]
   homepage_url: string | null
   logo: string | null
   description: string
@@ -362,7 +376,7 @@ interface SmartPlaylistModel {
     | 'year'
   type: 'text' | 'number' | 'date'
   label: string
-  unit?: 'seconds' | 'days'
+  unit?: string
 }
 
 interface SmartPlaylistOperator {
@@ -538,9 +552,12 @@ interface User {
   name: string
   email: string
   is_prospect: boolean
+  accepted_at: string | null
+  is_anonymous: boolean
   password?: string
   avatar: string
   role: Role
+  verified: boolean
   sso_provider: SSOProvider | null
   sso_id: string | null
   preferences?: UserPreferences
@@ -641,6 +658,7 @@ interface EqualizerPreset {
 }
 
 declare type PlaybackState = 'Stopped' | 'Playing' | 'Paused'
+declare type RadioPlaybackErrorCode = 'network' | 'unsupported-format' | 'host-changed'
 /** Keyed by screen name; add a screen by merging a key into this interface from another declaration file. */
 interface ScreenNames {
   '404': true
@@ -685,8 +703,14 @@ interface HookSlotNames {
   'sidebar.footer': true
   'screen.header': true
   'accept-invitation-form.footer': true
+  'about.version.footer': true
+  'footer.bar': true
+  'login.banner': true
+  'login.side': true
   'login-form.footer': true
   'profile-tab.footer': true
+  'resource.context-menu': true
+  'resource.detail.actions': true
 }
 
 declare type HookSlotName = keyof HookSlotNames
@@ -758,6 +782,7 @@ interface PlayableListContext {
     | 'Genre'
     | 'Search.Playables'
     | 'OfflineSongs'
+    | 'MySongs'
   >
 }
 
@@ -840,7 +865,7 @@ interface CursorPaginatorResource<T> {
   }
 }
 
-type EditSongFormTabName = 'details' | 'lyrics' | 'visibility'
+type EditSongFormTabName = 'details' | 'lyrics' | 'cover' | 'visibility'
 
 type ToastType = 'info' | 'success' | 'warning' | 'danger' | 'loading'
 

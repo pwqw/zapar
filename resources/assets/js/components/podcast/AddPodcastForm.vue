@@ -1,33 +1,34 @@
 <template>
   <form name="add-podcast" class="md:w-[420px] min-w-full" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>New Podcast</h1>
+      <h1>{{ t('podcasts.new') }}</h1>
     </header>
 
     <main>
       <FormRow>
-        <template #label>Podcast URL</template>
+        <template #label>{{ t('podcasts.url') }}</template>
         <TextInput
           v-model="data.url"
           v-koel-focus
           :disabled="loading"
           name="url"
-          placeholder="https://example.com/feed.xml"
+          :placeholder="t('podcasts.feedUrlPlaceholder')"
           required
           type="url"
         />
-        <template #help>An RSS feed URL or an Apple Podcasts link.</template>
+        <template #help>{{ t('podcasts.feedUrlHelp') }}</template>
       </FormRow>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" :disabled="loading" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('podcasts.save') }}</Btn>
+      <Btn variant="neutral" :disabled="loading" @click.prevent="maybeClose">{{ t('podcasts.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { podcastStore } from '@/stores/podcastStore'
 import { useForm } from '@/composables/useForm'
@@ -38,6 +39,8 @@ import FormRow from '@/components/ui/form/FormRow.vue'
 
 const emit = defineEmits<{ (e: 'close'): void }>()
 
+const { t } = useI18n()
+
 const close = () => emit('close')
 
 const { loading, handleSubmit, data, maybeClose } = useForm<Pick<Podcast, 'url'>>({
@@ -45,14 +48,14 @@ const { loading, handleSubmit, data, maybeClose } = useForm<Pick<Podcast, 'url'>
     url: '',
   },
   toast: {
-    loading: 'Adding podcast…',
-    success: (podcast: Podcast) => `Podcast "${podcast.title}" added.`,
+    loading: t('podcasts.adding'),
+    success: (podcast: Podcast) => t('podcasts.added', { title: podcast.title }),
   },
   onSubmit: async ({ url }) => await podcastStore.store(url),
   onSuccess: close,
   onError: error =>
     useErrorHandler('dialog').handleHttpError(error, {
-      409: 'You have already subscribed to this podcast.',
+      409: t('podcasts.alreadySubscribed'),
     }),
   onClose: close,
 })

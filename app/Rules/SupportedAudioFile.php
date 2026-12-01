@@ -19,7 +19,7 @@ class SupportedAudioFile implements ValidationRule
         );
 
         if (!$passes) {
-            $fail('Unsupported audio file');
+            $fail(__('app.unsupported_audio_file'));
         }
     }
 }

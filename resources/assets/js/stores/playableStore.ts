@@ -2,7 +2,7 @@ import isMobile from 'ismobilejs'
 import { chunk, differenceBy, orderBy, unionBy, uniqBy } from 'lodash-es'
 import { nextTick, Reactive, reactive } from 'vue'
 import { arrayify, flattenParams, moveItemsInList, use } from '@/utils/helpers'
-import { isSong } from '@/utils/typeGuards'
+import { isEpisode, isSong } from '@/utils/typeGuards'
 import { logger } from '@/utils/logger'
 import { sha256 } from '@/utils/crypto'
 import { normalizeForComparison, secondsToHumanReadable } from '@/utils/formatters'
@@ -244,6 +244,10 @@ export const playableStore = {
   },
 
   async resolveSourceUrl(playable: Playable) {
+    if (isEpisode(playable)) {
+      return getEpisodeSourceUrl(playable)
+    }
+
     try {
       return await signedUrlService.fetch(getPlayUrlEndpoint(playable))
     } catch (error: unknown) {
@@ -257,9 +261,17 @@ export const playableStore = {
     }
   },
 
-  getResolvedSourceUrl: (playable: Playable) => signedUrlService.getCached(getPlayUrlEndpoint(playable)),
+  getResolvedSourceUrl: (playable: Playable) => {
+    if (isEpisode(playable)) {
+      try {
+        return getEpisodeSourceUrl(playable)
+      } catch {
+        return undefined
+      }
+    }
 
-  forgetResolvedSourceUrl: (playable: Playable) => signedUrlService.forget(getPlayUrlEndpoint(playable)),
+    return signedUrlService.getCached(getPlayUrlEndpoint(playable))
+  },
 
   getShareableUrl: (song: Playable) => clientUrl(`/songs/${song.id}`),
 

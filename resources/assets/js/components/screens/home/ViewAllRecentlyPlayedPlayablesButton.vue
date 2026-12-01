@@ -1,5 +1,7 @@
 <template>
-  <Btn size="small" variant="highlight" rounded @click.prevent="goToRecentlyPlayedScreen"> View All </Btn>
+  <Btn size="small" variant="highlight" rounded @click.prevent="goToRecentlyPlayedScreen">
+    {{ $t('ui.buttons.viewAll') }}
+  </Btn>
 </template>
 
 <script lang="ts" setup>

@@ -148,6 +148,64 @@ describe('playbackService', () => {
     playbackService.media.removeAttribute('src')
   })
 
+  it('plays episodes from a plain element outside CORS and the audio graph', async () => {
+    const episode = h.factory('episode').make({
+      episode_source_url: 'https://cdn.example.com/episodes/42.mp3',
+      episode_source_origins: ['https://cdn.example.com'],
+    })
+    const queueElement = playbackService.media
+    const resolveMock = h.mock(playableStore, 'resolveSourceUrl')
+    resolveMock.mockResolvedValueOnce(episode.episode_source_url!)
+    h.mock(playbackService, 'restart')
+    const routeElementMock = h.mock(audioService, 'routeElement')
+
+    await playbackService.play(episode)
+
+    expect(playbackService.media).not.toBe(queueElement)
+    expect(playbackService.media.getAttribute('crossorigin')).toBeNull()
+    expect(playbackService.media.getAttribute('referrerpolicy')).toBe('no-referrer')
+    expect(playbackService.media.src).toBe(episode.episode_source_url)
+    expect(routeElementMock).not.toHaveBeenCalled()
+
+    const song = h.factory('song').make()
+    resolveMock.mockResolvedValueOnce('http://test/play/song')
+    await playbackService.play(song)
+
+    expect(playbackService.media).toBe(queueElement)
+    expect(routeElementMock).toHaveBeenCalledWith(queueElement)
+
+    playbackService.media.removeAttribute('src')
+  })
+
+  it('keeps an episode position and resumes on the same element', async () => {
+    const episode = h.factory('episode').make({
+      episode_source_url: 'https://cdn.example.com/episodes/42.mp3',
+      episode_source_origins: ['https://cdn.example.com'],
+    })
+    const resolveMock = h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue(episode.episode_source_url!)
+    h.mock(playbackService, 'restart')
+    const playMock = h.mock(window.HTMLMediaElement.prototype, 'play')
+
+    await playbackService.play(episode)
+
+    const mediaElement = playbackService.media
+    h.setReadOnlyProperty(mediaElement, 'currentTime', 30)
+    const putMock = h.mock(http, 'put')
+
+    playbackService.pause()
+
+    expect(putMock).toHaveBeenCalledWith('queue/playback-status', { song: episode.id, position: 30 })
+
+    await playbackService.resume()
+
+    expect(playbackService.media).toBe(mediaElement)
+    expect(resolveMock).toHaveBeenCalledOnce()
+    expect(playMock).toHaveBeenCalled()
+    expect(episode.playback_state).toBe('Playing')
+
+    playbackService.media.removeAttribute('src')
+  })
+
   it('counts a song again when it was paused while loading', async () => {
     const song = h.factory('song').make({ play_count_registered: true })
     let resolveSourceUrl: (url: string) => void = () => {}

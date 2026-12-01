@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vite-plus/test'
+ 'vite-plus/test'
 import { screen } from '@testing-library/vue'
-import { shallowRef } from 'vue'
+import { defineComponent, shallowRef } from '@/hooks'
 import { createHarness } from '@/__tests__/TestHarness'
 import { assertOpenModal } from '@/__tests__/assertions'
 import factory from '@/__tests__/factory'
@@ -29,6 +29,15 @@ describe('albumContextMenu.vue', () => {
     beforeEach: () => openModalMock.mockClear(),
   })
 
+  let hookHandle: HookHandle | undefined
+
+  afterEach(() => {
+    if (hookHandle) {
+      removeFilter(hookHandle)
+      hookHandle = undefined
+    }
+  })
+
   const renderComponent = async (album?: Album) => {
     if (!vi.isMockFunction(playableStore.fetchSongsForAlbum)) {
       h.mock(playableStore, 'fetchSongsForAlbum').mockResolvedValue([])
@@ -53,6 +62,27 @@ describe('albumContextMenu.vue', () => {
       album,
     }
   }
+
+  it('renders no resource context menu action without a registration', async () => {
+    await renderComponent()
+
+    expect(screen.queryByTestId('resource-context-menu-action')).toBeNull()
+  })
+
+  it('renders a registered resource context menu action once with the resource', async () => {
+    const action = defineComponent({
+      props: { resource: Object, resourceType: String },
+      template: '<li data-testid="resource-context-menu-action">{{ resourceType }}:{{ resource.name }}</li>',
+    })
+
+    hookHandle = addToHookSlot('resource.context-menu', action)
+
+    const { album } = await renderComponent()
+    const actions = screen.getAllByTestId('resource-context-menu-action')
+
+    expect(actions).toHaveLength(1)
+    expect(actions[0].textContent).toBe(`album:${album.name}`)
+  })
 
   it('plays all', async () => {
     h.createAudioPlayer()

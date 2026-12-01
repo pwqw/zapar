@@ -70,7 +70,7 @@ class UserInvitationServiceTest extends TestCase
     }
 
     #[Test]
-    public function revokeByEmail(): void
+    public function revoke(): void
     {
         $user = create_admin();
         $prospect = User::factory()->for($user, 'invitedBy')->createOne([
@@ -78,7 +78,7 @@ class UserInvitationServiceTest extends TestCase
             'invited_at' => now(),
         ]);
 
-        $this->service->revokeByEmail($prospect->email);
+        $this->service->revoke($this->service->findProspectByEmail($prospect->email));
 
         $this->assertModelMissing($prospect);
     }
@@ -86,6 +86,9 @@ class UserInvitationServiceTest extends TestCase
     #[Test]
     public function accept(): void
     {
+        Setting::set('legal_terms_url', '/terms');
+        Setting::set('legal_privacy_url', '/privacy');
+
         $admin = create_admin();
         $prospect = User::factory()->for($admin, 'invitedBy')->admin()->prospect()->createOne();
 
@@ -101,6 +104,9 @@ class UserInvitationServiceTest extends TestCase
     #[Test]
     public function acceptWithoutPassword(): void
     {
+        Setting::set('legal_terms_url', '/terms');
+        Setting::set('legal_privacy_url', '/privacy');
+
         $admin = create_admin();
         $prospect = User::factory()->for($admin, 'invitedBy')->admin()->prospect()->createOne();
 

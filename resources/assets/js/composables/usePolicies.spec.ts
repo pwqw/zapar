@@ -54,6 +54,41 @@ describe('usePolicies', () => {
     expect(currentUserCan.editSong(h.factory('song').make())).toBe(false)
   })
 
+  it('lets a verified Community user publish their own songs', () => {
+    const user = h.factory('user').make({ abilities: [], verified: true }) as CurrentUser
+    h.actingAsUser(user)
+
+    commonStore.state.koel_plus.active = false
+    const { currentUserCan } = usePolicies()
+
+    expect(currentUserCan.canPublishSong(h.factory('song').make({ owner_id: user.id }))).toBe(true)
+  })
+
+  it('lets a verified user with manage songs publish any song', () => {
+    h.actingAsUser(h.factory('user').make({ abilities: ['manage songs'], verified: true }) as CurrentUser)
+
+    const { currentUserCan } = usePolicies()
+
+    expect(currentUserCan.canPublishSong(h.factory('song').make({ owner_id: '999' }))).toBe(true)
+  })
+
+  it('denies publishing to an unverified owner', () => {
+    const user = h.factory('user').make({ abilities: [], verified: false }) as CurrentUser
+    h.actingAsUser(user)
+
+    const { currentUserCan } = usePolicies()
+
+    expect(currentUserCan.canPublishSong(h.factory('song').make({ owner_id: user.id }))).toBe(false)
+  })
+
+  it('denies publishing to a verified user who does not own the song', () => {
+    h.actingAsUser(h.factory('user').make({ abilities: [], verified: true }) as CurrentUser)
+
+    const { currentUserCan } = usePolicies()
+
+    expect(currentUserCan.canPublishSong(h.factory('song').make({ owner_id: '999' }))).toBe(false)
+  })
+
   it('reads the edit permission embedded in the album', () => {
     const { currentUserCan } = usePolicies()
     const editable = h.factory('album').make({ permissions: { edit: true } })

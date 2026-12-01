@@ -265,3 +265,8 @@ protected function isAccessible(User $user, ?string $path = null): bool
 | decoration-slice | box-decoration-slice |
 | decoration-clone | box-decoration-clone |
 </laravel-boost-guidelines>
+
+## Workflow
+
+This repository uses the Feature-Branch Promotion Model. Read `AGENTS.md` §
+"Branching & Release Workflow" before creating a branch, opening a pull request, or deploying.

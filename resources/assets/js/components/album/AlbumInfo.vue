@@ -1,12 +1,14 @@
 <template>
-  <AlbumArtistInfo :mode="mode" data-testid="album-info">
-    <template #header>{{ album.name }}</template>
+  <component :is="panel" v-if="panel" :album="album" :mode="mode" @empty="emit('empty')" />
+
+  <AlbumArtistInfo v-else :mode="mode" data-testid="album-info">
+    <template #header>{{ albumStore.isUnknown(album) ? t('screens.unknownAlbum') : album.name }}</template>
 
     <template #art>
       <AlbumThumbnail :entity="album" class="group" />
     </template>
 
-    <ParagraphSkeleton v-if="loading" role="status" aria-busy="true" aria-label="Loading" />
+    <ParagraphSkeleton v-if="loading" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
 
     <template v-if="!loading && info?.wiki">
       <div class="rich-text" v-html="info.wiki.full" />
@@ -15,13 +17,17 @@
     </template>
 
     <template v-if="!loading && info?.url" #footer>
-      <a :href="info.url" rel="noopener" target="_blank">Source</a>
+      <a :href="info.url" rel="noopener" target="_blank">{{ t('albums.source') }}</a>
     </template>
   </AlbumArtistInfo>
 </template>
 
 <script lang="ts" setup>
 import { ref, toRefs, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Filter, type EncyclopediaInfoPanels } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
+import { albumStore } from '@/stores/albumStore'
 import { encyclopediaService } from '@/services/encyclopediaService'
 import { useThirdPartyServices } from '@/composables/useThirdPartyServices'
 import { defineAsyncComponent, hasVisibleText } from '@/utils/helpers'
@@ -34,9 +40,12 @@ const props = withDefaults(defineProps<{ album: Album; mode?: EncyclopediaDispla
 
 const TrackList = defineAsyncComponent(() => import('@/components/album/AlbumTrackList.vue'))
 
+const { t } = useI18n()
 const { album, mode } = toRefs(props)
 
 const emit = defineEmits<{ (e: 'empty'): void }>()
+
+const panel = applyFilters<EncyclopediaInfoPanels>(Filter.ENCYCLOPEDIA_INFO, {}).album
 
 const { useMusicBrainz, useLastfm, useSpotify } = useThirdPartyServices()
 
@@ -46,6 +55,10 @@ const info = ref<AlbumInfo | null>(null)
 watch(
   album,
   async () => {
+    if (panel) {
+      return
+    }
+
     info.value = null
 
     if (useMusicBrainz.value || useLastfm.value || useSpotify.value || album.value.description) {

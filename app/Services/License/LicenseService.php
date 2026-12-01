@@ -176,5 +176,4 @@ class LicenseService implements LicenseServiceInterface
     public function isCommunity(): bool
     {
         return !$this->isPlus();
-    }
-}
+    }}

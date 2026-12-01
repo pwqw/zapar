@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue'
 import { screen } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { authService } from '@/services/authService'
 import { MessageToasterStub } from '@/__tests__/stubs'
@@ -9,7 +9,7 @@ import Component from './SsoLoginOptions.vue'
 const token = { 'audio-token': 'audio-token', token: 'api-token' }
 const challenge = { two_factor: true, login_token: 'login-token' }
 
-const GoogleLoginButtonStub = defineComponent({
+const OpenIDLoginButtonStub = defineComponent({
   emits: ['success', 'error'],
   template: `
     <span>
@@ -21,19 +21,17 @@ const GoogleLoginButtonStub = defineComponent({
   setup: () => ({ token, challenge }),
 })
 
-const renderWithGoogle = () =>
-  h.render(Component, {
-    global: {
-      stubs: { GoogleLoginButton: GoogleLoginButtonStub },
-    },
-  })
-
 const h = createHarness({
   authenticated: false,
 })
 
 describe('ssoLoginOptions.vue', () => {
-  afterEach(() => (window.KOEL.sso_providers = []))
+  afterEach(() => {
+    window.KOEL.sso_providers = []
+    window.KOEL.sso_error = null
+    window.KOEL.sso_notice = null
+    navigateToMock.mockReset()
+  })
 
   it('renders nothing when no providers are configured', () => {
     const { container } = h.render(Component)
@@ -42,10 +40,9 @@ describe('ssoLoginOptions.vue', () => {
   })
 
   it('sets tokens, reconciles redirects and emits loggedIn on success', async () => {
-    window.KOEL.sso_providers = ['Google']
     const setTokensMock = h.mock(authService, 'setTokensUsingCompositeToken')
     const redirectMock = h.mock(authService, 'maybeRedirect')
-    const { emitted } = renderWithGoogle()
+    const { emitted } = renderWithProviders(['OpenID Connect'])
 
     await h.user.click(screen.getByTestId('sso-success'))
 
@@ -55,9 +52,8 @@ describe('ssoLoginOptions.vue', () => {
   })
 
   it('toasts on error without emitting loggedIn', async () => {
-    window.KOEL.sso_providers = ['Google']
     const toastMock = h.mock(MessageToasterStub.value, 'error')
-    const { emitted } = renderWithGoogle()
+    const { emitted } = renderWithProviders(['OpenID Connect'])
 
     await h.user.click(screen.getByTestId('sso-error'))
 
@@ -66,14 +62,62 @@ describe('ssoLoginOptions.vue', () => {
   })
 
   it('asks for the two-factor code instead of logging in when a challenge comes back', async () => {
-    window.KOEL.sso_providers = ['Google']
     const setTokensMock = h.mock(authService, 'setTokensUsingCompositeToken')
-    const { emitted } = renderWithGoogle()
+    const { emitted } = renderWithProviders(['OpenID Connect'])
 
     await h.user.click(screen.getByTestId('sso-two-factor'))
 
     expect(setTokensMock).not.toHaveBeenCalled()
     expect(emitted().twoFactorRequired).toEqual([['login-token']])
     expect(emitted().loggedIn).toBeFalsy()
+  })
+
+  it('announces a provider error with an alert and focuses the retry button', async () => {
+    window.KOEL.sso_error = 'provider_error'
+
+    renderWithProviders(['Google'])
+    await h.tick()
+
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toContain("We couldn't sign you in with Google. Try again.")
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Try again' }))
+  })
+
+  it('names the missing email case', () => {
+    window.KOEL.sso_error = 'email_missing'
+
+    renderWithProviders(['Google'])
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      "Google didn't share a verified email address. Use another sign-in method.",
+    )
+  })
+
+  it('names the unverified email case', () => {
+    window.KOEL.sso_error = 'email_unverified'
+
+    renderWithProviders(['Google'])
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      "Google didn't confirm your email address. Use another sign-in method.",
+    )
+  })
+
+  it('shows a neutral notice after cancelling at Google', () => {
+    window.KOEL.sso_notice = 'cancelled'
+
+    renderWithProviders(['Google'])
+
+    expect(screen.getByRole('status').textContent).toContain('Sign-in cancelled. You can try again.')
+  })
+
+  it('restarts the Google flow when retrying', async () => {
+    window.KOEL.sso_error = 'provider_error'
+
+    renderWithProviders(['Google'])
+
+    await h.user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(navigateToMock).toHaveBeenCalledWith('/auth/google/redirect')
   })
 })

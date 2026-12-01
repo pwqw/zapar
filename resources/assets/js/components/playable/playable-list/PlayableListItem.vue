@@ -1,7 +1,7 @@
 <template>
   <div>
     <h4 v-if="isSong(playable) && showDisc && playable.disc" class="title text-k-fg flex! gap-2 p-2 uppercase pl-5">
-      Disc {{ playable.disc }}
+      {{ $t('songs.discNumber', { number: playable.disc }) }}
     </h4>
 
     <article
@@ -24,17 +24,23 @@
       <span class="title-artist flex flex-col gap-1 overflow-hidden">
         <span class="title text-k-fg flex! gap-2 items-center">
           <ExternalMark v-if="external" />
-          <EyeOffIcon v-if="hiddenByUser" v-koel-tooltip="'Hidden'" :size="14" class="shrink-0" aria-label="Hidden" />
+          <EyeOffIcon
+            v-if="hiddenByUser"
+            v-koel-tooltip="$t('ui.hidden')"
+            :size="14"
+            class="shrink-0"
+            :aria-label="$t('ui.hidden')"
+          />
           <Icon
             v-if="cachingOffline"
             :icon="faSpinner"
             class="opacity-50!"
             spin
-            aria-label="Caching for offline playback"
+            :aria-label="$t('ui.tooltips.cachingOffline')"
           />
           <span v-else-if="cachingFailed" v-koel-tooltip class="text-k-danger opacity-75!">
             <Icon :icon="faExclamationTriangle" />
-            <span class="sr-only">Error: {{ cachingErrorMessage }}</span>
+            <span class="sr-only">{{ $t('screens.errorWithMessage', { message: cachingErrorMessage }) }}</span>
           </span>
           <OfflineMark v-else-if="cachedOffline" />
           <span class="flex-1">{{ playable.title }}</span>
@@ -70,7 +76,7 @@
       <span class="extra">
         <button class="text-k-fg-50 hover:text-k-fg p-1" @click.stop="emit('request-context-menu', $event)">
           <Icon :icon="faEllipsis" />
-          <span class="sr-only">More actions</span>
+          <span class="sr-only">{{ $t('ui.moreActions') }}</span>
         </button>
       </span>
     </article>

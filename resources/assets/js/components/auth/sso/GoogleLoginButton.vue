@@ -1,26 +1,22 @@
-<template>
-  <button class="opacity-50 hover:opacity-100" type="button" @click.prevent="loginWithGoogle">
-    <img :src="googleLogo" alt="" height="32" width="32" />
-    <span class="sr-only">Log in with Google</span>
-  </button>
-</template>
+<template></template>
 
-<script lang="ts" setup>
+<script lang="ts" setup> 'vue'
+import { useI18n } from 'vue-i18n'
 import googleLogo from '@/../img/logos/google.svg'
-import { useSsoLogin } from '@/composables/useSsoLogin'
+import { navigateTo } from '@/utils/helpers'
 
-const emit = defineEmits<{
-  (e: 'success', data: any): void
-  (e: 'error', error: any): void
-}>()
+import Btn from '@/components/ui/form/Btn.vue'
 
-const { startSsoLogin } = useSsoLogin()
+const { t } = useI18n()
 
-const loginWithGoogle = async () => {
-  try {
-    startSsoLogin('/auth/google/redirect', 'Google Login', token => emit('success', token))
-  } catch (error: unknown) {
-    emit('error', error)
+const loginWithGoogle = () => {
+  if (connecting.value) {
+    return
   }
+
+  connecting.value = true
+
+  const destination = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  navigateTo(`/auth/google/redirect?redirect_uri=${encodeURIComponent(destination)}`)
 }
 </script>

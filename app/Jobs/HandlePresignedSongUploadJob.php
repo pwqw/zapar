@@ -81,6 +81,6 @@ class HandlePresignedSongUploadJob extends QueuedJob
     {
         return $exception instanceof SongUploadFailedException
             ? $exception->getUserFacingMessage()
-            : SongUploadFailedException::GENERIC_USER_FACING_MESSAGE;
+            : __('app.song_upload_failed');
     }
 }

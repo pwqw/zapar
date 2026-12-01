@@ -8,7 +8,7 @@
     @click.prevent="toggleTab('Lyrics')"
   >
     <Icon :icon="faFeather" fixed-width />
-    <span class="sr-only">Lyrics</span>
+    <span class="sr-only">{{ t('ui.tooltips.lyrics') }}</span>
   </SideSheetButton>
   <SideSheetButton
     id="extraTabArtist"
@@ -19,7 +19,7 @@
     @click.prevent="toggleTab('Artist')"
   >
     <MicVocalIcon :size="18" />
-    <span class="sr-only">Artist information</span>
+    <span class="sr-only">{{ t('ui.tooltips.artistInfo') }}</span>
   </SideSheetButton>
   <SideSheetButton
     id="extraTabAlbum"
@@ -30,7 +30,7 @@
     @click.prevent="toggleTab('Album')"
   >
     <Icon :icon="faCompactDisc" fixed-width />
-    <span class="sr-only">Album information</span>
+    <span class="sr-only">{{ t('ui.tooltips.albumInfo') }}</span>
   </SideSheetButton>
   <SideSheetButton
     v-if="useYouTube"
@@ -42,7 +42,7 @@
     @click.prevent="toggleTab('YouTube')"
   >
     <Icon :icon="faYoutube" fixed-width />
-    <span class="sr-only">Related YouTube videos</span>
+    <span class="sr-only">{{ t('ui.tooltips.youtubeVideos') }}</span>
   </SideSheetButton>
 </template>
 
@@ -51,6 +51,7 @@ import { faCompactDisc, faFeather } from '@fortawesome/free-solid-svg-icons'
 import { MicVocalIcon } from 'lucide-vue-next'
 import { faYoutube } from '@fortawesome/free-brands-svg-icons'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useThirdPartyServices } from '@/composables/useThirdPartyServices'
 
 import SideSheetButton from '@/components/layout/main-wrapper/side-sheet/SideSheetButton.vue'
@@ -61,6 +62,7 @@ const props = withDefaults(defineProps<{ modelValue?: SideSheetTab | null }>(), 
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: SideSheetTab | null): void }>()
 
+const { t } = useI18n()
 const { useYouTube } = useThirdPartyServices()
 
 const value = computed({

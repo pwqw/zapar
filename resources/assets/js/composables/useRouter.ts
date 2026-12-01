@@ -1,4 +1,5 @@
 import { getCurrentScope, onScopeDispose } from 'vue'
+import type { RouteName } from '@/config/routes'
 import { RouterKey } from '@/config/symbols'
 import type { RouteChangedHandler } from '@/router'
 import Router from '@/router'
@@ -13,6 +14,7 @@ export const useRouter = () => {
   const getCurrentRoute = () => router.$currentRoute.value
   const getCurrentScreen = () => router.$currentRoute.value?.screen
   const isCurrentScreen = (...screens: ScreenName[]) => screens.includes(router.$currentRoute.value?.screen)
+  const isCurrentRoute = (...names: RouteName[]) => names.some(name => name === router.$currentRoute.value?.name)
 
   const onRouteChanged = (handler: RouteChangedHandler) => {
     const stopListening = router.onRouteChanged(handler)
@@ -32,6 +34,7 @@ export const useRouter = () => {
     getCurrentRoute,
     getCurrentScreen,
     isCurrentScreen,
+    isCurrentRoute,
     onScreenActivated,
     go: Router.go,
     onRouteChanged,

@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n'
+
 export interface TableHeaderMenuItem<Column extends string, Field extends string> {
   column: Column
   label: string
@@ -17,12 +19,12 @@ export const albumTableColumnConfig = {
 }
 
 export const albumTableMenuItems: readonly TableHeaderMenuItem<AlbumTableColumnName, AlbumListSortField>[] = [
-  { column: 'name', label: 'Name', field: 'name' },
-  { column: 'artist', label: 'Artist', field: 'artist_name' },
-  { column: 'time', label: 'Time', field: 'length' },
-  { column: 'year', label: 'Year', field: 'year' },
-  { column: 'rating', label: 'Rating', field: 'rating' },
-  { column: 'favorite', label: 'Favorite', field: 'favorite' },
+  { column: 'name', label: i18n.global.t('ui.table.name'), field: 'name' },
+  { column: 'artist', label: i18n.global.t('ui.table.artist'), field: 'artist_name' },
+  { column: 'time', label: i18n.global.t('ui.table.time'), field: 'length' },
+  { column: 'year', label: i18n.global.t('ui.table.year'), field: 'year' },
+  { column: 'rating', label: i18n.global.t('ui.table.rating'), field: 'rating' },
+  { column: 'favorite', label: i18n.global.t('ui.table.favorite'), field: 'favorite' },
 ]
 
 export const artistTableColumnConfig = {
@@ -38,9 +40,9 @@ export const artistTableColumnConfig = {
 }
 
 export const artistTableMenuItems: readonly TableHeaderMenuItem<ArtistTableColumnName, ArtistListSortField>[] = [
-  { column: 'name', label: 'Name', field: 'name' },
-  { column: 'rating', label: 'Rating', field: 'rating' },
-  { column: 'favorite', label: 'Favorite', field: 'favorite' },
+  { column: 'name', label: i18n.global.t('ui.table.name'), field: 'name' },
+  { column: 'rating', label: i18n.global.t('ui.table.rating'), field: 'rating' },
+  { column: 'favorite', label: i18n.global.t('ui.table.favorite'), field: 'favorite' },
 ]
 
 export const radioStationTableColumnConfig = {
@@ -59,10 +61,10 @@ export const radioStationTableMenuItems: readonly TableHeaderMenuItem<
   RadioStationTableColumnName,
   RadioStationListSortField
 >[] = [
-  { column: 'name', label: 'Name', field: 'name' },
-  { column: 'description', label: 'Description' },
-  { column: 'created_at', label: 'Date Added', field: 'created_at' },
-  { column: 'favorite', label: 'Favorite', field: 'favorite' },
+  { column: 'name', label: i18n.global.t('ui.table.name'), field: 'name' },
+  { column: 'description', label: i18n.global.t('ui.table.description') },
+  { column: 'created_at', label: i18n.global.t('ui.table.dateAdded'), field: 'created_at' },
+  { column: 'favorite', label: i18n.global.t('ui.table.favorite'), field: 'favorite' },
 ]
 
 export const playableListColumnConfig = {

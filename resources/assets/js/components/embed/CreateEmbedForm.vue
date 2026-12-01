@@ -5,7 +5,7 @@
     @keydown.esc="emit('close')"
   >
     <header>
-      <h1>Embed {{ typeLabel }}</h1>
+      <h1>{{ $t('embeds.embed', { type: typeLabel }) }}</h1>
     </header>
     <main>
       <EmbedOptionsPanel v-model="options" class="mb-5" />
@@ -32,12 +32,12 @@
     </main>
     <footer class="flex items-center">
       <div class="flex-1 flex gap-2">
-        <Btn type="submit" @click.prevent="copyCode">Copy Code</Btn>
-        <Btn variant="neutral" @click="emit('close')">Close</Btn>
+        <Btn type="submit" @click.prevent="copyCode">{{ $t('embeds.copyCode') }}</Btn>
+        <Btn variant="neutral" @click="emit('close')">{{ $t('ui.buttons.close') }}</Btn>
       </div>
       <label>
         <CheckBox v-model="showCode" />
-        Show code
+        {{ $t('embeds.showCode') }}
       </label>
     </footer>
   </article>
@@ -45,6 +45,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { embedService } from '@/stores/embedService'
 import { themeStore } from '@/stores/themeStore'
 import { useKoelPlus } from '@/composables/useKoelPlus'
@@ -63,6 +64,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { embeddable } = props
 
+const { t } = useI18n()
 const { isPlus } = useKoelPlus()
 const { toastSuccess } = useMessageToaster()
 const { handleHttpError } = useErrorHandler()
@@ -72,6 +74,14 @@ const embed = ref<Embed>()
 const showCode = ref(false)
 const loading = ref(false)
 const encryptedOptions = ref('')
+const typeKeyByEmbeddableType: Record<Embeddable['type'], string> = {
+  albums: 'album',
+  artists: 'artist',
+  playlists: 'playlist',
+  songs: 'song',
+  episodes: 'podcastEpisode',
+  favorites: 'favorites',
+}
 
 const {
   data: options,
@@ -121,22 +131,22 @@ let typeLabel = ''
 
 switch (embeddable.type) {
   case 'albums':
-    typeLabel = 'Album'
+    typeLabel = t(`embeds.types.${typeKeyByEmbeddableType.albums}`)
     break
   case 'artists':
-    typeLabel = 'Artist'
+    typeLabel = t(`embeds.types.${typeKeyByEmbeddableType.artists}`)
     break
   case 'playlists':
-    typeLabel = 'Playlist'
+    typeLabel = t(`embeds.types.${typeKeyByEmbeddableType.playlists}`)
     break
   case 'songs':
-    typeLabel = 'Song'
+    typeLabel = t(`embeds.types.${typeKeyByEmbeddableType.songs}`)
     break
   case 'episodes':
-    typeLabel = 'Podcast Episode'
+    typeLabel = t(`embeds.types.${typeKeyByEmbeddableType.episodes}`)
     break
   case 'favorites':
-    typeLabel = 'Favorites'
+    typeLabel = t(`embeds.types.${typeKeyByEmbeddableType.favorites}`)
     break
   default:
     throw new Error('Unknown embeddable type')
@@ -144,7 +154,7 @@ switch (embeddable.type) {
 
 const copyCode = async () => {
   await copyText(code.value)
-  toastSuccess('Code copied to clipboard.')
+  toastSuccess(t('embeds.codeCopied'))
 }
 
 const resolveEmbed = async () => {

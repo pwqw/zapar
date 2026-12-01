@@ -1,6 +1,6 @@
 <template>
   <img
-    :alt="`Avatar of ${user.name}`"
+    :alt="$t('ui.altText.avatarOf', { name: user.name })"
     :src="user.avatar"
     class="object-cover rounded-full aspect-square bg-k-bg"
     @error="user.avatar = defaultCover"

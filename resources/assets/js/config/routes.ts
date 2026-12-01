@@ -1,22 +1,26 @@
 import type { Route } from '@/router'
 import { cache } from '@/services/cache'
+import { i18n } from '@/i18n'
+import { userStore } from '@/stores/userStore'
 import { canUploadFromThisDevice } from '@/utils/uploadAccess'
 
 const UUID_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const ULID_REGEX = '[0-9A-Za-z]{26}'
+
+const canAccessSettings = () => !(userStore.state.current?.is_anonymous ?? false)
 
 export const routes = [
   {
     name: 'home',
     path: '/home',
     screen: 'Home',
-    title: 'Home',
+    title: i18n.global.t('screens.home.title'),
   },
   {
     name: '404',
     path: '/404',
     screen: '404',
-    title: 'Not Found',
+    title: i18n.global.t('screens.notFound.title'),
     meta: {
       public: true,
     },
@@ -25,67 +29,67 @@ export const routes = [
     name: 'queue',
     path: '/queue',
     screen: 'Queue',
-    title: 'Current Queue',
+    title: i18n.global.t('screens.currentQueue'),
   },
   {
     name: 'songs.index',
     path: '/songs',
     screen: 'Songs',
-    title: 'All Songs',
+    title: i18n.global.t('screens.allSongs'),
   },
   {
     name: 'albums.index',
     path: '/albums',
     screen: 'Albums',
-    title: 'Albums',
+    title: i18n.global.t('screens.albums'),
   },
   {
     name: 'artists.index',
     path: '/artists',
     screen: 'Artists',
-    title: 'Artists',
+    title: i18n.global.t('screens.artists'),
   },
   {
     name: 'favorites',
     path: '/favorites',
     screen: 'Favorites',
-    title: 'Your Favorites',
+    title: i18n.global.t('screens.favorites'),
   },
   {
     name: 'recently-played',
     path: '/recently-played',
     screen: 'RecentlyPlayed',
-    title: 'Recently Played',
+    title: i18n.global.t('screens.recentlyPlayed'),
   },
   {
     name: 'statistics',
     path: '/statistics',
     screen: 'Statistics',
-    title: 'Statistics',
+    title: i18n.global.t('screens.statistics.title'),
   },
   {
     name: 'offline-songs',
     path: '/offline-songs',
     screen: 'OfflineSongs',
-    title: 'Available Offline',
+    title: i18n.global.t('sidebar.availableOffline'),
   },
   {
     name: 'search',
     path: '/search',
     screen: 'Search.Excerpt',
-    title: 'Search',
+    title: i18n.global.t('screens.search'),
   },
   {
     name: 'search.playables',
     path: '/search/songs',
     screen: 'Search.Playables',
-    title: 'Search',
+    title: i18n.global.t('screens.search'),
   },
   {
     name: 'upload',
     path: '/upload',
     screen: 'Upload',
-    title: 'Upload Media',
+    title: i18n.global.t('screens.upload'),
     meta: {
       guard: canUploadFromThisDevice,
     },
@@ -94,7 +98,10 @@ export const routes = [
     name: 'settings',
     path: '/settings/:section?',
     screen: 'Settings',
-    title: 'Settings',
+    title: i18n.global.t('screens.settings'),
+    meta: {
+      guard: canAccessSettings,
+    },
   },
   {
     name: 'users.index',
@@ -108,7 +115,7 @@ export const routes = [
     name: 'youtube',
     path: '/youtube',
     screen: 'YouTube',
-    title: 'YouTube',
+    title: i18n.global.t('screens.youtube'),
   },
   {
     name: 'profile',
@@ -122,7 +129,7 @@ export const routes = [
     name: 'visualizer',
     path: 'visualizer',
     screen: 'Visualizer',
-    title: 'Visualizer',
+    title: i18n.global.t('screens.visualizer.title'),
   },
   {
     name: 'albums.show',
@@ -162,7 +169,7 @@ export const routes = [
     name: 'genres.index',
     path: '/genres',
     screen: 'Genres',
-    title: 'Genres',
+    title: i18n.global.t('screens.genres'),
   },
   {
     name: 'genres.show',
@@ -173,7 +180,7 @@ export const routes = [
     name: 'podcasts.index',
     path: '/podcasts',
     screen: 'Podcasts',
-    title: 'Podcasts',
+    title: i18n.global.t('screens.podcasts'),
   },
   {
     name: 'podcasts.show',
@@ -192,19 +199,19 @@ export const routes = [
     name: 'radio-stations.index',
     path: '/radio/stations',
     screen: 'Radio.Stations',
-    title: 'Radio Stations',
+    title: i18n.global.t('screens.radioStations'),
   },
   {
     name: 'visualizer',
     path: '/visualizer',
     screen: 'Visualizer',
-    title: 'Visualizer',
+    title: i18n.global.t('screens.visualizer.title'),
   },
   {
     name: 'songs.queue',
     path: '/songs/:id',
     screen: 'Queue',
-    title: 'Current Queue',
+    title: i18n.global.t('screens.currentQueue'),
     constraints: {
       id: UUID_REGEX,
     },
@@ -253,13 +260,13 @@ export const routes = [
     name: 'ai',
     path: '/ai',
     screen: 'AI',
-    title: 'AI Assistant',
+    title: i18n.global.t('ai.title'),
   },
   {
     name: 'media-browser',
     path: '/browse/:folder?',
     screen: 'MediaBrowser',
-    title: 'Media Browser',
+    title: i18n.global.t('sidebar.mediaBrowser'),
     constraints: {
       folder: UUID_REGEX,
     },

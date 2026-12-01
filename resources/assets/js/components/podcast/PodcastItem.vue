@@ -17,7 +17,7 @@
       <aside class="hidden md:block md:flex-[0_0_14rem] relative self-stretch">
         <img
           :src="podcast.image"
-          alt="Podcast image"
+          :alt="t('ui.altText.podcastImage')"
           class="cover-art absolute inset-0 w-full h-full object-cover"
           loading="lazy"
           decoding="async"
@@ -37,7 +37,7 @@
             <template v-if="lastPlayedAt">
               •
               <span class="last-played text-k-fg-50">
-                Last played
+                {{ t('podcasts.lastPlayed') }}
                 <time :datetime="podcast.last_played_at" :title="podcast.last_played_at">{{ lastPlayedAt }}</time>
               </span>
             </template>
@@ -51,6 +51,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DOMPurify from 'dompurify'
 import { formatTimeAgo, useIntersectionObserver } from '@vueuse/core'
 import { textToHsl } from '@/utils/formatters'
@@ -66,6 +67,7 @@ const { podcast } = defineProps<{ podcast: Podcast }>()
 const FavoriteButton = defineAsyncComponent(() => import('@/components/ui/FavoriteButton.vue'))
 const PodcastContextMenu = defineAsyncComponent(() => import('@/components/podcast/PodcastContextMenu.vue'))
 
+const { t } = useI18n()
 const { url } = useRouter()
 const gradientColor = computed(() => textToHsl(podcast.id))
 const { openContextMenu } = useContextMenu()

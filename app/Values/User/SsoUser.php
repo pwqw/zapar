@@ -11,21 +11,25 @@ final readonly class SsoUser
     private function __construct(
         public string $provider,
         public string $id,
-        public string $email,
+        public ?string $email,
         public string $name,
         public ?string $avatar,
+        public bool $emailVerified = true,
     ) {
         self::assertValidProvider($provider);
     }
 
     public static function fromSocialite(SocialiteUser $socialiteUser, string $provider): self
     {
+        $email = $socialiteUser->getEmail();
+
         return new self(
             provider: $provider,
             id: $socialiteUser->getId(),
-            email: $socialiteUser->getEmail(),
-            name: $socialiteUser->getName(),
+            email: $email,
+            name: self::nameFromSocialite($socialiteUser, $email),
             avatar: $socialiteUser->getAvatar(),
+            emailVerified: self::emailIsVerified($socialiteUser, $provider),
         );
     }
 
@@ -46,5 +50,4 @@ final readonly class SsoUser
     public static function assertValidProvider(string $provider): void
     {
         Assert::oneOf($provider, ['Google', 'OpenID Connect', 'Reverse Proxy']);
-    }
-}
+    }}

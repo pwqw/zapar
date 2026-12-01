@@ -21,7 +21,7 @@ class LoginController extends Controller
         try {
             $user = $this->passkeyService->verifyLogin($request->login_token, $request->credential());
         } catch (InvalidLoginTokenException) {
-            abort(Response::HTTP_UNAUTHORIZED, 'Invalid credentials');
+            abort(Response::HTTP_UNAUTHORIZED, __('app.invalid_credentials'));
         }
 
         return response()->json($this->auth->logUserIn($user)->toArray());

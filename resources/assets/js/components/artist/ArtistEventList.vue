@@ -6,19 +6,20 @@
 
     <template v-else-if="events.length">
       <p v-if="!nearby" class="mb-4 text-k-fg-70" data-testid="events-elsewhere">
-        No events near you. Showing events elsewhere.
+        {{ t('emptyStates.eventsElsewhere') }}
       </p>
       <ul class="space-y-4">
         <ArtistEventItem v-for="event in events" :key="event.id" :event />
       </ul>
     </template>
 
-    <p v-else data-testid="no-events">No upcoming events.</p>
+    <p v-else data-testid="no-events">{{ t('emptyStates.noUpcomingEvents') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { artistStore } from '@/stores/artistStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -26,6 +27,8 @@ import { defineAsyncComponent } from '@/utils/helpers'
 import ArtistEventSkeleton from '@/components/artist/ArtistEventSkeleton.vue'
 
 const props = defineProps<{ artist: Artist }>()
+
+const { t } = useI18n()
 
 const ArtistEventItem = defineAsyncComponent(() => import('@/components/artist/ArtistEventItem.vue'))
 

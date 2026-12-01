@@ -36,7 +36,7 @@
     <span class="extra">
       <button class="text-k-fg-50 hover:text-k-fg p-1" @click.stop="emit('open-context-menu', $event)">
         <Icon :icon="faEllipsis" />
-        <span class="sr-only">More actions</span>
+        <span class="sr-only">{{ t('ui.moreActions') }}</span>
       </button>
     </span>
   </article>
@@ -45,6 +45,7 @@
 <script lang="ts" setup>
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useBranding } from '@/composables/useBranding'
 import { useTableColumnVisibility } from '@/composables/useTableColumnVisibility'
 import { radioStationTableColumnConfig } from '@/config/tables'
@@ -59,6 +60,7 @@ const emit = defineEmits<{
   (e: 'open-context-menu', event: MouseEvent): void
 }>()
 
+const { t } = useI18n()
 const { cover: defaultCover } = useBranding()
 const { shouldShowColumn } = useTableColumnVisibility(radioStationTableColumnConfig)
 

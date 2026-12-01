@@ -1,7 +1,7 @@
 <template>
   <SidebarSection v-if="visibleItems.length">
     <template #header>
-      <SidebarSectionHeader>Manage</SidebarSectionHeader>
+      <SidebarSectionHeader>{{ $t('sidebar.manage') }}</SidebarSectionHeader>
     </template>
 
     <ul class="menu">
@@ -16,8 +16,8 @@
           <Icon :icon="item.busy ? faSpinner : item.icon" :spin="item.busy" fixed-width />
         </template>
         <template v-if="item.badgeLabel" #badge>{{ item.badgeLabel }}</template>
-        {{ item.label }}
-        <span aria-live="polite" class="sr-only">{{ item.busy ? 'in progress' : '' }}</span>
+        {{ $t(item.label) }}
+        <span aria-live="polite" class="sr-only">{{ item.busy ? $t('screens.uploadStatus.inProgress') : '' }}</span>
       </SidebarItem>
     </ul>
   </SidebarSection>
@@ -57,14 +57,14 @@ const { allowsUpload } = useUpload()
 const items = computed(() =>
   applyFilters<ManageSidebarItem[]>(Filter.MANAGE_SIDEBAR_ITEMS, [
     {
-      label: 'Settings',
+      label: 'sidebar.settings',
       icon: faTools,
       route: 'settings',
       screens: ['Settings'],
       visible: () => currentUserCan.manageSettings() || currentUserCan.manageUsers(),
     },
     {
-      label: 'Upload',
+      label: 'sidebar.upload',
       icon: faUpload,
       route: 'upload',
       screens: ['Upload'],

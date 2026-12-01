@@ -20,13 +20,6 @@ class UserServiceTest extends PlusTestCase
 {
     private UserService $service;
 
-    public function setUp(): void
-    {
-        parent::setUp();
-
-        $this->service = app(UserService::class);
-    }
-
     #[Test]
     public function createUserViaSsoProvider(): void
     {
@@ -52,13 +45,14 @@ class UserServiceTest extends PlusTestCase
         $this->assertDatabaseMissing(User::class, ['email' => 'bruce@iron.com']);
 
         $socialiteUser = Mockery::mock(SocialiteUser::class, [
+            'getRaw' => ['email_verified' => true],
             'getId' => '123',
             'getEmail' => 'bruce@iron.com',
             'getName' => 'Bruce Dickinson',
             'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
         ]);
 
-        $user = $this->service->createOrUpdateUserFromSso(SsoUser::fromSocialite($socialiteUser, 'Google'));
+        $user = $this->provisioner->createOrUpdate(SsoUser::fromSocialite($socialiteUser, 'Google'));
 
         $this->assertModelExists($user);
 
@@ -68,24 +62,6 @@ class UserServiceTest extends PlusTestCase
         self::assertSame('123', $user->sso_id);
         self::assertSame('https://lh3.googleusercontent.com/a/vatar', $user->avatar);
         self::assertSame(Role::default(), $user->role);
-    }
-
-    #[Test]
-    public function createUserFromSsoUsesConfiguredDefaultRole(): void
-    {
-        config(['koel.sso.default_role' => Role::GUEST]);
-        $service = app(UserService::class);
-
-        $socialiteUser = Mockery::mock(SocialiteUser::class, [
-            'getId' => '456',
-            'getEmail' => 'steve@iron.com',
-            'getName' => 'Steve Harris',
-            'getAvatar' => null,
-        ]);
-
-        $user = $service->createOrUpdateUserFromSso(SsoUser::fromSocialite($socialiteUser, 'Google'));
-
-        self::assertSame(Role::GUEST, $user->role);
     }
 
     #[Test]
@@ -99,13 +75,14 @@ class UserServiceTest extends PlusTestCase
         ]);
 
         $socialiteUser = Mockery::mock(SocialiteUser::class, [
+            'getRaw' => ['email_verified' => true],
             'getId' => '123',
             'getEmail' => 'steve@iron.com',
             'getName' => 'Steve Harris',
             'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
         ]);
 
-        $this->service->createOrUpdateUserFromSso(SsoUser::fromSocialite($socialiteUser, 'Google'));
+        $this->provisioner->createOrUpdate(SsoUser::fromSocialite($socialiteUser, 'Google'));
         $user->refresh();
 
         self::assertSame('Bruce Dickinson', $user->name); // Name should not be updated
@@ -123,13 +100,14 @@ class UserServiceTest extends PlusTestCase
         ]);
 
         $socialiteUser = Mockery::mock(SocialiteUser::class, [
+            'getRaw' => ['email_verified' => true],
             'getId' => '123',
             'getEmail' => 'bruce@iron.com',
             'getName' => 'Steve Harris',
             'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
         ]);
 
-        $this->service->createOrUpdateUserFromSso(SsoUser::fromSocialite($socialiteUser, 'Google'));
+        $this->provisioner->createOrUpdate(SsoUser::fromSocialite($socialiteUser, 'Google'));
         $user->refresh();
 
         self::assertSame('Bruce Dickinson', $user->name); // Name should not be updated
@@ -143,13 +121,14 @@ class UserServiceTest extends PlusTestCase
         $prospect = User::factory()->prospect()->createOne(['email' => 'bruce@iron.com']);
 
         $socialiteUser = Mockery::mock(SocialiteUser::class, [
+            'getRaw' => ['email_verified' => true],
             'getId' => '123',
             'getEmail' => 'bruce@iron.com',
             'getName' => 'Bruce Dickinson',
             'getAvatar' => null,
         ]);
 
-        $this->service->createOrUpdateUserFromSso(SsoUser::fromSocialite($socialiteUser, 'Google'));
+        $this->provisioner->createOrUpdate(SsoUser::fromSocialite($socialiteUser, 'Google'));
         $prospect->refresh();
 
         self::assertFalse($prospect->is_prospect);
@@ -163,16 +142,18 @@ class UserServiceTest extends PlusTestCase
         $user = create_user([
             'email' => 'bruce@iron.com',
             'avatar' => 'uploaded.webp',
+            'avatar_source' => User::AVATAR_SOURCE_MANUAL,
         ]);
 
         $socialiteUser = Mockery::mock(SocialiteUser::class, [
+            'getRaw' => ['email_verified' => true],
             'getId' => '123',
             'getEmail' => 'bruce@iron.com',
             'getName' => 'Bruce Dickinson',
             'getAvatar' => 'https://lh3.googleusercontent.com/a/vatar',
         ]);
 
-        $this->service->createOrUpdateUserFromSso(SsoUser::fromSocialite($socialiteUser, 'Google'));
+        $this->provisioner->createOrUpdate(SsoUser::fromSocialite($socialiteUser, 'Google'));
 
         self::assertSame('uploaded.webp', $user->refresh()->getRawOriginal('avatar'));
     }

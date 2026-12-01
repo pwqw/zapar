@@ -10,6 +10,7 @@ import { newTab } from '@/directives/newTab'
 import { RouterKey } from '@/config/symbols'
 import { registerServiceWorker } from '@/utils/serviceWorker'
 import Router from '@/router'
+import { i18n } from '@/i18n'
 import 'nouislider/distribute/nouislider.min.css'
 import '@/../css/app.pcss'
 import App from './App.vue'
@@ -17,6 +18,7 @@ import App from './App.vue'
 registerHooks()
 
 const app = createApp(App)
+  .use(i18n)
   .provide(RouterKey, new Router())
   .component('Icon', FontAwesomeIcon)
   .component('IconLayers', FontAwesomeLayers)

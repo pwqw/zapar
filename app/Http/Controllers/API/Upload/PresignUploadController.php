@@ -23,7 +23,7 @@ class PresignUploadController extends Controller
         abort_unless(
             $storage instanceof IssuesPresignedUploadUrls,
             Response::HTTP_NOT_IMPLEMENTED,
-            'This storage does not support presigned uploads.',
+            __('app.presigned_uploads_not_supported'),
         );
 
         return response()->json(
