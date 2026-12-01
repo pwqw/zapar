@@ -8,8 +8,9 @@ description: What FFmpeg enables in Koel, and how to install it and point Koel t
 streams just about any audio or video format, and powers countless media apps. Though not a
 requirement for Koel to function, it unlocks these features:
 
-* **Every format plays:** songs in formats browsers can't play, such as APE or WMA, are
-  [converted on the fly](./streaming#forced-transcoding).
+* **Unsupported formats:** songs in formats browsers can't play, such as APE or WMA, play when the
+  client requests a [transcode](./streaming#forced-transcoding); the web client does not do so by
+  default.
 * **Smaller streams:** [FLAC transcoding](./streaming#flac-transcoding), [transcoding on mobile](./streaming#transcoding-on-mobile),
   and lower bit rates for [Subsonic apps](./subsonic).
 * **Song previews:** 30-second clips for [embeds](./embedding) in Preview mode <PlusBadge />.

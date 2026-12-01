@@ -1135,12 +1135,12 @@
     {
       "index": 8,
       "counts": {
-        "paths": 61,
+        "paths": 66,
         "module": 14,
-        "central": 44,
+        "central": 49,
         "seam": 3
       },
-      "conflictSurface": 738,
+      "conflictSurface": 791,
       "deletedAtTip": 6,
       "seamsTouched": [
         "csp-registry",
@@ -1168,6 +1168,7 @@
           ".env.example",
           "app/Http/Controllers/API/FetchRadioStationStreamUrlController.php",
           "app/Http/Controllers/API/RadioStationNowPlayingController.php",
+          "app/Http/Controllers/PlayController.php",
           "app/Http/Controllers/StreamRadioController.php",
           "app/Http/Requests/API/Radio/Concerns/ValidatesRadioStationUrl.php",
           "app/Http/Resources/SongResource.php",
@@ -1189,7 +1190,10 @@
           "app/Services/Streamer/Adapters/PodcastStreamerAdapter.php",
           "config/csp.php",
           "database/migrations/2026_11_28_120000_add_stream_origins_to_radio_stations_table.php",
+          "docs/environment-variables.md",
+          "docs/usage/ffmpeg.md",
           "docs/usage/radio.md",
+          "docs/usage/streaming.md",
           "docs/zapar/feature-modules.md",
           "docs/zapar/features/03-streaming.md",
           "resources/assets/js/services/QueuePlaybackService.ts",
@@ -1203,6 +1207,7 @@
           "tests/Feature/Radio/RadioStationOriginTest.php",
           "tests/Feature/Radio/RemovedRadioProxyTest.php",
           "tests/Feature/RadioStationNowPlayingTest.php",
+          "tests/Feature/SongPlayTest.php",
           "tests/Feature/Support/RadioMediaSourcesCspTest.php",
           "tests/Integration/Services/RadioServiceTest.php",
           "tests/Unit/Services/Radio/IcyMetadataProbeTest.php",
@@ -1700,14 +1705,70 @@
           "resources/assets/js/components/auth/ResetPasswordForm.vue"
         ]
       }
+    },
+    {
+      "index": 18,
+      "counts": {
+        "paths": 37,
+        "module": 15,
+        "central": 22,
+        "seam": 0
+      },
+      "conflictSurface": 53,
+      "deletedAtTip": 0,
+      "seamsTouched": [],
+      "paths": {
+        "module": [
+          "app/Features/Auth/Exceptions/ConsentUnavailableException.php",
+          "app/Features/Auth/Exceptions/GoogleIdTokenException.php",
+          "app/Features/Auth/Http/AnonymousSessionRoutes.php",
+          "app/Features/Auth/Http/Controllers/GoogleMobileConsentController.php",
+          "app/Features/Auth/Http/Controllers/GoogleMobileLoginController.php",
+          "app/Features/Auth/Http/Requests/GoogleMobileConsentRequest.php",
+          "app/Features/Auth/Http/Requests/GoogleMobileLoginRequest.php",
+          "app/Features/Auth/Services/GoogleIdTokenVerifier.php",
+          "app/Features/Auth/Services/GoogleJwksProvider.php",
+          "app/Features/Auth/Services/GoogleMobileSsoService.php",
+          "app/Features/Auth/Values/GoogleTokenClaims.php",
+          "app/Features/Auth/guard/endpoints.json",
+          "app/Features/Auth/resources/lang/en/mobile.php",
+          "app/Features/Auth/resources/lang/es/mobile.php",
+          "app/Features/Auth/routes/api.php"
+        ],
+        "central": [
+          ".env.example",
+          "AGENTS.md",
+          "app/Helpers.php",
+          "app/Values/User/SsoUser.php",
+          "composer.json",
+          "composer.lock",
+          "config/services.php",
+          "docs/environment-variables.md",
+          "docs/zapar/README.md",
+          "docs/zapar/decisions.md",
+          "docs/zapar/deploy.md",
+          "docs/zapar/features/00-scaffolding.md",
+          "docs/zapar/features/01-platform.md",
+          "docs/zapar/features/13-google-mobile-sso.md",
+          "docs/zapar/mapping.md",
+          "docs/zapar/testing.md",
+          "docs/zapar/upstream-sync.md",
+          "docs/zapar/v2-refactor.md",
+          "docs/zapar/workflow.md",
+          "scripts/guards/baselines/fork-routes.json",
+          "scripts/guards/layer-manifest-guard.mjs",
+          "tests/Feature/GoogleMobileSsoTest.php"
+        ],
+        "seam": []
+      }
     }
   ],
   "totals": {
-    "paths": 1314,
-    "module": 325,
-    "central": 928,
+    "paths": 1356,
+    "module": 340,
+    "central": 955,
     "seam": 61,
-    "conflictSurface": 12479,
+    "conflictSurface": 12585,
     "deletedAtTip": 8
   }
 }

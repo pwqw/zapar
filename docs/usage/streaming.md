@@ -56,23 +56,26 @@ song upon scanning or uploading it, which typically takes a couple of seconds.
 
 ### FLAC Transcoding
 
-Since FLAC is [well-supported](https://caniuse.com/?search=flac) by modern browsers, Koel streams FLAC files as-is by
-default and maintains the lossless experience. You can also force transcoding FLAC as well by setting `TRANSCODE_FLAC`
-to `true` in the `.env` file.
+`/play/{songId}` always serves the stored file; `/play/{songId}/1` forces a transcode, which a client
+uses to request a lower bit rate. `TRANSCODE_FLAC` still governs FLAC transcoding for Subsonic
+requests that pass neither `maxBitRate` nor `format=raw`, and for `TRANSCODE_ON_SCAN`.
 
 ### Streaming Lossless When Supported
 
-Koel checks which lossless formats (FLAC, ALAC, WAV, AIFF) the device you're listening on can play. Files in those
-formats are streamed as-is, even if `TRANSCODE_FLAC` is on or the format would otherwise be transcoded. ALAC, for
-example, plays untouched in Safari but is transcoded in Chrome. You can turn this off from the [Preferences screen](./profile-preferences#preferences).
+The play URL includes the lossless formats (FLAC, ALAC, WAV, AIFF) the browser reports it can play.
+`/play/{songId}` serves the stored file as-is either way. Turning it off from the
+[Preferences screen](./profile-preferences#preferences) removes those hints; it does not change the
+bytes `/play/{songId}` returns.
 
-Subsonic clients can ask for the original file, in any format, by passing `format=raw` to the `stream` endpoint.
+Subsonic clients have their own path: `maxBitRate` requests a transcode, and `format=raw` asks for
+the original file in any format.
 
 ### Forced Transcoding
 
-For audio formats that aren't [widely supported by browsers](https://caniuse.com/?search=audio%20format),
-such as APE or WMA, Koel will always resort to transcoding. If you upload files in such formats, make sure
-[FFmpeg](./ffmpeg) is set up.
+`/play/{songId}` does not transcode by format, so a file in a format the browser cannot play, such as
+APE or WMA, may not play in the web interface: the web client does not request a transcode for those
+formats by default. A client can force one with `/play/{songId}/1` or Subsonic's `maxBitRate`. Make
+sure [FFmpeg](./ffmpeg) is set up for those requests.
 
 ### Transcoding on Mobile
 

@@ -4,7 +4,9 @@ import { createHarness } from '@/__tests__/TestHarness'
 import { radioStationStore } from '@/stores/radioStationStore'
 import { socketService } from '@/services/socketService'
 import { audioService } from '@/services/audioService'
-import { signedUrlService } from '@/services/volumeManager'
+import { signedUrlService } from '@/services/signedUrlService'
+import { playbackSpeedService } from '@/services/playbackSpeedService'
+import { volumeManager } from '@/services/volumeManager'
 import { playbackService } from '@/services/RadioPlaybackService'
 
 describe('playbackService', () => {

@@ -30,9 +30,6 @@ class PlayController extends Controller
 
         $this->authorize('access', $song);
 
-        // If force transcoding is enabled, use the user's transcoding quality preference.
-        // Otherwise, set this value to null. If the file does indeed need transcoding,
-        // the Streamer will use the config value from .env.
         $transcodeBitRate = $transcode
             ? (int) filter_var($user->preferences->transcodeQuality, FILTER_SANITIZE_NUMBER_INT)
             : null;
@@ -42,6 +39,7 @@ class PlayController extends Controller
             bitRate: $transcodeBitRate,
             startTime: (float) $request->time,
             clientLosslessFormats: $request->enums('lossless', NativelyPlayableLosslessFormat::class),
+            streamOriginal: !$transcode,
         )))->stream();
     }
 }

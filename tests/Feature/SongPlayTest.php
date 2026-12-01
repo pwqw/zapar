@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Responses\StreamedFileResponse;
 use App\Models\Song;
 use App\Services\Auth\TokenManager;
+use App\Services\Streamer\Adapters\LocalStreamerAdapter;
 use App\Services\Streamer\Adapters\TranscodingStreamerAdapter;
 use App\Values\CompositeToken;
 use App\Values\RequestedStreamingConfig;
@@ -143,6 +144,7 @@ class SongPlayTest extends TestCase
         $this
             ->get("play/{$song->id}?t=$token->audioToken")
             ->assertOk()
+            ->assertHeader('content-type', 'audio/mpeg')
             ->assertHeader('content-length', (string) filesize($path))
             ->assertHeader('accept-ranges', 'bytes');
     }
@@ -169,24 +171,27 @@ class SongPlayTest extends TestCase
     }
 
     #[Test]
-    public function transcoding(): void
+    public function servesTheStoredFlacAsIsWhenNoTranscodeIsAsked(): void
     {
         config(['koel.streaming.transcode_flac' => true]);
         $user = create_user();
 
         /** @var CompositeToken $token */
         $token = app(TokenManager::class)->createCompositeToken($user);
+        $path = test_path('songs/full-vorbis-comments.flac');
         $song = Song::factory()->createOne([
-            'path' => '/tmp/blank.flac',
+            'path' => $path,
             'mime_type' => 'audio/flac',
         ]);
 
-        $this
-            ->mock(TranscodingStreamerAdapter::class)
-            ->expects('stream')
-            ->andReturn(new StreamedFileResponse(test_path('songs/blank.mp3')));
+        $this->mock(TranscodingStreamerAdapter::class)->expects('stream')->never();
+        $this->mock(LocalStreamerAdapter::class)->expects('stream')->once()->andReturn(new StreamedFileResponse($path));
 
-        $this->get("play/{$song->id}?t=$token->audioToken")->assertOk();
+        $response = $this->get("play/{$song->id}?t=$token->audioToken");
+
+        $response->assertOk()->assertHeader('content-type', 'audio/flac')->assertHeader('accept-ranges', 'bytes');
+
+        self::assertSame(file_get_contents($path), $response->streamedContent());
 
         config(['koel.streaming.transcode_flac' => false]);
     }
