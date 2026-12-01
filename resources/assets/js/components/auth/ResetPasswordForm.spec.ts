@@ -1,4 +1,4 @@
- 'vue'
+import { defineComponent } from 'vue'
 import { screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
