@@ -90,6 +90,8 @@ const toggleRow = (
   props: { preference, label, name, ...options },
 })
 
+const makeUploadsPublicDisabled = computed(() => !currentUser.value.verified)
+
 const rows = computed(() =>
   applyFilters<PreferenceRow[]>(Filter.PREFERENCE_ROWS, [
     ...(isPlus.value && currentUserCan.uploadSongs()
