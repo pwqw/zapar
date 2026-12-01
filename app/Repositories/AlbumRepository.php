@@ -105,6 +105,11 @@ class AlbumRepository extends Repository implements ScoutableRepository
             ->find($id);
     }
 
+    public function hasPublicSongs(string $id): bool
+    {
+        return Album::query()->whereKey($id)->whereHasPublicSongs()->exists();
+    }
+
     public function getRecentlyAdded(int $count = 6, int $offset = 0, ?User $user = null): Collection
     {
         $user ??= $this->auth->user();

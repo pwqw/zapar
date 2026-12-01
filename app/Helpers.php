@@ -3,11 +3,13 @@
 use App\Facades\Hooks;
 use App\Facades\License;
 use App\Repositories\OrganizationRepository;
+use App\Seo\SeoHeadRenderer;
 use App\Services\BuildIdentifier;
 use App\Services\Image\ImageStorage;
 use App\Services\SettingService;
 use App\Values\Branding;
 use App\Values\HookHandle;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -383,4 +385,26 @@ function remove_action(HookHandle $handle): void
 function remove_filter(HookHandle $handle): void
 {
     Hooks::removeFilter($handle);
+}
+
+/**
+ * View bridge to the SEO head renderer: the title for the current request, or the given fallback.
+ */
+function seo_title(string $fallback): string
+{
+    /** @var SeoHeadRenderer $renderer */
+    $renderer = app(SeoHeadRenderer::class);
+
+    return $renderer->title(app(Request::class), $fallback);
+}
+
+/**
+ * View bridge to the SEO head renderer: the metadata tags for the current request.
+ */
+function seo_head(): string
+{
+    /** @var SeoHeadRenderer $renderer */
+    $renderer = app(SeoHeadRenderer::class);
+
+    return $renderer->head(app(Request::class));
 }
