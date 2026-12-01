@@ -53,6 +53,7 @@ const allowDownload = toRef(commonStore.state, 'allows_download')
 const { removeFromPlaylist } = usePlaylistContentManagement()
 const { fromPlayables } = useDownload()
 const { swReady, togglePlayablesOffline, isCached } = useOfflinePlayback()
+const { isAnonymous } = useAnonymousSession()
 
 const onlySongs = computed(() => getPlayableCollectionContentType(props.playables) === 'songs')
 const allowEdit = computed(() => onlySongs.value && currentUserCan.editSong(props.playables as Song[]))
@@ -64,6 +65,8 @@ const downloadable = computed(() => {
 
   return props.playables.length === 1 || commonStore.state.supports_batch_downloading
 })
+
+const canToggleOffline = computed(() => onlySongs.value && swReady.value && !isAnonymous.value)
 const allCached = computed(() => props.playables.every(playable => isCached(playable)))
 
 const canBeRemovedFromPlaylist = computed(() => {
