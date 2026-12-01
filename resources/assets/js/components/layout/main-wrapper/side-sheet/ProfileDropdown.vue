@@ -49,6 +49,7 @@ const { shouldNotifyNewVersion } = useNewVersionNotification()
 const { name: appName } = useBranding()
 const { t } = useI18n()
 const { openModal } = useModal()
+const { isAnonymous } = useAnonymousSession()
 
 const containerEl = ref<HTMLDivElement>()
 const open = ref(false)
@@ -56,6 +57,16 @@ const open = ref(false)
 const close = () => (open.value = false)
 
 const openAbout = () => openModal<'ABOUT_KOEL'>(AboutKoelModal)
+
+const buildProfileMenuItems = (): ContextMenuAction[] => [
+  { id: 'profile', label: () => t('sidebar.settings'), action: () => go(url('settings')) },
+  { id: 'logout', label: () => t('misc.logOut'), action: () => eventBus.emit('LOG_OUT') },
+  {
+    id: 'about',
+    label: () => (shouldNotifyNewVersion.value ? t('meta.newVersionAvailable') : t('meta.about', { app: appName })),
+    action: openAbout,
+  },
+]
 
 const items = computed(() =>
   applyFilters<ContextMenuAction[]>(

@@ -31,6 +31,7 @@ const { MenuItem, Separator, trigger } = useContextMenu()
 const { playCollection } = usePlayCollection()
 const { fromArtists } = useDownload()
 const allowDownload = toRef(commonStore.state, 'allows_download')
+const { isAnonymous } = useAnonymousSession()
 
 const allFavorite = computed(() => artists.value.every(artist => artist.favorite))
 const standardArtists = computed(() => artists.value.filter(artist => artistStore.isStandard(artist)))

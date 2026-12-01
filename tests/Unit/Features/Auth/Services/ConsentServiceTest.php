@@ -60,6 +60,18 @@ class ConsentServiceTest extends TestCase
     }
 
     #[Test]
+    public function doesNotDuplicateAFingerprintTheAccountAlreadyAccepted(): void
+    {
+        $user = create_user();
+        $this->service->recordAcceptance($user, ConsentSource::UPDATE);
+        $draft = $this->service->acceptAsDraft(ConsentSource::ANONYMOUS);
+
+        $this->service->transferDraft($user, $draft);
+
+        $this->assertRecords($user, ConsentSource::UPDATE);
+    }
+
+    #[Test]
     public function discardsADraftWhenTheFingerprintChanged(): void
     {
         $user = create_user();
