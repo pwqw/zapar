@@ -2,7 +2,13 @@ import { BasePlaybackService } from '@/services/BasePlaybackService'
 import { radioStationStore } from '@/stores/radioStationStore'
 import { use } from '@/utils/helpers'
 import { socketService } from '@/services/socketService'
-import { useBranding } from
+import { useBranding } from '@/composables/useBranding'
+
+const MEDIA_SESSION_ARTWORK_SIZES = [48, 64, 96, 128, 192, 256, 384, 512]
+
+/** Mirrors MediaError.MEDIA_ERR_DECODE and MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED, absent from some runtimes. */
+const MEDIA_ERROR_DECODE = 3
+const MEDIA_ERROR_SRC_NOT_SUPPORTED = 4
 
 export class RadioPlaybackService extends BasePlaybackService {
   private latestPlayRequest = 0
@@ -134,6 +140,67 @@ export class RadioPlaybackService extends BasePlaybackService {
     } else {
       await this.play(radioStationStore.current!)
     }
-  }}
+  }
+
+  private createAudioElement(): HTMLAudioElement {
+    const element = document.createElement('audio')
+
+    element.preload = 'none'
+    element.setAttribute('referrerpolicy', 'no-referrer')
+    element.setAttribute('x-webkit-airplay', 'allow')
+    element.addEventListener('stalled', () => this.onStalled())
+
+    return element
+  }
+
+  private onStalled() {
+    if (!this.media || this.media.paused) {
+      return
+    }
+
+    this.handleFailure('network')
+  }
+
+  private classifyMediaError(): RadioPlaybackErrorCode {
+    const code = this.media.error?.code
+
+    return code === MEDIA_ERROR_DECODE || code === MEDIA_ERROR_SRC_NOT_SUPPORTED ? 'unsupported-format' : 'network'
+  }
+
+  private handleFailure(errorCode: RadioPlaybackErrorCode) {
+    if (radioStationStore.current?.playback_state !== 'Playing') {
+      return
+    }
+
+    radioStationStore.reportPlaybackError(errorCode)
+    radioStationStore.stopPolling()
+
+    use(radioStationStore.current, station => {
+      station.playback_state = 'Stopped'
+      socketService.broadcast('SOCKET_STREAMABLE', station)
+    })
+
+    if (navigator.mediaSession) {
+      navigator.mediaSession.playbackState = 'none'
+    }
+
+    this.media.pause()
+    this.media.removeAttribute('src')
+    this.media.load()
+  }
+
+  private setNowPlayingMetadata(station: RadioStation) {
+    if (!navigator.mediaSession) {
+      return
+    }
+
+    const artwork = station.logo || useBranding().cover
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: station.name,
+      artwork: MEDIA_SESSION_ARTWORK_SIZES.map(size => ({ src: artwork, sizes: `${size}x${size}` })),
+    })
+  }
+}
 
 export const playbackService = new RadioPlaybackService()
