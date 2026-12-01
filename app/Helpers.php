@@ -157,6 +157,31 @@ function collect_sso_providers(): array
     return $providers;
 }
 
+function sso_google_configured(): bool
+{
+    if (!config('services.google.enabled')) {
+        return false;
+    }
+
+    $clientId = config('services.google.client_id');
+    $clientSecret = config('services.google.client_secret');
+    $redirect = config('services.google.redirect');
+
+    if (!is_string($clientId) || $clientId === '') {
+        return false;
+    }
+
+    if (!is_string($clientSecret) || $clientSecret === '') {
+        return false;
+    }
+
+    if (!is_string($redirect) || $redirect === '') {
+        return false;
+    }
+
+    return str_starts_with($redirect, '/') || filter_var($redirect, FILTER_VALIDATE_URL) !== false;
+}
+
 function get_mtime(string|SplFileInfo $path): int
 {
     $path = is_string($path) ? $path : $path->getPathname();
