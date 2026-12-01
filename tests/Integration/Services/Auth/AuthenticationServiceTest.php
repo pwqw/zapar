@@ -26,6 +26,21 @@ class AuthenticationServiceTest extends TestCase
     }
 
     #[Test]
+    public function firstLoginRecordsAccountAcceptance(): void
+    {
+        $user = create_user([
+            'password' => 'secret',
+            'invitation_accepted_at' => null,
+        ]);
+
+        self::assertNull($user->invitation_accepted_at);
+
+        $this->service->logUserIn($user);
+
+        self::assertNotNull($user->refresh()->invitation_accepted_at);
+    }
+
+    #[Test]
     public function tryResetPasswordUsingBroker(): void
     {
         Event::fake();

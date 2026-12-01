@@ -229,6 +229,21 @@ class UserServiceTest extends TestCase
     }
 
     #[Test]
+    public function updateProspectUserAllowsNameAndRole(): void
+    {
+        $prospect = create_user_prospect();
+
+        $updated = $this->service->updateUser($prospect, UserUpdateData::make(
+            name: 'Steve Harris',
+            email: $prospect->email,
+            role: Role::USER,
+        ));
+
+        self::assertSame('Steve Harris', $updated->name);
+        self::assertSame(Role::USER, $updated->role);
+    }
+
+    #[Test]
     public function updateProspectUserCredentialsIsNotAllowed(): void
     {
         $this->expectException(UserProspectUpdateDeniedException::class);

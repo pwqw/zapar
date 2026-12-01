@@ -51,6 +51,10 @@ const InviteUserForm = defineAsyncComponent(() => import('@/components/user/Invi
 
 const { openModal } = useModal()
 const { currentUser } = useAuthorization()
+const { t } = useI18n()
+
+const isAdmin = computed(() => currentUser.value.role === 'admin')
+const emptyState = computed(() => (isAdmin.value ? t('users.emptyState') : t('users.emptyStateScoped')))
 
 const allUsers = toRef(userStore.state, 'users')
 
