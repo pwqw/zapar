@@ -1,0 +1,67 @@
+{
+  "promoBanners": {
+    "tab": "Banners",
+    "title": "Banners",
+    "help": "Publicá un mensaje temporal en el modal Acerca de o en la barra inferior. Solo puede haber un banner activo por ubicación.",
+    "new": "Nuevo banner",
+    "edit": "Editar",
+    "delete": "Borrar",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "enabled": "Habilitado",
+    "disabled": "Deshabilitado",
+    "active": "Activo",
+    "status": "Estado",
+    "validity": "Vigencia",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Banner guardado.",
+    "deleted": "Banner borrado.",
+    "empty": "Todavía no hay banners.",
+    "deleteConfirm": "¿Borrar este banner?",
+    "close": "Cerrar aviso",
+    "openLink": "Ver más",
+    "qrAlt": "Código QR de {title}",
+    "preview": "Vista previa",
+    "onlyOneActive": "Se desactivó el banner anterior de esta ubicación.",
+    "removeImage": "Quitar imagen",
+    "placement": {
+      "label": "Dónde se muestra",
+      "about": "Acerca de",
+      "footer": "Barra inferior"
+    },
+    "audience": {
+      "all": "Todos",
+      "guests": "Visitantes",
+      "authenticated": "Autenticados"
+    },
+    "field": {
+      "title": "Título",
+      "body": "Mensaje",
+      "link": "Enlace",
+      "linkLabel": "Texto del enlace",
+      "image": "Imagen",
+      "qr": "Código QR",
+      "qrNone": "Sin código QR",
+      "qrGenerated": "Generar desde el enlace",
+      "qrUploaded": "Subir imagen",
+      "audience": "Público",
+      "from": "Desde",
+      "until": "Hasta",
+      "dismissible": "Se puede cerrar",
+      "enabled": "Activo"
+    },
+    "error": {
+      "required": "Este campo es obligatorio.",
+      "titleTooLong": "El título debe tener como máximo 120 caracteres.",
+      "bodyTooLong": "El mensaje debe tener como máximo 1000 caracteres.",
+      "labelTooLong": "El texto del enlace debe tener como máximo 60 caracteres.",
+      "link": "Usá http/https o una ruta interna.",
+      "dates": "“Hasta” no puede ser anterior a “Desde”.",
+      "qr": "Para generar el QR hace falta un enlace.",
+      "qrImage": "Subí una imagen de QR.",
+      "image": "La imagen no es válida.",
+      "save": "No se pudieron guardar los banners."
+    }
+  }
+}
