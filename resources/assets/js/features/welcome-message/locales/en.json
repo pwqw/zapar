@@ -1,0 +1,14 @@
+{
+  "welcomeMessage": {
+    "ariaLabel": "Welcome message",
+    "help": "Link to pages such as your privacy policy or terms by inserting their name in curly braces.",
+    "reference": "Available variables",
+    "errors": {
+      "name": "Variable names can only contain letters, numbers, underscores and hyphens.",
+      "url": "Enter a valid URL starting with http://, https:// or /.",
+      "duplicate": "This variable name is already in use.",
+      "load": "Couldn't load the welcome message.",
+      "save": "Couldn't save the welcome message. Try again."
+    }
+  }
+}
