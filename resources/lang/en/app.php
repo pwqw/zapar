@@ -76,6 +76,17 @@ return [
     'safe_url_not_valid' => 'The :attribute is not a valid URL.',
     'safe_url_unsafe_scheme' => 'The :attribute field contains an unsafe URL scheme.',
 
+    // Consent and legal
+    'consent_required' => 'Review and accept the terms of service and the privacy policy to keep using your account.',
+    'consent_accept_all_required' => 'Accept the terms of service and the privacy policy to create your account.',
+    'consent_links_missing' => 'Registration is unavailable until the legal links are configured.',
+    'consent_terms_link_invalid' => 'The terms link is not valid.',
+    'consent_privacy_link_invalid' => 'The privacy policy link is not valid.',
+    'legal_url_scheme' => 'This link uses an unsupported scheme. Use http or https.',
+    'legal_url_credentials' => 'Remove the username and password from the link.',
+    'legal_url_protocol_relative' => 'Links that start with // are not allowed. Use https:// or a single / for a path on this site.',
+    'legal_url_invalid' => 'Enter a valid http or https address, or a path on this site.',
+
     // Shell / errors / callbacks
     'remote_controller_title' => ':brand Remote Controller',
     'sso_callback_title' => 'SSO Callback | :brand',
