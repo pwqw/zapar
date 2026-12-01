@@ -35,6 +35,15 @@ class ConsentRepository
             ->exists();
     }
 
+    /** @return Collection<int, ConsentAcceptance> */
+    public function getLatestForUser(User $user): Collection
+    {
+        $acceptances = $this->getForUser($user);
+        $fingerprint = $acceptances->first()?->fingerprint;
+
+        return $fingerprint === null ? $acceptances : $acceptances->where('fingerprint', $fingerprint)->values();
+    }
+
     /** @return LengthAwarePaginator<int, ConsentAcceptance> */
     public function paginateAcceptances(?string $email, int $perPage = 20): LengthAwarePaginator
     {

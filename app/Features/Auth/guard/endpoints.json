@@ -1,0 +1,3 @@
+[
+  { "method": "POST", "path": "me/anonymous", "owner": "auth" }
+]
