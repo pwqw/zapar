@@ -41,6 +41,11 @@ const featureCatalogsByLocale = Object.entries(featureCatalogs).reduce<Record<st
   {},
 )
 
+const messages = {
+  en: deepMerge(en, featureCatalogsByLocale.en ?? {}) as typeof en,
+  es: deepMerge(es, featureCatalogsByLocale.es ?? {}) as typeof es,
+}
+
 const testI18n = createI18n({
   legacy: false,
   locale: 'en',
