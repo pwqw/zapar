@@ -3,6 +3,7 @@
 namespace App\Builders;
 
 use App\Builders\Concerns\CanScopeByUser;
+use App\Builders\Concerns\HasArtistShareability;
 use App\Facades\License;
 use App\Models\Artist;
 use App\Models\User;
@@ -19,6 +20,7 @@ use Webmozart\Assert\Assert;
 class ArtistBuilder extends FavoriteableBuilder
 {
     use CanScopeByUser;
+    use HasArtistShareability;
 
     public const array SORT_COLUMNS_NORMALIZE_MAP = [
         'name' => 'artists.name',

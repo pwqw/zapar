@@ -3,6 +3,7 @@
 namespace App\Builders;
 
 use App\Builders\Concerns\CanScopeByUser;
+use App\Builders\Concerns\ConstrainsPublicSongs;
 use App\Facades\License;
 use App\Models\Album;
 use App\Models\Artist;
@@ -19,6 +20,7 @@ use Webmozart\Assert\Assert;
 class AlbumBuilder extends FavoriteableBuilder
 {
     use CanScopeByUser;
+    use ConstrainsPublicSongs;
 
     public const array SORT_COLUMNS_NORMALIZE_MAP = [
         'name' => 'albums.name',
@@ -138,6 +140,18 @@ class AlbumBuilder extends FavoriteableBuilder
             'albums.id',
             $playedOnly ? 'inner' : 'left',
         )->addSelect(DB::raw('COALESCE(album_play_counts.play_count, 0) as play_count'));
+    }
+
+    public function whereHasPublicSongs(): self
+    {
+        return $this->whereHas('songs', self::publicSongConstraint(...));
+    }
+
+    public function withShareability(): self
+    {
+        return $this->withExists([
+            'songs as has_public_songs' => self::publicSongConstraint(...),
+        ]);
     }
 
     private function withLengthSubquery(): self

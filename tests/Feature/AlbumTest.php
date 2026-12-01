@@ -6,6 +6,7 @@ use App\Helpers\Ulid;
 use App\Http\Resources\AlbumResource;
 use App\Models\Album;
 use App\Models\Favorite;
+use App\Models\Song;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -97,6 +98,24 @@ class AlbumTest extends TestCase
     {
         $this->getAs('api/albums/'
         . Album::factory()->createOne()->id)->assertJsonStructure(AlbumResource::JSON_STRUCTURE);
+    }
+
+    #[Test]
+    public function showReportsAnAlbumWithPublicSongsAsShareable(): void
+    {
+        $album = Album::factory()->createOne();
+        Song::factory()->for($album)->public()->createOne();
+
+        $this->getAs("api/albums/{$album->id}")->assertJsonPath('is_shareable', true);
+    }
+
+    #[Test]
+    public function showReportsAnAlbumWithoutPublicSongsAsNotShareable(): void
+    {
+        $album = Album::factory()->createOne();
+        Song::factory()->for($album)->private()->createOne();
+
+        $this->getAs("api/albums/{$album->id}")->assertJsonPath('is_shareable', false);
     }
 
     #[Test]
