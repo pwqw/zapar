@@ -1,6 +1,8 @@
 import koelBirdLogo from '@/../img/logo.svg'
 import koelBirdCover from '@/../img/covers/default.svg'
-import koelFavicon from '@/i18n'
+import koelFavicon from '@/../img/favicon.ico'
+import koelIcon from '@/../img/icon.png'
+import { i18n } from '@/i18n'
 
 export const useBranding = () => {
   const favicon = window.KOEL.branding.favicon || window.KOEL.branding.logo || koelFavicon

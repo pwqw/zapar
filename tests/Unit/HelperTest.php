@@ -49,4 +49,30 @@ class HelperTest extends TestCase
         config(['app.url' => 'https://music.example.com/koel', 'koel.clean_urls.enabled' => true]);
 
         self::assertSame('https://music.example.com/koel/albums/123', client_url('albums/123'));
-    }}
+    }
+
+    #[Test]
+    public function readableTextColorPicksDarkTextOnLightBackgrounds(): void
+    {
+        self::assertSame('#111111', koel_readable_text_color('#ffffff'));
+        self::assertSame('#111111', koel_readable_text_color('#fff'));
+        self::assertSame('#111111', koel_readable_text_color('#f1661b'));
+    }
+
+    #[Test]
+    public function readableTextColorPicksLightTextOnDarkBackgrounds(): void
+    {
+        self::assertSame('#ffffff', koel_readable_text_color('#000000'));
+        self::assertSame('#ffffff', koel_readable_text_color('#000'));
+        self::assertSame('#ffffff', koel_readable_text_color('#0f766e'));
+    }
+
+    #[Test]
+    public function readableTextColorFallsBackToWhiteForUnsupportedValues(): void
+    {
+        self::assertSame('#ffffff', koel_readable_text_color('ffffff'));
+        self::assertSame('#ffffff', koel_readable_text_color('#fffff'));
+        self::assertSame('#ffffff', koel_readable_text_color('#ffffffff'));
+        self::assertSame('#ffffff', koel_readable_text_color(''));
+    }
+}
