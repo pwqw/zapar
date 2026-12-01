@@ -7,7 +7,8 @@
   </div>
 </template>
 
-<script lang="ts" setup> 'vue-i18n'
+<script lang="ts" setup> 'vue'
+import { useI18n } from 'vue-i18n'
 import { authService } from '@/services/authService'
 import { useBranding } from '@/composables/useHookSlot'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -26,6 +27,7 @@ const TwoFactorChallengeForm = defineAsyncComponent(
 defineEmits<{ (e: 'loggedIn'): void }>()
 
 const { toastWarning } = useMessageToaster()
+const { t } = useI18n()
 
 const showingForgotPasswordForm = ref(false)
 const twoFactorLoginToken = ref(window.KOEL.two_factor_login_token ?? '')

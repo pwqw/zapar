@@ -1,0 +1,24 @@
+{
+  "anonymous": {
+    "login": {
+      "keep_listening": "Keep listening as a guest"
+    },
+    "consent": {
+      "title": "Listen as a guest",
+      "body": "You can listen to public content without creating an account. Accept the terms and the privacy policy to continue.",
+      "legend": "Before you start listening",
+      "submit": "Start listening",
+      "starting": "Starting…"
+    },
+    "banner": {
+      "message": "You're listening without an account. Only public content is available.",
+      "create_account": "Create account"
+    },
+    "expired": "Your guest session expired. Start again or create an account.",
+    "error": {
+      "start": "We couldn't start the guest session. Try again.",
+      "forbidden": "Guest sessions can only play public content.",
+      "config": "We couldn't load the legal consent. Try again."
+    }
+  }
+}
