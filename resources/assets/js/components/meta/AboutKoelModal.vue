@@ -97,6 +97,8 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 const { t } = useI18n()
 const { name: appName, logo, hasCustomBranding } = useBranding()
 const { shouldNotifyNewVersion, currentVersion, latestVersion, latestVersionReleaseUrl } = useNewVersionNotification()
+
+const { isPlus, isForced, license } = useKoelPlus()
 const { currentUserCan } = usePolicies()
 const { openModal } = useModal()
 const { isVisible } = useUiSurfaces()
