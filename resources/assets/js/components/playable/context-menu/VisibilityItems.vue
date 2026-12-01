@@ -13,17 +13,17 @@ import { pluralize } from '@/utils/formatters'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
 import { playableStore } from '@/stores/playableStore'
 import { useContextMenu } from '@/composables/useContextMenu'
-import { useKoelPlus } from '@/composables/useKoelPlus'
 import { getHttpErrorMessage } from '@/composables/useErrorHandler'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { usePolicies } from '@/composables/usePolicies'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ playables: Playable[] }>()
 
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { toastPromise } = useMessageToaster()
 const { currentUserCan } = usePolicies()
-const { isPlus } = useKoelPlus()
+const { t } = useI18n()
 
 const songs = computed(() => props.playables as Song[])
 const onlySongs = computed(() => getPlayableCollectionContentType(props.playables) === 'songs')
@@ -31,8 +31,8 @@ const onlySongs = computed(() => getPlayableCollectionContentType(props.playable
 const makePublic = () =>
   trigger(() =>
     toastPromise(playableStore.publicizeSongs(songs.value), {
-      loading: 'Unmarking as private…',
-      success: `Unmarked ${pluralize(songs.value, 'song')} as private.`,
+      loading: t('menu.playable.unmarkingAsPrivate'),
+      success: t('misc.unmarkedAsPrivate', { item: pluralize(songs.value, 'song') }),
       error: getHttpErrorMessage,
     }),
   )
@@ -40,15 +40,15 @@ const makePublic = () =>
 const makePrivate = () =>
   trigger(() =>
     toastPromise(playableStore.privatizeSongs(songs.value), {
-      loading: 'Marking as private…',
-      success: `Marked ${pluralize(songs.value, 'song')} as private.`,
+      loading: t('menu.playable.markingAsPrivate'),
+      success: t('misc.markedAsPrivate', { item: pluralize(songs.value, 'song') }),
       warning: privatizedIds => {
         if (!privatizedIds.length) {
-          return 'Songs cannot be marked as private if they’re part of a collaborative playlist.'
+          return t('misc.cannotMarkAsPrivate')
         }
 
         if (privatizedIds.length < songs.value.length) {
-          return 'Some songs cannot be marked as private as they’re part of a collaborative playlist.'
+          return t('misc.someCannotMarkAsPrivate')
         }
       },
       error: getHttpErrorMessage,
@@ -56,7 +56,7 @@ const makePrivate = () =>
   )
 
 const visibilityActions = computed(() => {
-  if (!onlySongs.value || !currentUserCan.editSong(songs.value) || !isPlus.value) {
+  if (!onlySongs.value || !currentUserCan.canPublishSong(songs.value)) {
     return []
   }
 
@@ -64,13 +64,13 @@ const visibilityActions = computed(() => {
 
   if (visibilities.length === 2) {
     return [
-      { label: 'Unmark as Private', handler: makePublic },
-      { label: 'Mark as Private', handler: makePrivate },
+      { label: t('menu.playable.unmarkAsPrivate'), handler: makePublic },
+      { label: t('menu.playable.markAsPrivate'), handler: makePrivate },
     ]
   }
 
   return visibilities[0] === 'public'
-    ? [{ label: 'Mark as Private', handler: makePrivate }]
-    : [{ label: 'Unmark as Private', handler: makePublic }]
+    ? [{ label: t('menu.playable.markAsPrivate'), handler: makePrivate }]
+    : [{ label: t('menu.playable.unmarkAsPrivate'), handler: makePublic }]
 })
 </script>

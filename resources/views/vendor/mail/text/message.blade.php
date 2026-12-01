@@ -23,7 +23,7 @@
     {{-- Footer --}}
     <x-slot:footer>
         <x-mail::footer>
-            © {{ date('Y') }} {{ $branding?->name ?? config('app.name') }}. @lang('All rights reserved.')
+            © {{ date('Y') }} {{ $branding?->name ?? config('app.name') }}. @lang('app.all_rights_reserved')
         </x-mail::footer>
     </x-slot:footer>
 </x-mail::layout>

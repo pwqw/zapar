@@ -1,8 +1,14 @@
 <template>
-  <span>{{ appName }} {{ version }} is available.</span>
-  <a :href="releaseUrl" class="text-k-fg-70 hover:text-k-fg" rel="noopener" target="_blank">See what's new</a>
+  <span>{{ t('meta.appVersionAvailable', { appName, version }) }}</span>
+  <a v-if="releaseUrl" :href="releaseUrl" class="text-k-fg-70 hover:text-k-fg" rel="noopener" target="_blank">
+    {{ t('meta.seeWhatsNew') }}
+  </a>
 </template>
 
 <script lang="ts" setup>
-defineProps<{ appName: string; version: string; releaseUrl: string }>()
+import { useI18n } from 'vue-i18n'
+
+defineProps<{ appName: string; version: string; releaseUrl?: string }>()
+
+const { t } = useI18n()
 </script>

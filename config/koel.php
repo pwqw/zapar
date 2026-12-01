@@ -213,6 +213,8 @@ return [
 
     'radio' => [
         'enabled' => env('RADIO_ENABLED', true),
+        'metadata_timeout' => max((int) env('RADIO_METADATA_TIMEOUT', 5), 1),
+        'metadata_cache_ttl' => max((int) env('RADIO_METADATA_CACHE_TTL', 15), 1),
     ],
 
     'lyrics' => [
@@ -263,5 +265,7 @@ return [
         'sponsor_github_url' => 'https://github.com/users/phanan/sponsorship',
         'sponsor_open_collective_url' => 'https://opencollective.com/koel',
         'demo' => env('KOEL_DEMO', false),
+        'allow_anonymous' => (bool) env('KOEL_ALLOW_ANONYMOUS', false),
+        'anonymous_session_lifetime' => (int) env('KOEL_ANONYMOUS_SESSION_LIFETIME', 48),
     ],
 ];

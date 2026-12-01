@@ -13,6 +13,7 @@ use Illuminate\Validation\Rules\Password;
  * @property-read string $password
  * @property-read string $name
  * @property-read string $email
+ * @property-read ?bool $verified
  */
 class UserUpdateRequest extends Request
 {
@@ -29,6 +30,7 @@ class UserUpdateRequest extends Request
             'email' => [Rule::required(), Rule::email(), Rule::unique('users', 'email')->ignore($target->id)],
             'password' => [Rule::sometimes(), Password::defaults()],
             'role' => $this->roleRule(),
+            'verified' => [Rule::boolean()],
         ];
     }
 
@@ -39,6 +41,7 @@ class UserUpdateRequest extends Request
             email: $this->email,
             plainTextPassword: $this->password,
             role: $this->enum('role', Role::class),
+            verified: $this->has('verified') ? $this->boolean('verified') : null,
         );
     }
 }

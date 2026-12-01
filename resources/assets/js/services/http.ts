@@ -7,8 +7,6 @@ import { announceIfBuildChanged } from '@/utils/deployment'
 
 export { HTTPError }
 
-export type HttpErrorBody = Partial<ServerValidationError>
-
 export const isHttpError = (error: unknown): error is HTTPError<HttpErrorBody> => error instanceof HTTPError
 
 export const getHttpErrorBody = (error: HTTPError<HttpErrorBody>) =>
@@ -58,7 +56,22 @@ class Http {
             this.silent || this.hideLoadingIndicator()
             this.silent = false
 
+            if (
+              isHttpError(error) &&
+              error.response.status === 403 &&
+              getHttpErrorBody(error)?.code === 'consent_required'
+            ) {
+              eventBus.emit('CONSENT_REQUIRED')
+            }
+
             if (isHttpError(error) && error.response.status === 401) {
+              if (getHttpErrorBody(error)?.code === 'anonymous_session_expired') {
+                authService.destroy()
+                authService.setAnonymousSessionExpiredNotice()
+                eventBus.emit('ANONYMOUS_SESSION_EXPIRED')
+                return error
+              }
+
               const method = (error.request?.method || '').toLowerCase()
 
               let url = ''

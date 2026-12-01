@@ -1,0 +1,13 @@
+{
+  "description": "Risky migration up() operations that already exist on the upstream mainline this branch is based on. Each entry predates the guard and is not introduced by this feature branch. Remove an entry once the migration is part of the deployed main branch so future edits are guarded again.",
+  "acknowledged": {
+    "database/migrations/2025_06_03_121538_modify_playlist-user_relationship.php": "Upstream Koel migration, already shipped before the guard existed.",
+    "database/migrations/2025_09_23_025435_migrate_admins.php": "Upstream Koel migration, already shipped before the guard existed; this branch only bypasses the new soft-delete scope while it runs.",
+    "database/migrations/2025_06_16_141017_create_organizations_table.php": "Upstream Koel migration, already shipped before the guard existed.",
+    "database/migrations/2026_05_30_173004_encrypt_subsonic_api_key.php": "Upstream Koel migration, already shipped before the guard existed.",
+    "database/migrations/2026_06_11_171617_make_users_password_nullable.php": "Upstream Koel migration, already shipped before the guard existed.",
+    "database/migrations/2026_09_24_171015_make_organization_slug_optional.php": "Upstream Koel migration, already shipped before the guard existed.",
+    "database/migrations/2026_09_27_100000_scope_settings_to_organizations.php": "Upstream Koel migration, already shipped before the guard existed.",
+    "database/migrations/2026_10_29_232429_make_embeddable_id_nullable_on_embeds_table.php": "Upstream Koel migration, already shipped before the guard existed."
+  }
+}

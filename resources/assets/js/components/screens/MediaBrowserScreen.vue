@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :disabled="loading">
-        Media Browser
+        {{ t('ui.tooltips.mediaBrowserTitle') }}
 
         <template #meta>
           <div class="flex items-center gap-2 mt-2">
             <Breadcrumbs ref="breadcrumbs" :current="currentFolder" :ancestors class="flex-1" />
             <Btn size="small" variant="ghost" @click.prevent="refresh">
               <Icon :icon="faRotateRight" />
-              <span class="sr-only">Reload</span>
+              <span class="sr-only">{{ t('misc.reload') }}</span>
             </Btn>
           </div>
         </template>
@@ -17,7 +17,7 @@
     </template>
 
     <ScreenEmptyState v-if="libraryEmpty">
-      No files found.
+      {{ t('screens.noFilesFound') }}
       <EmptyLibraryHint />
     </ScreenEmptyState>
 
@@ -34,14 +34,14 @@
 
       <template v-if="shouldShowSkeleton">
         <ScreenHeaderSpace />
-        <MediaListViewSkeleton role="status" aria-busy="true" aria-label="Loading" />
+        <MediaListViewSkeleton role="status" aria-busy="true" :aria-label="t('misc.loading')" />
       </template>
 
       <ScreenEmptyState v-if="noContent">
         <template #icon>
           <Icon :icon="faFolderOpen" class="text-k-fg" />
         </template>
-        This folder is empty.
+        {{ t('ui.tooltips.folderEmpty') }}
       </ScreenEmptyState>
     </div>
   </ScreenBase>
@@ -51,6 +51,7 @@
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { faFolderOpen } from '@fortawesome/free-regular-svg-icons'
 import { computed, nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { commonStore } from '@/stores/commonStore'
 import { useRouter } from '@/composables/useRouter'
 import { mediaBrowser } from '@/services/mediaBrowser'
@@ -67,6 +68,7 @@ import ScreenHeaderSpace from '@/components/ui/ScreenHeaderSpace.vue'
 import Btn from '@/components/ui/form/Btn.vue'
 import EmptyLibraryHint from '@/components/ui/EmptyLibraryHint.vue'
 
+const { t } = useI18n()
 const { onRouteChanged, getRouteParam, onScreenActivated, go, url } = useRouter()
 
 const libraryEmpty = computed(() => commonStore.state.song_length === 0)

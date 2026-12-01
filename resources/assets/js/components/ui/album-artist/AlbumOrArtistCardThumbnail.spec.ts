@@ -34,7 +34,7 @@ describe('albumOrArtistCardThumbnail.vue', () => {
     const album = h.factory('album').make({ name: 'Master of Puppets' })
     h.render(Component, { props: { entity: album } })
 
-    screen.getByRole('button', { name: 'Play all songs in the album Master of Puppets' })
+    screen.getByRole('button', { name: 'Play all songs in "Master of Puppets"' })
   })
 
   it('renders the play button with the correct aria label for artists', () => {

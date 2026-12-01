@@ -30,7 +30,7 @@
         @click.prevent="removeRule"
       >
         <Icon :icon="faMinus" />
-        <span class="sr-only">Remove this rule</span>
+        <span class="sr-only">{{ $t('ui.tooltips.removeRule') }}</span>
       </Btn>
     </div>
   </FormRow>

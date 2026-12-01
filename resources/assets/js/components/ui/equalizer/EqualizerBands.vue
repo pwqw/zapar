@@ -7,7 +7,7 @@
       @commit="emit('commit')"
       @update:model-value="onPreampChange"
     >
-      Preamp
+      {{ t('ui.equalizer.preamp') }}
     </EqualizerBand>
 
     <span class="text-sm h-[100px] w-[20px] flex flex-col justify-between items-center opacity-50">
@@ -42,6 +42,7 @@ import { audioService } from '@/services/audioService'
 
 import EqualizerBand from '@/components/ui/equalizer/EqualizerBand.vue'
 import EqualizerCurve from '@/components/ui/equalizer/EqualizerCurve.vue'
+import { useI18n } from 'vue-i18n'
 
 defineProps<{ bands: Band[] }>()
 
@@ -49,6 +50,7 @@ const emit = defineEmits<{
   (e: 'user-change'): void
   (e: 'commit'): void
 }>()
+const { t } = useI18n()
 
 const preampGain = ref(audioService.preamp)
 const preampBandEl = ref<InstanceType<typeof EqualizerBand>>()

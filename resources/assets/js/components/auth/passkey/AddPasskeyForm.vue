@@ -1,27 +1,33 @@
 <template>
   <form name="add-passkey" class="md:w-[480px] min-w-full" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Add a Passkey</h1>
+      <h1>{{ t('auth.addPasskey') }}</h1>
     </header>
 
     <main class="space-y-5">
       <FormRow>
-        <template #label>Passkey name</template>
-        <TextInput v-model="data.name" v-koel-focus name="name" placeholder="MacBook, YubiKey…" required />
+        <template #label>{{ t('auth.passkeyName') }}</template>
+        <TextInput
+          v-model="data.name"
+          v-koel-focus
+          name="name"
+          :placeholder="t('auth.passkeyNamePlaceholder')"
+          required
+        />
       </FormRow>
 
       <template v-if="confirmsWithPassword">
         <FormRow>
-          <template #label>Your password</template>
+          <template #label>{{ t('auth.yourPassword') }}</template>
           <PasswordField v-model="data.password" name="password" required />
         </FormRow>
 
         <TwoFactorChallengeInput v-if="currentUser.two_factor" v-model="data.code">
           <template #totp-label>
-            <span class="text-k-fg">Code from your authenticator app</span>
+            <span class="text-k-fg">{{ t('auth.codeFromAuthenticator') }}</span>
           </template>
           <template #recovery-label>
-            <span class="text-k-fg">Recovery code</span>
+            <span class="text-k-fg">{{ t('auth.recoveryCode') }}</span>
           </template>
         </TwoFactorChallengeInput>
 
@@ -31,32 +37,33 @@
           type="button"
           @click.prevent="confirmsWithPasskey = true"
         >
-          Use a passkey instead
+          {{ t('auth.usePasskeyInstead') }}
         </button>
       </template>
 
       <p v-if="confirmsWithPasskey" class="text-[.95rem] text-k-fg-70" data-testid="confirm-with-passkey-note">
-        You'll confirm it's you with one of your passkeys first.
+        {{ t('auth.confirmWithPasskeyNote') }}
         <button
           v-if="canUsePassword"
           class="text-k-highlight hover:text-k-fg"
           type="button"
           @click.prevent="confirmsWithPasskey = false"
         >
-          Use your password instead
+          {{ t('auth.usePasswordInstead') }}
         </button>
       </p>
     </main>
 
     <footer>
-      <Btn type="submit">Add</Btn>
-      <Btn type="button" variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn type="submit">{{ t('ui.buttons.add') }}</Btn>
+      <Btn type="button" variant="neutral" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   isPasskeyAddressRejected,
   isPasskeyAlreadyOnDevice,
@@ -85,6 +92,8 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 const currentUser = userStore.current
 const canUsePassword = currentUser.sso_provider !== 'Reverse Proxy' && currentUser.has_password
 
+const { t } = useI18n()
+
 const confirmsWithPasskey = ref(props.hasPasskeys)
 const confirmsWithPassword = computed(() => !confirmsWithPasskey.value && canUsePassword)
 
@@ -109,7 +118,7 @@ const { data, handleSubmit, maybeClose } = useForm<{ name: string; password: str
   onSuccess: (passkey: Passkey) => {
     eventBus.emit('PASSKEY_ADDED', passkey)
     close()
-    toastSuccess('Passkey added.')
+    toastSuccess(t('auth.passkeyAdded'))
   },
   onError: (error: unknown) => {
     if (isPasskeyPromptDismissed(error)) {
@@ -129,6 +138,6 @@ const { data, handleSubmit, maybeClose } = useForm<{ name: string; password: str
     handleHttpError(error)
   },
   onClose: close,
-  discardConfirmation: 'Discard this passkey?',
+  discardConfirmation: t('auth.discardPasskey'),
 })
 </script>

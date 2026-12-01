@@ -101,6 +101,10 @@ class SongBuilder extends FavoriteableBuilder
     public function accessible(): self
     {
         if (License::isCommunity()) {
+            if ($this->user?->isAnonymous()) {
+                return $this->where('songs.is_public', true);
+            }
+
             // In the Community Edition, all songs are accessible by all users.
             return $this;
         }

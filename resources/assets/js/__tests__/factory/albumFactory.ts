@@ -13,6 +13,7 @@ export default (): Album => {
     mbid: faker.string.uuid(),
     year: faker.date.past().getFullYear(),
     is_external: false,
+    is_shareable: true,
     favorite: faker.datatype.boolean(),
     rating: faker.number.int({ min: 0, max: 5 }),
     length: faker.number.int({ min: 60, max: 7200 }),

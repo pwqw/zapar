@@ -31,7 +31,7 @@ final readonly class UserCreateData implements Arrayable
     {
         return new self(
             name: $ssoUser->name,
-            email: $ssoUser->email,
+            email: $ssoUser->emailOrFail(),
             plainTextPassword: null,
             role: $role ?? Role::default(),
             avatar: $ssoUser->avatar,

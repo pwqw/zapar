@@ -14,7 +14,7 @@ class ValidSmartPlaylistRulePayload implements ValidationRule
         $passes = (bool) rescue(static fn () => SmartPlaylistRuleGroupCollection::create(Arr::wrap($value)));
 
         if (!$passes) {
-            $fail('Invalid smart playlist rules');
+            $fail(__('app.invalid_smart_playlist_rules'));
         }
     }
 }

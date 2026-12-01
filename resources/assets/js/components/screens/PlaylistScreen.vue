@@ -17,7 +17,7 @@
           <CollaboratorsBadge v-if="collaborators.length" :collaborators />
           <span>{{ pluralize(filteredPlayables, 'item') }}</span>
           <span v-if="showsFirstSmartPlaylistMatchesOnly" data-testid="smart-playlist-limit-notice">
-            First {{ SMART_PLAYLIST_MATCH_LIMIT }} matches
+            {{ $t('playlists.smartPlaylistLimitNotice', { limit: SMART_PLAYLIST_MATCH_LIMIT }) }}
           </span>
           <span>{{ duration }}</span>
         </template>
@@ -29,17 +29,18 @@
             @play-all="playAll"
             @play-selected="playSelected"
           >
+            <HookSlot name="resource.detail.actions" :context="{ resource: playlist, resourceType: 'playlist' }" />
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ $t('misc.moreActions') }}</span>
             </Btn>
           </PlayableListControls>
         </template>
       </ScreenHeader>
-      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     <template v-else>
       <PlayableList
         v-if="filteredPlayables.length"
@@ -58,14 +59,17 @@
 
         <template v-if="playlist?.is_smart">
           <p>
-            No songs match the playlist's
-            <LinkButton class="inline" variant="highlight" @click.prevent="editPlaylist">criteria</LinkButton>.
+            {{ $t('emptyStates.playlistEmpty') }}
+            <LinkButton class="inline" variant="highlight" @click.prevent="editPlaylist">{{
+              $t('playlists.criteria')
+            }}</LinkButton
+            >.
           </p>
         </template>
         <template v-else>
-          The playlist is currently empty.
+          {{ $t('playlists.emptyMessage') }}
           <span class="block secondary">
-            Drag content into its name in the sidebar or use the &quot;Add To…&quot; button to fill it up.
+            {{ $t('playlists.emptyHint') }}
           </span>
         </template>
       </ScreenEmptyState>
@@ -102,6 +106,7 @@ import ScreenHeaderSkeleton from '@/components/ui/ScreenHeaderSkeleton.vue'
 import PlayableListSkeleton from '@/components/playable/playable-list/PlayableListSkeleton.vue'
 import Btn from '@/components/ui/form/Btn.vue'
 import LinkButton from '@/components/ui/form/LinkButton.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const ContextMenu = defineAsyncComponent(() => import('@/components/playlist/PlaylistContextMenu.vue'))
 const EditPlaylistForm = defineAsyncComponent(() => import('@/components/playlist/EditPlaylistForm.vue'))

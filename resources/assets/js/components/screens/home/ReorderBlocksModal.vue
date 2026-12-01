@@ -7,7 +7,7 @@
     @keydown.esc="close"
   >
     <header>
-      <h1>Reorder Home Blocks</h1>
+      <h1>{{ t('screens.reorderHomeBlocksTitle') }}</h1>
     </header>
 
     <main class="space-y-1">
@@ -28,7 +28,7 @@
     </main>
 
     <footer>
-      <Btn variant="neutral" @click.prevent="close">Close</Btn>
+      <Btn variant="neutral" @click.prevent="close">{{ t('ui.buttons.close') }}</Btn>
     </footer>
   </div>
 </template>
@@ -37,6 +37,7 @@
 import { isEqual } from 'lodash-es'
 import { GripVerticalIcon } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { preferenceStore } from '@/stores/preferenceStore'
 
 import Btn from '@/components/ui/form/Btn.vue'
@@ -47,6 +48,8 @@ interface BlockSummary {
 }
 
 const props = defineProps<{ blocks: BlockSummary[] }>()
+
+const { t } = useI18n()
 
 const emit = defineEmits<{ (e: 'close'): void }>()
 

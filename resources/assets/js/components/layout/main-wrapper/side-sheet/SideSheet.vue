@@ -43,7 +43,7 @@
           class="px-6 py-8"
           role="status"
           aria-busy="true"
-          aria-label="Loading"
+          :aria-label="$t('ui.loading')"
         />
       </SideSheetPanelLazyWrapper>
 
@@ -60,7 +60,7 @@
           class="px-6 py-8"
           role="status"
           aria-busy="true"
-          aria-label="Loading"
+          :aria-label="$t('ui.loading')"
         />
       </SideSheetPanelLazyWrapper>
 

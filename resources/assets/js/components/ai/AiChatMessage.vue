@@ -9,7 +9,7 @@
       <button v-if="message.role === 'assistant' && !message.error" class="copy-btn" type="button" @click="copy">
         <ClipboardCheckIcon v-if="copied" class="size-4" />
         <CopyIcon v-else class="size-4" />
-        <span class="sr-only">Copy to clipboard</span>
+        <span class="sr-only">{{ t('ai.copyToClipboard') }}</span>
       </button>
     </div>
     <UserAvatar v-if="message.role === 'user'" :user class="size-8 shrink-0" />
@@ -20,6 +20,7 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { CopyIcon, ClipboardCheckIcon } from 'lucide-vue-next'
 import { copyText } from '@/utils/helpers'
 
@@ -29,6 +30,8 @@ const props = defineProps<{
   message: AiChatMessage
   user: Pick<User, 'name' | 'avatar'>
 }>()
+
+const { t } = useI18n()
 
 const renderedHtml = computed(() => DOMPurify.sanitize(marked.parse(props.message.content) as string))
 

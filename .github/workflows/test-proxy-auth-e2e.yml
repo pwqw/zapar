@@ -2,19 +2,6 @@ name: Proxy Auth E2E
 
 on:
   pull_request:
-    branches:
-      - master
-    paths:
-      - app/Services/Auth/ProxyAuthService.php
-      - app/Values/User/SsoUser.php
-      - app/Exceptions/ProxyAuth*.php
-      - app/Http/Controllers/IndexController.php
-      - config/koel.php
-      - tests/Feature/KoelPlus/ProxyAuthTest.php
-      - .github/workflows/test-proxy-auth-e2e.yml
-  push:
-    branches:
-      - master
     paths:
       - app/Services/Auth/ProxyAuthService.php
       - app/Values/User/SsoUser.php
@@ -26,8 +13,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.run_id || github.ref }}
-  cancel-in-progress: true
+  group: test-proxy-auth-e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

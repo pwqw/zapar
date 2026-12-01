@@ -16,10 +16,12 @@
       <a
         :href="url('genres.show', { id: genre.id })"
         :style="{ '--genre-color': genreColor }"
-        :title="genre.name || 'No Genre'"
+        :title="genre.name || $t('emptyStates.noGenre')"
         class="inline-flex max-w-full items-baseline gap-2 rounded-full whitespace-nowrap text-k-fg-90 hover:text-k-fg transition-colors"
       >
-        <span :class="genre.name || 'italic'" class="truncate">{{ genre.name || 'No Genre' }}</span>
+        <span :class="genre.name || 'italic'" class="truncate">
+          {{ genre.name || $t('emptyStates.noGenre') }}
+        </span>
         <span class="count shrink-0 text-k-fg-50 tabular-nums">{{ genre.song_count.toLocaleString() }}</span>
       </a>
     </WithGradientBorder>

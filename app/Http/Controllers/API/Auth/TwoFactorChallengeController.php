@@ -20,7 +20,7 @@ class TwoFactorChallengeController extends Controller
         try {
             $compositeToken = $this->auth->loginViaTwoFactorChallenge($request->login_token, $request->code);
         } catch (InvalidLoginTokenException|InvalidCredentialsException) {
-            abort(Response::HTTP_UNAUTHORIZED, 'Invalid credentials');
+            abort(Response::HTTP_UNAUTHORIZED, __('app.invalid_credentials'));
         }
 
         return response()->json($compositeToken->toArray());

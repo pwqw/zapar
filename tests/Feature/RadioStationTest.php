@@ -48,7 +48,7 @@ class RadioStationTest extends TestCase
     #[Test]
     public function create(): void
     {
-        $user = create_user();
+        $user = create_user(['verified' => true]);
 
         $ulid = Ulid::freeze();
 
@@ -111,6 +111,7 @@ class RadioStationTest extends TestCase
     public function updateWithNewLogo(): void
     {
         $station = RadioStation::factory()->createOne();
+        $station->user->update(['verified' => true]);
 
         $ulid = Ulid::freeze();
 
@@ -135,6 +136,7 @@ class RadioStationTest extends TestCase
     public function updateRemovingLogo(): void
     {
         $station = RadioStation::factory()->createOne();
+        $station->user->update(['verified' => true]);
 
         $this
             ->putAs(

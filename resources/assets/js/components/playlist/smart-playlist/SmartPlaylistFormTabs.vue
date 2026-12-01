@@ -7,7 +7,7 @@
         :aria-controls="detailsPanelId"
         @click="activateTab('details')"
       >
-        Details
+        {{ t('smartPlaylists.details') }}
       </TabButton>
       <TabButton
         :id="rulesTabId"
@@ -15,7 +15,7 @@
         :aria-controls="rulesPanelId"
         @click="activateTab('rules')"
       >
-        Rules
+        {{ t('smartPlaylists.rules') }}
       </TabButton>
     </TabList>
 
@@ -47,7 +47,7 @@
           />
           <Btn size="small" variant="success" class="btn-add-group" uppercase @click.prevent="addGroup">
             <Icon :icon="faPlus" />
-            Group
+            {{ t('smartPlaylists.group') }}
           </Btn>
         </div>
       </TabPanel>
@@ -59,6 +59,7 @@
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useId } from 'vue'
 import { useSmartPlaylistForm } from '@/composables/useSmartPlaylistForm'
+import { useI18n } from 'vue-i18n'
 
 import TabButton from '@/components/ui/tabs/TabButton.vue'
 import TabList from '@/components/ui/tabs/TabList.vue'
@@ -67,6 +68,7 @@ import TabPanelContainer from '@/components/ui/tabs/TabPanelContainer.vue'
 import Tabs from '@/components/ui/tabs/Tabs.vue'
 
 const ruleGroups = defineModel<SmartPlaylistRuleGroup[]>('ruleGroups', { required: true })
+const { t } = useI18n()
 
 const id = useId()
 const detailsTabId = `${id}-details-tab`

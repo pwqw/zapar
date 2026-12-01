@@ -4,31 +4,31 @@
       <FormRow>
         <label class="cursor-pointer">
           <CheckBox :disabled="savingSwitch" :model-value="enabled" name="enabled" @update:model-value="toggle" />
-          <span class="ml-2">Use AI assistant</span>
+          <span class="ml-2">{{ t('settings.ai.use') }}</span>
         </label>
       </FormRow>
 
       <form v-if="enabled" class="space-y-4" data-testid="ai-configuration" @submit.prevent="handleSubmit">
         <FormRow>
-          <template #label>Provider</template>
+          <template #label>{{ t('settings.ai.provider') }}</template>
           <SelectBox v-model="data.provider" name="provider" required>
-            <option disabled value="">Choose a provider</option>
+            <option disabled value="">{{ t('settings.ai.chooseProvider') }}</option>
             <option v-for="(label, provider) in PROVIDERS" :key="provider" :value="provider">{{ label }}</option>
           </SelectBox>
         </FormRow>
         <FormRow>
-          <template #label>API key</template>
+          <template #label>{{ t('settings.ai.apiKey') }}</template>
           <div>
             <PasswordField
               v-model="data.api_key"
               :required="!canKeepApiKey"
-              :placeholder="canKeepApiKey ? 'Enter a new API key' : ''"
+              :placeholder="canKeepApiKey ? t('settings.ai.enterNewApiKey') : ''"
               autocomplete="off"
               name="api_key"
             />
           </div>
         </FormRow>
-        <Btn :disabled="loading" type="submit">Save</Btn>
+        <Btn :disabled="loading" type="submit">{{ t('ui.buttons.save') }}</Btn>
       </form>
     </div>
   </SettingGroup>
@@ -36,6 +36,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useForm } from '@/composables/useForm'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -61,6 +62,7 @@ const PROVIDERS: Record<AiProvider, string> = {
 
 const { toastSuccess } = useMessageToaster()
 const { handleHttpError } = useErrorHandler('dialog')
+const { t } = useI18n()
 
 const current = computed(() => settingStore.state.ai)
 const enabled = ref(Boolean(current.value?.enabled))
@@ -72,8 +74,8 @@ const { data, loading, handleSubmit } = useForm<{ provider: AiProvider | ''; api
     api_key: '',
   },
   toast: {
-    loading: 'Saving…',
-    success: 'AI assistant saved.',
+    loading: t('settings.saving'),
+    success: t('settings.ai.saved'),
   },
   onSubmit: async ({ provider, api_key }) =>
     await settingStore.updateAi({ enabled: true, provider: provider as AiProvider, ...(api_key ? { api_key } : {}) }),
@@ -86,7 +88,7 @@ const saveEnabled = async (on: boolean, provider: AiProvider) => {
 
   try {
     await settingStore.updateAi({ enabled: on, provider })
-    toastSuccess(on ? 'AI assistant turned on.' : 'AI assistant turned off.')
+    toastSuccess(on ? t('settings.ai.turnedOn') : t('settings.ai.turnedOff'))
   } catch (error: unknown) {
     enabled.value = !on
     handleHttpError(error)

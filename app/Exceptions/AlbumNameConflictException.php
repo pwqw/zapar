@@ -10,6 +10,6 @@ class AlbumNameConflictException extends DomainException
     public function __construct(
         public readonly Album $existingAlbum,
     ) {
-        parent::__construct('An album with the same name already exists for this artist.');
+        parent::__construct(__('app.album_name_conflict'));
     }
 }

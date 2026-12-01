@@ -11,6 +11,7 @@ export interface CreateUserData extends UserFormData {
 
 export interface UpdateUserData extends UserFormData {
   password?: string
+  verified?: boolean
 }
 
 export const userStore = {

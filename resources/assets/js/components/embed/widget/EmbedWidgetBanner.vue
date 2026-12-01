@@ -21,7 +21,7 @@
     </div>
 
     <span class="absolute right-3 top-3 size-10 p-1 bg-k-fg-10 rounded-md">
-      <img :src="logo" alt="Koel's logo" />
+      <img :src="logo" :alt="$t('settings.services.logoAlt', { name: appName })" />
     </span>
   </header>
 </template>
@@ -30,6 +30,7 @@
 import { getPlayableProp } from '@/utils/helpers'
 import { pluralize } from '@/utils/formatters'
 import { useBranding } from '@/composables/useBranding'
+import { useI18n } from 'vue-i18n'
 
 import Thumbnail from '@/components/embed/widget/EmbedWidgetThumbnail.vue'
 import PreviewBadge from '@/components/embed/widget/PreviewBadge.vue'
@@ -39,7 +40,8 @@ import MarqueeText from '@/components/ui/MarqueeText.vue'
 const props = defineProps<{ embed: WidgetReadyEmbed; options: EmbedOptions }>()
 const { embed, options } = props
 
-const { logo } = useBranding()
+const { logo, name: appName } = useBranding()
+const { t } = useI18n()
 
 const favoritesThumbnails = Array.from(
   new Set(embed.playables.map(playable => getPlayableProp(playable, 'album_cover', 'episode_image')).filter(Boolean)),
@@ -56,10 +58,10 @@ const setAttributes = (_heading: string, _subheading: string) => {
 switch (embed.embeddable_type) {
   case 'album':
     const album = embed.embeddable as Album
-    setAttributes(album.name, `Album by ${album.artist_name}`)
+    setAttributes(album.name, t('embed.albumBy', { artist: album.artist_name }))
     break
   case 'artist':
-    setAttributes((embed.embeddable as Artist).name, 'Artist')
+    setAttributes((embed.embeddable as Artist).name, t('embeds.types.artist'))
     break
   case 'playable':
     const playable = embed.embeddable as Playable
@@ -70,10 +72,13 @@ switch (embed.embeddable_type) {
     break
   case 'playlist':
     const playlist = embed.embeddable as Playlist
-    setAttributes(playlist.name, playlist.description || 'Playlist')
+    setAttributes(playlist.name, playlist.description || t('embeds.types.playlist'))
     break
   case 'favorites':
-    setAttributes(`${(embed.embeddable as UserFavorites).owner_name}'s Favorites`, pluralize(embed.playables, 'item'))
+    setAttributes(
+      t('embed.ownerFavorites', { name: (embed.embeddable as UserFavorites).owner_name }),
+      pluralize(embed.playables, 'item'),
+    )
     break
 }
 </script>

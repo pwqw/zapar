@@ -21,7 +21,7 @@ class SongUploadFailedException extends RuntimeException implements ShouldntRepo
 
     private static function fromErrorMessage(?string $error): self
     {
-        return new self($error ?? 'An unknown error occurred while uploading the song.');
+        return new self($error ?? __('app.unknown_error_uploading_song'));
     }
 
     public static function make(Throwable|string $error): self
@@ -39,7 +39,7 @@ class SongUploadFailedException extends RuntimeException implements ShouldntRepo
 
         return !$cause || $cause instanceof UnreadableMediaFileException
             ? $this->getMessage()
-            : self::GENERIC_USER_FACING_MESSAGE;
+            : __('app.song_upload_failed');
     }
 
     public function render(): JsonResponse

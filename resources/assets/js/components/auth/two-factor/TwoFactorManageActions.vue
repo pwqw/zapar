@@ -1,38 +1,35 @@
 <template>
   <div class="space-y-4">
-    <AlertBox>Two-factor authentication is enabled.</AlertBox>
+    <AlertBox>{{ t('auth.twoFactorEnabledNotice') }}</AlertBox>
 
     <form v-if="action" class="space-y-3" data-testid="two-factor-manage-form" @submit.prevent="handleSubmit">
       <TwoFactorChallengeInput v-model="data.code" @complete="handleSubmit">
         <template #totp-label>
-          <p class="text-[.95rem] text-k-fg-70">
-            Enter a code from your authenticator app to
-            {{ action === 'disable' ? 'disable two-factor authentication' : 'regenerate recovery codes' }}.
-          </p>
+          <p class="text-[.95rem] text-k-fg-70">{{ t('auth.twoFactorEnterCodeTo', { action: actionLabel }) }}</p>
         </template>
         <template #recovery-label>
-          <p class="text-[.95rem] text-k-fg-70">
-            Enter a recovery code to
-            {{ action === 'disable' ? 'disable two-factor authentication' : 'regenerate recovery codes' }}.
-          </p>
+          <p class="text-[.95rem] text-k-fg-70">{{ t('auth.twoFactorEnterRecoveryTo', { action: actionLabel }) }}</p>
         </template>
       </TwoFactorChallengeInput>
 
       <div class="flex gap-2">
-        <Btn type="submit">Submit</Btn>
-        <Btn type="button" variant="neutral" @click.prevent="cancel">Cancel</Btn>
+        <Btn type="submit">{{ t('auth.submit') }}</Btn>
+        <Btn type="button" variant="neutral" @click.prevent="cancel">{{ t('dialogs.cancel') }}</Btn>
       </div>
     </form>
 
     <div v-else class="flex gap-2">
-      <Btn type="button" variant="ghost" bordered @click.prevent="action = 'regenerate'">Regenerate Recovery Codes</Btn>
-      <Btn type="button" variant="destructive" @click.prevent="action = 'disable'">Disable</Btn>
+      <Btn type="button" variant="ghost" bordered @click.prevent="action = 'regenerate'">
+        {{ t('auth.regenerateRecoveryCodes') }}
+      </Btn>
+      <Btn type="button" variant="destructive" @click.prevent="action = 'disable'">{{ t('auth.disable') }}</Btn>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { authService } from '@/services/authService'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useForm } from '@/composables/useForm'
@@ -46,10 +43,15 @@ type Action = 'regenerate' | 'disable'
 
 const emit = defineEmits<{ (e: 'regenerated', codes: string[]): void; (e: 'disabled'): void }>()
 
+const { t } = useI18n()
 const { toastSuccess, toastError } = useMessageToaster()
 const { showConfirmDialog } = useDialogBox()
 
 const action = ref<Action | null>(null)
+
+const actionLabel = computed(() => {
+  return action.value === 'disable' ? t('auth.disableTwoFactorAction') : t('auth.regenerateRecoveryCodesAction')
+})
 
 const cancel = () => {
   action.value = null
@@ -64,7 +66,7 @@ const { data, handleSubmit } = useForm<{ code: string }>({
       return { kind: 'regenerated' as const, codes: result.recovery_codes }
     }
 
-    if (!(await showConfirmDialog('Disable two-factor authentication?'))) {
+    if (!(await showConfirmDialog(t('auth.disableTwoFactorConfirm')))) {
       return { kind: 'cancelled' as const }
     }
 
@@ -73,15 +75,15 @@ const { data, handleSubmit } = useForm<{ code: string }>({
   },
   onSuccess: result => {
     if (result.kind === 'regenerated') {
-      toastSuccess('Recovery codes regenerated.')
+      toastSuccess(t('auth.recoveryCodesRegenerated'))
       emit('regenerated', result.codes)
     } else if (result.kind === 'disabled') {
-      toastSuccess('Two-factor authentication disabled.')
+      toastSuccess(t('auth.twoFactorDisabled'))
       emit('disabled')
     }
 
     cancel()
   },
-  onError: () => toastError('Invalid code.'),
+  onError: () => toastError(t('auth.invalidCode')),
 })
 </script>

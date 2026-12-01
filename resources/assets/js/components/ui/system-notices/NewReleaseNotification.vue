@@ -9,6 +9,8 @@ import { useBranding } from '@/composables/useBranding'
 import { useLocalStorage } from '@/composables/useLocalStorage'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { useNewVersionNotification } from '@/composables/useNewVersionNotification'
+import { useUiSurfaces } from '@/composables/useUiSurfaces'
+import { UiSurface } from '@/config/uiSurfaces'
 
 import NewReleaseToastContent from '@/components/ui/system-notices/NewReleaseToastContent.vue'
 
@@ -17,9 +19,9 @@ const dismissedVersionStorageKey = 'dismissed-new-release-version'
 const { shouldNotifyNewVersion, latestVersion, latestVersionReleaseUrl } = useNewVersionNotification()
 const { name: appName } = useBranding()
 const { get, set } = useLocalStorage()
+const { isVisible } = useUiSurfaces()
 
 const dismissedVersion = ref(get<string>(dismissedVersionStorageKey))
-const shown = computed(() => shouldNotifyNewVersion.value && dismissedVersion.value !== latestVersion.value)
 
 const dismiss = (version: string) => {
   set(dismissedVersionStorageKey, version)
@@ -42,7 +44,11 @@ onMounted(() => {
         content: `${appName} ${version} is available.`,
         icon: RocketIcon,
         component: NewReleaseToastContent,
-        props: { appName, version, releaseUrl: latestVersionReleaseUrl.value },
+        props: {
+          appName,
+          version,
+          releaseUrl: latestVersionReleaseUrl.value,
+        },
         persistent: true,
         onDismiss: () => dismiss(version),
       })

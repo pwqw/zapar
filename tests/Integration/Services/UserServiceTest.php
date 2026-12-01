@@ -211,7 +211,25 @@ class UserServiceTest extends TestCase
     }
 
     #[Test]
-    public function updateProspectUserIsNotAllowed(): void
+    public function createUserRecordsTheInvitor(): void
+    {
+        $invitor = create_admin();
+
+        $user = $this->service->createUser(
+            UserCreateData::make(
+                name: 'Bruce Dickinson',
+                email: 'bruce@dickison.com',
+                plainTextPassword: 'FearOfTheDark',
+                role: Role::USER,
+            ),
+            invitedBy: $invitor,
+        );
+
+        self::assertTrue($user->invitedBy->is($invitor));
+    }
+
+    #[Test]
+    public function updateProspectUserCredentialsIsNotAllowed(): void
     {
         $this->expectException(UserProspectUpdateDeniedException::class);
 

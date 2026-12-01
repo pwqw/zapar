@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  guards:
+    name: Guards
+    uses: ./.github/workflows/regression-guardrails.yml
+
+  backend-sqlite:
+    name: Backend tests (SQLite)
+    uses: ./.github/workflows/test-backend-sqlite.yml
+
+  backend-pgsql:
+    name: Backend tests (PostgreSQL)
+    uses: ./.github/workflows/test-backend-pgsql.yml
+
+  backend-mariadb:
+    name: Backend tests (MariaDB)
+    uses: ./.github/workflows/test-backend-mariadb.yml
+
+  frontend:
+    name: Frontend unit tests
+    uses: ./.github/workflows/unit-frontend.yml
+
+  lint-backend:
+    name: Backend lint and static analysis
+    uses: ./.github/workflows/lint-backend.yml
+
+  lint-frontend:
+    name: Frontend lint
+    uses: ./.github/workflows/lint-frontend.yml
+
+  build:
+    name: Build assets
+    needs:
+      - guards
+      - backend-sqlite
+      - backend-pgsql
+      - backend-mariadb
+      - frontend
+      - lint-backend
+      - lint-frontend
+    uses: ./.github/workflows/build.yml

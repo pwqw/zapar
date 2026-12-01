@@ -11,7 +11,7 @@ final readonly class RadioStationUpdateData implements Arrayable
         public string $url,
         public string $description,
         public ?string $logo,
-        public bool $isPublic,
+        public ?bool $isPublic,
         public ?string $homepageUrl,
     ) {}
 
@@ -20,7 +20,7 @@ final readonly class RadioStationUpdateData implements Arrayable
         string $url,
         string $description,
         ?string $logo = null,
-        bool $isPublic = false,
+        ?bool $isPublic = null,
         ?string $homepageUrl = null,
     ): self {
         return new self(

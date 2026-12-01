@@ -1,13 +1,11 @@
 <?php
 
 namespace Tests\Unit\Policies;
-
 use App\Models\Organization;
 use App\Models\RadioStation;
 use App\Policies\RadioStationPolicy;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
-
 use function Tests\create_user;
 
 class RadioStationPolicyTest extends TestCase
@@ -25,5 +23,4 @@ class RadioStationPolicyTest extends TestCase
 
         self::assertTrue($policy->access($user, $stationOfSameOrganization));
         self::assertFalse($policy->access($user, $stationOfOtherOrganization));
-    }
-}
+    }}

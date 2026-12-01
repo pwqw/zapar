@@ -22,7 +22,7 @@
     <span class="extra">
       <button class="text-k-fg-50 hover:text-k-fg p-1" @click.stop="emit('open-context-menu', $event)">
         <Icon :icon="faEllipsis" />
-        <span class="sr-only">More actions</span>
+        <span class="sr-only">{{ $t('ui.moreActions') }}</span>
       </button>
     </span>
   </article>

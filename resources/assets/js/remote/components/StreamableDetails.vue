@@ -3,7 +3,7 @@
     <img
       :src="coverArt"
       class="my-0 mx-auto w-[calc(70vw+4px)] aspect-square rounded-full border-2 border-solid border-k-fg object-center object-cover"
-      alt="Cover art"
+      :alt="$t('ui.altText.coverArt')"
     />
     <div class="w-full flex flex-col justify-around px-6">
       <div>

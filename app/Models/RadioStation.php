@@ -25,6 +25,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property int $user_id
  * @property User $user
  * @property string $url
+ * @property ?list<string> $stream_origins
  * @property ?string $homepage_url The station's homepage URL
  * @property ?string $logo The station's logo file name
  * @property ?string $description
@@ -57,6 +58,7 @@ class RadioStation extends Model implements AuditableContract, Favoriteable
             'favorite' => 'boolean',
             'is_public' => 'boolean',
             'description' => 'string',
+            'stream_origins' => 'array',
         ];
     }
 

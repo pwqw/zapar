@@ -1,5 +1,6 @@
 /vendor
 node_modules
+.pnpm-store
 Homestead.yaml
 Homestead.json
 .env
@@ -94,3 +95,4 @@ public/sandbox
 public/storage
 build/
 .vitest/
+/media

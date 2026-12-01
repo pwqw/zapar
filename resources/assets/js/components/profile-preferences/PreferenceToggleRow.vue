@@ -1,7 +1,10 @@
 <template>
-  <label class="flex items-center gap-2 cursor-pointer">
-    <CheckBox v-model="enabled" :name="name ?? preference" class="shrink-0" />
-    <span>{{ label }}</span>
+  <label class="flex items-start gap-2" :class="disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'">
+    <CheckBox v-model="enabled" :disabled="disabled" :name="name ?? preference" class="shrink-0" />
+    <span class="flex flex-col">
+      <span>{{ label }}</span>
+      <span v-if="help" class="text-xs text-k-fg-50">{{ help }}</span>
+    </span>
   </label>
 </template>
 
@@ -15,6 +18,8 @@ const props = defineProps<{
   preference: keyof UserPreferences
   label: string
   name?: string
+  disabled?: boolean
+  help?: string
 }>()
 
 const enabled = computed({

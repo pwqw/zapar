@@ -4,7 +4,13 @@
     <template #actions>
       <ShelfRefreshButton v-if="refresh && playables.length" v-model:refreshing="refreshing" :refresh />
     </template>
-    <PlayableCardGridSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableCardGridSkeleton
+      v-if="loading"
+      class="-mx-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="$t('ui.loading')"
+    />
     <template v-else>
       <PlayableCardGrid v-if="playables.length" :aria-busy="refreshing" class="-mx-6" :playables />
       <p v-else>{{ emptyText }}</p>

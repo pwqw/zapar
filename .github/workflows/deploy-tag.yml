@@ -1,0 +1,94 @@
+name: Deploy Tag
+
+on:
+  push:
+    tags:
+      - 'zapar_v*'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  validate:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a new tag
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          DELETED: ${{ github.event.deleted }}
+        run: |
+          set -euo pipefail
+          [ "$DELETED" != "true" ] || { echo 'Deleting a tag never deploys.'; exit 1; }
+          case "$BEFORE_SHA" in
+            0000000000000000000000000000000000000000) ;;
+            *) echo 'The tag already existed and was moved; a published tag never moves. Cut the next zapar_vX.X.X-Y.'; exit 1 ;;
+          esac
+
+      - name: Checkout tagged commit
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Fetch main for the ancestry check
+        run: git fetch --force --tags origin main:refs/remotes/origin/main
+
+      - name: Validate tag against .version and main
+        run: node scripts/ci/release-tag.mjs "$GITHUB_REF_NAME" --main-ref refs/remotes/origin/main
+
+  guards:
+    name: Guards
+    needs: validate
+    uses: ./.github/workflows/regression-guardrails.yml
+
+  backend-sqlite:
+    name: Backend tests (SQLite)
+    needs: validate
+    uses: ./.github/workflows/test-backend-sqlite.yml
+
+  backend-pgsql:
+    name: Backend tests (PostgreSQL)
+    needs: validate
+    uses: ./.github/workflows/test-backend-pgsql.yml
+
+  backend-mariadb:
+    name: Backend tests (MariaDB)
+    needs: validate
+    uses: ./.github/workflows/test-backend-mariadb.yml
+
+  frontend:
+    name: Frontend unit tests
+    needs: validate
+    uses: ./.github/workflows/unit-frontend.yml
+
+  lint-backend:
+    name: Backend lint and static analysis
+    needs: validate
+    uses: ./.github/workflows/lint-backend.yml
+
+  lint-frontend:
+    name: Frontend lint
+    needs: validate
+    uses: ./.github/workflows/lint-frontend.yml
+
+  build:
+    name: Build assets
+    needs:
+      - guards
+      - backend-sqlite
+      - backend-pgsql
+      - backend-mariadb
+      - frontend
+      - lint-backend
+      - lint-frontend
+    uses: ./.github/workflows/build.yml
+
+  deploy:
+    name: Deploy tagged SHA
+    needs: build
+    uses: ./.github/workflows/deploy-ssh.yml
+    secrets: inherit
+    with:
+      sha: ${{ github.sha }}
