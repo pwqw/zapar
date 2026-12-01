@@ -21,7 +21,8 @@
   </div>
 </template>
 
-<script lang="ts" setup> 'vue'
+<script lang="ts" setup>
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { authService, isTwoFactorChallengeRequired } from '@/services/authService'
 import { logger } from '@/utils/logger'
 import { navigateTo } from '@/utils/helpers'
@@ -40,6 +41,33 @@ const { toastError } = useMessageToaster()
 const { t } = useI18n()
 
 const ssoProviders = window.KOEL.sso_providers || []
+const ssoError = window.KOEL.sso_error ?? null
+const ssoNotice = window.KOEL.sso_notice ?? null
+
+const isError = Boolean(ssoError)
+const retryButton = ref<HTMLButtonElement>()
+
+const message = computed(() => {
+  if (ssoError) {
+    if (ssoError === 'email_missing') {
+      return t('auth.googleEmailMissing')
+    }
+
+    if (ssoError === 'email_unverified') {
+      return t('auth.googleEmailUnverified')
+    }
+
+    return t('auth.googleSignInFailed')
+  }
+
+  if (ssoNotice) {
+    return t('auth.googleSignInCancelled')
+  }
+
+  return null
+})
+
+const retry = () => navigateTo('/auth/google/redirect')
 
 const onError = (error: any) => {
   logger.error('SSO error: ', error)
@@ -55,4 +83,14 @@ const onSuccess = (loginResponse: LoginResponse) => {
   authService.setTokensUsingCompositeToken(loginResponse)
   authService.maybeRedirect()
   emit('loggedIn')
-}</script>
+}
+
+onMounted(async () => {
+  if (!message.value) {
+    return
+  }
+
+  await nextTick()
+  retryButton.value?.focus()
+})
+</script>

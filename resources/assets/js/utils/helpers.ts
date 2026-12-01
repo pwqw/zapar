@@ -85,6 +85,8 @@ export const openPopup = (url: string, name: string, width: number, height: numb
     `toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=${width}, height=${height}, top=${y}, left=${x}`,
   )
 }
+
+export const navigateTo = (url: string) => window.location.assign(url)
 /**
  * Force reloading window regardless of "Confirm before reload" setting.
  * This is handy for certain cases, for example Last.fm connect/disconnect.
