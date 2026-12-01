@@ -1,0 +1,26 @@
+{
+  "branding": {
+    "title": "Branding",
+    "name": "App name",
+    "logo": "App logo",
+    "cover": "Cover image",
+    "favicon": "Favicon",
+    "description": "Description",
+    "shareImage": "Share image",
+    "accentColor": "Accent color",
+    "accentColorHelp": "Leave empty to keep the default color.",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "reloadQuestion": "Settings saved. Reload to apply the changes?",
+    "reload": "Reload",
+    "later": "Later",
+    "change": "Change",
+    "reset": "Reset",
+    "invalidImage": "The image is not valid. Check the format and size.",
+    "invalidColor": "Enter a valid hex color.",
+    "logoHelp": "Square, at least 512×512 px, legible at 24 px. PNG, JPEG, WebP or SVG, up to 5 MB.",
+    "coverHelp": "At least 512×512 px. PNG, JPEG, WebP or SVG, up to 5 MB.",
+    "faviconHelp": "Square ICO or PNG, 16–512 px, up to 512 KB.",
+    "shareImageHelp": "1200×630 recommended. PNG, JPEG or WebP, up to 5 MB."
+  }
+}
