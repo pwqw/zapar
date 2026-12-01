@@ -1,0 +1,4 @@
+[
+  { "method": "GET", "path": "welcome-message", "owner": "welcome-message" },
+  { "method": "PUT", "path": "settings/welcome-message", "owner": "welcome-message" }
+]
