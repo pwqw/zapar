@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\SubsonicAwareErrorRenderer;
+use App\Features\Auth\Http\Middleware\EnsureConsentIsAccepted;
 use App\Http\Middleware\AddBuildHeader;
 use App\Http\Middleware\AddRequestContextForLogging;
 use App\Http\Middleware\Authenticate;

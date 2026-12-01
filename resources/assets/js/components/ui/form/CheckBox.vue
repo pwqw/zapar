@@ -9,6 +9,14 @@
   />
 </template>
 
-<script lang="ts" setup> 'vue'
+<script lang="ts" setup>
+import { ref } from 'vue'
 
-const value = defineModel<boolean>()</script>
+const value = defineModel<boolean>()
+
+const el = ref<HTMLInputElement>()
+
+defineExpose({
+  el,
+})
+</script>

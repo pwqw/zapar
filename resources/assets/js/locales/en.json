@@ -1,4 +1,70 @@
 {
+  "consent": {
+    "form": {
+      "legend": "Before you create your account",
+      "terms": "I accept the terms of service",
+      "privacy": "I accept the privacy policy",
+      "accept_all": "I accept the terms of service and the privacy policy",
+      "read_terms": "Read terms",
+      "read_privacy": "Read privacy policy",
+      "error": {
+        "required": "Accept the terms and the privacy policy to create your account.",
+        "links_missing": "Registration is unavailable until the legal links are configured.",
+        "invalid_link": "The {document} link is not valid."
+      }
+    },
+    "settings": {
+      "tab": "Legal",
+      "links": {
+        "title": "Legal links",
+        "terms": "Terms of service URL",
+        "privacy": "Privacy policy URL",
+        "help": "Absolute http or https address, or a path on this site starting with /."
+      },
+      "texts": {
+        "title": "Consent texts",
+        "terms": "Terms consent text",
+        "privacy": "Privacy consent text",
+        "version": "Version",
+        "version_help": "Shown in the acceptance history. Changing the texts or the version asks every account to accept again."
+      },
+      "history": {
+        "title": "Acceptance history",
+        "filter": "Search by account",
+        "search": "Search",
+        "empty": "No acceptances yet.",
+        "error": "Could not load the acceptance history.",
+        "account": "Account",
+        "document": "Document",
+        "version": "Version",
+        "date": "Date",
+        "source": "Source",
+        "page": "Page {page} of {last}",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "error": "Could not load the legal settings."
+    },
+    "update": {
+      "title": "We updated our legal terms",
+      "body": "Review and accept the terms and the privacy policy to keep using your account.",
+      "legend": "Consents",
+      "accept": "Accept and continue",
+      "sign_out": "Sign out"
+    },
+    "documents": {
+      "terms": "Terms of service",
+      "privacy": "Privacy policy"
+    },
+    "sources": {
+      "registration": "Registration",
+      "google": "Google",
+      "anonymous": "Anonymous session",
+      "invitation": "Invitation",
+      "update": "Re-acceptance"
+    },
+    "opens_new_tab": "(opens in a new tab)"
+  },
   "sidebar": {
     "yourLibrary": "Your Library",
     "allSongs": "All Songs",

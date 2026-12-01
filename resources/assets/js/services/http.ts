@@ -7,6 +7,8 @@ import { announceIfBuildChanged } from '@/utils/deployment'
 
 export { HTTPError }
 
+export type HttpErrorBody = Partial<ServerValidationError> & { code?: string }
+
 export const isHttpError = (error: unknown): error is HTTPError<HttpErrorBody> => error instanceof HTTPError
 
 export const getHttpErrorBody = (error: HTTPError<HttpErrorBody>) =>
