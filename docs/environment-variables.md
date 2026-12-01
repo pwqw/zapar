@@ -178,6 +178,12 @@ Koel Plus only. See [Proxy Authentication](plus/proxy-auth).
 | `PROXY_AUTH_PREFERRED_NAME_HEADER` | The header containing the user's preferred display name. | `remote-preferred-name` |
 | `PROXY_AUTH_ALLOW_LIST` | A comma-separated list of allowed proxy IPs or CIDRs. If empty, no requests are allowed. | _(empty)_ |
 
+## Licensing
+
+| Variable | Description | Default |
+|---|---|---|
+| `FORCE_PLUS_LICENSE` | Resolve every license check as Koel Plus without an external license. Plus-only capabilities become available, while the interface shows that Plus is enabled by configuration instead of license details. It never changes stored data, role assignments, or permissions. Leave it off to use a real license as usual. See [Forced Plus](zapar/features/01e-forced-plus). | `false` |
+
 ## AI Assistant
 
 The AI assistant is no longer set up here. An admin turns it on and adds the provider's API key under **Settings → AI Assistant**. See [AI Assistant](./plus/ai-assistant#setup).

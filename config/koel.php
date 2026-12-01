@@ -199,6 +199,8 @@ return [
         'enabled' => env('MEDIA_BROWSER_ENABLED', false),
     ],
 
+    'force_plus_license' => env('FORCE_PLUS_LICENSE', false),
+
     'clean_urls' => [
         'enabled' => env('CLEAN_URLS_ENABLED', false),
     ],
