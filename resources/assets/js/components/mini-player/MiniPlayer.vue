@@ -14,8 +14,8 @@
     <footer class="reveal -mx-4 -mb-4">
       <div
         v-if="!isRadio"
+        :aria-label="t('ui.tooltips.seek')"
         :aria-valuenow="progress"
-        aria-label="Seek"
         aria-valuemax="100"
         aria-valuemin="0"
         class="seek-bar relative z-10 py-2.5 -my-2.5 cursor-pointer"
@@ -38,7 +38,7 @@
 
       <div class="flex items-center justify-center gap-8 py-4">
         <FavoriteButton
-          v-if="streamable"
+          v-if="streamable && !isAnonymous"
           :favorite="streamable.favorite"
           class="control text-base"
           @toggle="toggleFavorite"
@@ -47,17 +47,17 @@
 
         <button :disabled="!canSkip" class="control text-2xl" type="button" @click.prevent="playPrev">
           <Icon :icon="faStepBackward" />
-          <span class="sr-only">Play previous in queue</span>
+          <span class="sr-only">{{ t('ui.tooltips.playPrevious') }}</span>
         </button>
 
         <button class="control text-3xl" type="button" @click.prevent="togglePlayback">
           <Icon :icon="playing ? faPause : faPlay" fixed-width />
-          <span class="sr-only">{{ playing ? 'Pause' : 'Play or resume' }}</span>
+          <span class="sr-only">{{ playing ? t('misc.srOnly.pausePlay') : t('misc.srOnly.playOrResume') }}</span>
         </button>
 
         <button :disabled="!canSkip" class="control text-2xl" type="button" @click.prevent="playNext">
           <Icon :icon="faStepForward" />
-          <span class="sr-only">Play next in queue</span>
+          <span class="sr-only">{{ t('ui.tooltips.playNext') }}</span>
         </button>
 
         <RepeatModeSwitch :disabled="isRadio" class="text-base disabled:opacity-30" />
@@ -69,6 +69,7 @@
 <script lang="ts" setup>
 import { faPause, faPlay, faStepBackward, faStepForward } from '@fortawesome/free-solid-svg-icons'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { getPlayableProp, requireInjection } from '@/utils/helpers'
 import { isRadioStation } from '@/utils/typeGuards'
 import { getCoverBackgroundColor } from '@/utils/coverColor'
@@ -78,10 +79,12 @@ import { useBranding } from '@/composables/useBranding'
 import { usePlaybackToggle } from '@/composables/usePlaybackToggle'
 import { playableStore } from '@/stores/playableStore'
 import { radioStationStore } from '@/stores/radioStationStore'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import FavoriteButton from '@/components/ui/FavoriteButton.vue'
 import RepeatModeSwitch from '@/components/ui/RepeatModeSwitch.vue'
 
+const { t } = useI18n()
 const { cover: defaultCover } = useBranding()
 
 const streamable = requireInjection(CurrentStreamableKey, ref())

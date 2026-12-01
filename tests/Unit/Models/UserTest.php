@@ -39,10 +39,19 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function userWithoutManageAbilityCannotAssignAnyRoles(): void
+    public function userWithManageAbilityCannotAssignRolesAboveTheirLevel(): void
     {
         $user = create_user();
+        $user->syncRoles(Role::USER);
 
-        self::assertSame([], $user->getAssignableRoles()->all());
+        self::assertSame([Role::USER], $user->getAssignableRoles()->all());
+    }
+
+    #[Test]
+    public function userWithoutManageAbilityCannotAssignAnyRoles(): void
+    {
+        $guest = create_guest();
+
+        self::assertSame([], $guest->getAssignableRoles()->all());
     }
 }

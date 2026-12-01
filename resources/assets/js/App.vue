@@ -27,6 +27,7 @@
 
   <Auth v-if="layout === 'auth'" @logged-in="triggerAppInitialization" />
   <Embed v-if="layout === 'embed'" />
+  <component :is="featureLayout" v-if="featureLayout" />
 
   <AcceptInvitation v-if="layout === 'invitation'" />
   <ResetPasswordForm v-if="layout === 'reset-password'" />
@@ -40,6 +41,7 @@
 <script lang="ts" setup>
 import { defineAsyncComponent } from '@/utils/helpers'
 import { computed, onMounted, provide, ref, shallowRef, watch } from 'vue'
+import type { Component } from 'vue'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
 import { queueStore } from '@/stores/queueStore'
 import { authService } from '@/services/authService'
@@ -56,6 +58,8 @@ import { useRouter } from '@/composables/useRouter'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useCoverThemeColors } from '@/composables/useCoverThemeColors'
 import { commonStore } from '@/stores/commonStore'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 import type { Route } from '@/router'
 
 import DialogBox from '@/components/ui/DialogBox.vue'
@@ -120,6 +124,9 @@ const layout = computed(() => {
 
   return authenticated.value ? 'default' : 'auth'
 })
+
+const featureLayouts = applyFilters<Record<string, Component>>(Filter.LAYOUTS, {})
+const featureLayout = computed(() => featureLayouts[layout.value])
 
 onMounted(() => {
   // Add an ugly mac/non-mac class for OS-targeting styles.

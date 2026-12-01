@@ -46,6 +46,21 @@ describe('episodeScreen.vue', () => {
     expect(screen.queryByRole('button', { name: 'Favorite' })).toBeNull()
   })
 
+  it('links to the episode source', async () => {
+    const episode = h.factory('episode').make({
+      episode_source_url: 'https://cdn.example.com/episodes/42.mp3',
+      episode_link: 'https://example.com/episodes/42',
+    })
+
+    await renderComponent(episode)
+
+    const link = screen.getByRole('link', { name: 'Open source' })
+
+    expect(link.getAttribute('href')).toBe('https://cdn.example.com/episodes/42.mp3')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
   it('requests Actions menu', async () => {
     const { openContextMenu } = useContextMenu()
     const { episode } = await renderComponent()

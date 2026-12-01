@@ -31,13 +31,15 @@
         <path stroke="url(#ai-btn-gradient)" d="M5 18H3" />
       </svg>
     </span>
-    <span class="sr-only">AI Assistant (/)</span>
+    <span class="sr-only">{{ t('ai.titleWithShortcut') }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { useRouter } from '@/composables/useRouter'
 
+const { t } = useI18n()
 const { go, url } = useRouter()
 </script>
 

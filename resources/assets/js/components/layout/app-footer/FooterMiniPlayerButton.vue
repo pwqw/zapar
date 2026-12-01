@@ -2,7 +2,9 @@
   <div>
     <FooterBtn :class="{ active: miniPlayerWindow }" @click.prevent="toggleMiniPlayer">
       <PictureInPicture2Icon :size="16" />
-      <span class="sr-only">{{ miniPlayerWindow ? 'Close mini player' : 'Open mini player' }}</span>
+      <span class="sr-only">{{
+        miniPlayerWindow ? t('ui.buttons.closeMiniPlayer') : t('ui.buttons.openMiniPlayer')
+      }}</span>
     </FooterBtn>
 
     <Teleport v-if="miniPlayerWindow" :to="miniPlayerWindow.document.body">
@@ -14,12 +16,14 @@
 <script lang="ts" setup>
 import { PictureInPicture2Icon } from 'lucide-vue-next'
 import { onBeforeUnmount, shallowRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { copyStylesheetsToDocument, copyThemeToDocument } from '@/utils/documentStyles'
 
 import FooterBtn from '@/components/layout/app-footer/FooterButton.vue'
 import MiniPlayer from '@/components/mini-player/MiniPlayer.vue'
 
 const miniPlayerWindow = shallowRef<Window | null>(null)
+const { t } = useI18n()
 
 const themeObserver = new MutationObserver(
   () => miniPlayerWindow.value && copyThemeToDocument(miniPlayerWindow.value.document),

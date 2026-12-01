@@ -1,0 +1,40 @@
+name: Regression Guardrails
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Guard unit tests
+        run: pnpm run test:guards
+
+      - name: Fork routes baseline guard
+        run: pnpm run guard:routes-baseline
+
+      - name: Feature purity guard
+        run: pnpm run guard:purity
+
+      - name: Migration risk guard
+        run: pnpm run guard:migrations
+
+      - name: Endpoint contract guard
+        run: pnpm run guard:endpoints
+
+      - name: Agentic docs guard
+        run: pnpm run guard:agentic-docs

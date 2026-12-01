@@ -7,7 +7,7 @@
         :aria-controls="detailsPanelId"
         @click="currentTab = 'details'"
       >
-        Details
+        {{ $t('ui.details') }}
       </TabButton>
       <TabButton
         :id="descriptionTabId"
@@ -15,7 +15,7 @@
         :aria-controls="descriptionPanelId"
         @click="currentTab = 'description'"
       >
-        Description
+        {{ $t('ui.description') }}
       </TabButton>
     </TabList>
 
@@ -35,8 +35,8 @@
         :aria-labelledby="descriptionTabId"
         class="flex-1 flex flex-col gap-2"
       >
-        <RichTextEditor v-model="description" class="flex-1" label="Description" />
-        <p class="text-k-fg-50">Leave empty to use the online-fetched text when applicable.</p>
+        <RichTextEditor v-model="description" class="flex-1" :label="$t('ui.description')" />
+        <p class="text-k-fg-50">{{ $t('ui.descriptionHint') }}</p>
       </TabPanel>
     </TabPanelContainer>
   </Tabs>

@@ -37,8 +37,6 @@ class PlaylistCollaborationService
 
         $collaborationToken->playlist->addCollaborator($user);
 
-        // Now that we have at least one external collaborator, the songs in the playlist should be made public.
-        // Here we dispatch an event for that to happen.
         event(new NewPlaylistCollaboratorJoined($user, $collaborationToken));
 
         return $collaborationToken->playlist;

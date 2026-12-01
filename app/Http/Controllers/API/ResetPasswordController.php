@@ -17,6 +17,6 @@ class ResetPasswordController extends Controller
             return response()->noContent();
         }
 
-        throw ValidationException::withMessages(['token' => 'Invalid or expired token.']);
+        throw ValidationException::withMessages(['token' => __('app.invalid_or_expired_token')]);
     }
 }

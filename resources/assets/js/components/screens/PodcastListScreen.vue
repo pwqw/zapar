@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :disabled="loading" layout="collapsed">
-        Podcasts
+        {{ t('screens.podcasts') }}
         <template #controls>
           <div class="flex gap-2">
             <FavoritesOnlyToggle :active="preferences.podcasts_favorites_only" @toggle="toggleFavoritesOnly" />
@@ -17,7 +17,7 @@
             <BtnGroup v-if="canAdd" uppercase>
               <Btn variant="highlight" @click.prevent="requestAddPodcastForm">
                 <Icon :icon="faAdd" fixed-width />
-                <span class="sr-only">Add a podcast</span>
+                <span class="sr-only">{{ t('screens.addPodcast') }}</span>
               </Btn>
             </BtnGroup>
           </div>
@@ -29,16 +29,16 @@
       <template #icon>
         <Icon :icon="faPodcast" />
       </template>
-      <template v-if="preferences.podcasts_favorites_only"> No favorite podcasts. </template>
+      <template v-if="preferences.podcasts_favorites_only">{{ t('emptyStates.noFavoritePodcasts') }}</template>
       <template v-else>
-        No podcasts found.
-        <span v-if="canAdd" class="secondary block">Add a podcast to get started.</span>
+        {{ t('emptyStates.podcastsNotFound') }}
+        <span v-if="canAdd" class="secondary block">{{ t('emptyStates.podcastsAddHint') }}</span>
       </template>
     </ScreenEmptyState>
 
     <ScreenHeaderScrollBox v-else class="-m-6 flex-1">
       <div class="p-6 space-y-3">
-        <div v-if="loading" role="status" aria-busy="true" aria-label="Loading" class="space-y-3">
+        <div v-if="loading" role="status" aria-busy="true" :aria-label="t('misc.loading')" class="space-y-3">
           <PodcastItemSkeleton v-for="i in 5" :key="i" />
         </div>
         <template v-else>
@@ -53,6 +53,7 @@
 import { faAdd, faPodcast } from '@fortawesome/free-solid-svg-icons'
 import { orderBy } from 'lodash-es'
 import { computed, onMounted, provide, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { podcastStore } from '@/stores/podcastStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useFuzzySearch } from '@/composables/useFuzzySearch'
@@ -73,6 +74,8 @@ import ScreenHeaderScrollBox from '@/components/ui/ScreenHeaderScrollBox.vue'
 import ScreenEmptyState from '@/components/ui/ScreenEmptyState.vue'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import FavoritesOnlyToggle from '@/components/ui/FavoritesOnlyToggle.vue'
+
+const { t } = useI18n()
 
 const AddPodcastForm = defineAsyncComponent(() => import('@/components/podcast/AddPodcastForm.vue'))
 const { openModal } = useModal()

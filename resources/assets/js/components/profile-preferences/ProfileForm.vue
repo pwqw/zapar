@@ -5,12 +5,12 @@
 
       <div class="space-y-5">
         <FormRow>
-          <template #label>Name</template>
+          <template #label>{{ t('preferences.name') }}</template>
           <TextInput v-model="data.name" data-testid="name" name="name" />
         </FormRow>
 
         <FormRow>
-          <template #label>Email Address</template>
+          <template #label>{{ t('preferences.emailAddress') }}</template>
           <TextInput
             id="inputProfileEmail"
             v-model="data.email"
@@ -22,8 +22,7 @@
           />
           <template v-if="currentUser.sso_provider" #help>
             <span data-testid="sso-email-help">
-              Managed by
-              {{ currentUser.sso_provider === 'Reverse Proxy' ? 'your reverse proxy' : currentUser.sso_provider }}.
+              {{ t('preferences.managedBy', { provider: managedByProvider }) }}
             </span>
           </template>
         </FormRow>
@@ -31,14 +30,16 @@
     </div>
 
     <footer class="mt-8">
-      <Btn class="btn-submit" :disabled="loading" type="submit">Save</Btn>
-      <span v-if="isDemo" class="text-[.95rem] opacity-70 ml-2">Changes will not be saved in the demo version.</span>
+      <Btn class="btn-submit" :disabled="loading" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <span v-if="isDemo" class="text-[.95rem] opacity-70 ml-2">{{ t('preferences.demoNotice') }}</span>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { pick } from 'lodash-es'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { UpdateCurrentProfileData } from '@/services/authService'
 import { authService } from '@/services/authService'
 import { useAuthorization } from '@/composables/useAuthorization'
@@ -50,8 +51,15 @@ import TextInput from '@/components/ui/form/TextInput.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'
 
 const { currentUser } = useAuthorization()
+const { t } = useI18n()
 
 const isDemo = window.KOEL.is_demo
+
+const managedByProvider = computed(() =>
+  currentUser.value.sso_provider === 'Reverse Proxy'
+    ? t('preferences.yourReverseProxy')
+    : currentUser.value.sso_provider,
+)
 
 const { data, loading, handleSubmit } = useForm<UpdateCurrentProfileData>({
   initialValues: {
@@ -59,8 +67,9 @@ const { data, loading, handleSubmit } = useForm<UpdateCurrentProfileData>({
     avatar: undefined,
   },
   toast: {
-    loading: 'Saving profile…',
-    success: () => (data.email === currentUser.value.email ? 'Profile updated.' : 'Confirmation email sent.'),
+    loading: t('preferences.savingProfile'),
+    success: () =>
+      data.email === currentUser.value.email ? t('preferences.profileUpdated') : t('preferences.confirmationEmailSent'),
   },
   onSubmit: async data => {
     if (isDemo) {

@@ -156,6 +156,7 @@ class SongResource extends JsonResource
                 'podcast_id' => $this->unless($embedding, $this->song->podcast->id),
                 'podcast_title' => $this->song->podcast->title,
                 'podcast_author' => $this->song->podcast->metadata->author,
+                ...$this->resolveEpisodeSourceAttributes($embedding),
             ];
         } else {
             $data += [

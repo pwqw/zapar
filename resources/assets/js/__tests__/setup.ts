@@ -45,6 +45,7 @@ window.KOEL = {
   base_url: 'http://test/',
   build: null,
   is_demo: false,
+  locale: 'en',
   pusher: { app_key: '', app_cluster: '' },
   reverb: null,
   branding: { name: 'Koel', logo: '', cover: '' },

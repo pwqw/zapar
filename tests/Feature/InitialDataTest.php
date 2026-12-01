@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Features\Support\Enums\UiSurface;
+use App\Features\Support\UiFlagRegistry;
 use App\Models\PlaylistFolder;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -48,11 +50,24 @@ class InitialDataTest extends TestCase
             ],
             'supports_batch_downloading',
             'lyrics_services',
+            'ui',
         ]);
+
+        self::assertSame([], $response->json('ui'));
 
         $folders = collect($response->json('playlist_folders'));
 
         self::assertNull($folders->firstWhere('id', $parent->id)['parent_id']);
         self::assertSame($parent->id, $folders->firstWhere('id', $child->id)['parent_id']);
+    }
+
+    #[Test]
+    public function exposesRegisteredUiFlagOverrides(): void
+    {
+        $user = create_user();
+
+        $this->app->make(UiFlagRegistry::class)->register(UiSurface::PLUS_UPGRADE, false);
+
+        $this->getAs('/api/data', $user)->assertJsonPath('ui.plus_upgrade', false);
     }
 }

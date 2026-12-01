@@ -2,11 +2,18 @@ import { authService } from '@/services/authService'
 import { http } from '@/services/http'
 import { userStore } from '@/stores/userStore'
 
+export interface InvitationConsentPayload {}
+
 export const invitationService = {
   getUserProspect: async (token: string) => await http.get<User>(`invitations?token=${token}`),
 
-  async accept(token: string, name: string, password: string) {
-    const compositeToken = await http.post<CompositeToken>('invitations/accept', { token, name, password })
+  async accept(token: string, name: string, password: string, consent: InvitationConsentPayload) {
+    const compositeToken = await http.post<CompositeToken>('invitations/accept', {
+      token,
+      name,
+      password,
+      ...consent,
+    })
 
     authService.setTokensUsingCompositeToken(compositeToken)
   },

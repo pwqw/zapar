@@ -1,7 +1,7 @@
 <template>
   <ScreenBase>
     <template #header>
-      <ScreenHeader layout="collapsed"> Upload Media </ScreenHeader>
+      <ScreenHeader layout="collapsed">{{ t('screens.upload') }}</ScreenHeader>
     </template>
 
     <div
@@ -22,7 +22,7 @@
             data-testid="upload-stop-all-btn"
             @click="stopAll"
           >
-            Stop All
+            {{ t('screens.stopAll') }}
           </Btn>
         </UploadSummary>
 
@@ -62,9 +62,11 @@
           </VirtualScroller>
 
           <footer v-if="currentFilter === 'errored' && filterCounts.errored" class="flex justify-end gap-1.5">
-            <Btn size="small" variant="success" data-testid="upload-retry-all-btn" @click="retryAll">Retry All</Btn>
+            <Btn size="small" variant="success" data-testid="upload-retry-all-btn" @click="retryAll">{{
+              $t('screens.retryAll')
+            }}</Btn>
             <Btn size="small" variant="neutral" data-testid="upload-remove-all-btn" @click="removeFailedEntries">
-              Remove Failed
+              {{ t('screens.removeFailed') }}
             </Btn>
           </footer>
         </div>
@@ -75,11 +77,11 @@
           <Icon :icon="faUpload" />
         </template>
 
-        {{ canDropFolders ? 'Drop files or folders to upload' : 'Drop files to upload' }}
+        {{ canDropFolders ? t('screens.dropFiles') : t('screens.dropFilesNoFolders') }}
 
         <span class="secondary block">
           <a class="block relative text-k-fg-70! hover:text-k-fg!" role="button">
-            or click here to select songs
+            {{ t('screens.clickToSelect') }}
             <input
               :accept="acceptAttribute"
               class="absolute opacity-0 w-full h-full z-2 cursor-pointer left-0 top-0"
@@ -97,7 +99,7 @@
       <template #icon>
         <Icon :icon="faWarning" />
       </template>
-      No media path set.
+      {{ t('screens.noMediaPath') }}
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -105,6 +107,7 @@
 <script lang="ts" setup>
 import { faUpload, faWarning } from '@fortawesome/free-solid-svg-icons'
 import { computed, defineAsyncComponent, ref, toRef, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { isDirectoryReadingSupported as canDropFolders } from '@/utils/supports'
 import { acceptedExtensions } from '@/utils/mediaHelper'
@@ -128,12 +131,12 @@ const UploadItem = defineAsyncComponent(() => import('@/components/ui/upload/Upl
 type FileFilter = 'in-progress' | 'done' | 'skipped' | 'errored'
 type UploadFilter = FileFilter | 'duplicated'
 
-const FILTER_LABELS: Record<UploadFilter, string> = {
-  'in-progress': 'In Progress',
-  done: 'Done',
-  skipped: 'Skipped',
-  errored: 'Errored',
-  duplicated: 'Duplicated',
+const FILTER_LABEL_KEYS: Record<UploadFilter, string> = {
+  'in-progress': 'screens.uploadStatus.inProgress',
+  done: 'screens.uploadStatus.done',
+  skipped: 'screens.uploadStatus.skipped',
+  errored: 'screens.uploadStatus.errored',
+  duplicated: 'screens.uploadStatus.duplicated',
 }
 
 const FILTER_STATUSES: Record<FileFilter, UploadStatus[]> = {
@@ -142,6 +145,8 @@ const FILTER_STATUSES: Record<FileFilter, UploadStatus[]> = {
   skipped: ['Skipped'],
   errored: ['Errored', 'Canceled'],
 }
+
+const { t } = useI18n()
 
 const ROW_GAP = 6
 const ROW_HEIGHT = 36 + ROW_GAP
@@ -163,9 +168,9 @@ const visibleFiles = computed(() =>
 )
 
 const filterOptions = computed(() =>
-  (Object.keys(FILTER_LABELS) as UploadFilter[]).map(filter => ({
+  (Object.keys(FILTER_LABEL_KEYS) as UploadFilter[]).map(filter => ({
     value: filter,
-    label: FILTER_LABELS[filter],
+    label: t(FILTER_LABEL_KEYS[filter]),
     testId: `upload-filter-${filter}`,
   })),
 )
@@ -217,7 +222,7 @@ const removeFailedEntries = () => uploadService.removeFailed()
 const { showConfirmDialog } = useDialogBox()
 
 const stopAll = async () => {
-  if (await showConfirmDialog('Stop all uploads?')) {
+  if (await showConfirmDialog(t('screens.stopAllUploadsConfirm'))) {
     uploadService.stopAll()
   }
 }

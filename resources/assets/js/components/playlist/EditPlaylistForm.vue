@@ -1,7 +1,7 @@
 <template>
   <form name="edit-playlist" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Playlist</h1>
+      <h1>{{ t('playlists.editPlaylistHeading') }}</h1>
     </header>
 
     <main class="flex flex-col">
@@ -16,8 +16,8 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -25,6 +25,7 @@
 <script lang="ts" setup>
 import { pick } from 'lodash-es'
 import { toRaw } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import type { UpdatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
@@ -38,13 +39,15 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { playlist } = props
 
+const { t } = useI18n()
+
 const close = () => emit('close')
 
 const { data, loading, handleSubmit, maybeClose } = useForm<UpdatePlaylistData>({
   initialValues: { ...pick(playlist, 'name', 'folder_id', 'description', 'cover'), folder_name: null },
   toast: {
-    loading: 'Saving playlist…',
-    success: 'Playlist updated.',
+    loading: t('playlists.saving'),
+    success: t('playlists.updated'),
   },
   onSubmit: async data => {
     const formData = structuredClone(toRaw(data))

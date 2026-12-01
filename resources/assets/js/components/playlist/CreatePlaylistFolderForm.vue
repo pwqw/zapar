@@ -6,23 +6,24 @@
     @keydown.esc="maybeClose"
   >
     <header>
-      <h1>New Playlist Folder</h1>
+      <h1>{{ t('playlists.folder.new') }}</h1>
     </header>
 
     <main>
       <FormRow>
-        <TextInput v-model="data.name" v-koel-focus name="name" placeholder="Folder name" required />
+        <TextInput v-model="data.name" v-koel-focus name="name" :placeholder="t('playlists.folder.name')" required />
       </FormRow>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { playlistFolderStore } from '@/stores/playlistFolderStore'
 import { useForm } from '@/composables/useForm'
 
@@ -35,6 +36,8 @@ const props = withDefaults(defineProps<{ parent?: PlaylistFolder | null }>(), {
   parent: null,
 })
 
+const { t } = useI18n()
+
 const close = () => emit('close')
 
 const { data, loading, handleSubmit, maybeClose } = useForm<Pick<PlaylistFolder, 'name'>>({
@@ -42,8 +45,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<Pick<PlaylistFolder,
     name: '',
   },
   toast: {
-    loading: 'Creating folder…',
-    success: (folder: PlaylistFolder) => `Playlist folder "${folder.name}" created.`,
+    loading: t('playlists.folder.creating'),
+    success: (folder: PlaylistFolder) => t('playlists.folder.created', { name: folder.name }),
   },
   onSubmit: async ({ name }) =>
     props.parent ? await playlistFolderStore.store(name, props.parent) : await playlistFolderStore.store(name),

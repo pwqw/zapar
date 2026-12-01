@@ -2,8 +2,10 @@
   <form name="create-playlist" class="md:w-[480px] w-full" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
       <h1>
-        New Playlist
-        <span v-if="playables.length" data-testid="from-playables">from {{ pluralize(playables, entityName) }}</span>
+        {{ t('playlists.newPlaylist') }}
+        <span v-if="playables.length" data-testid="from-playables">
+          {{ t('playlists.fromItems', { count: playables.length, item: itemName }) }}
+        </span>
       </h1>
     </header>
 
@@ -19,18 +21,18 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { CreatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
-import { pluralize } from '@/utils/formatters'
 import { useRouter } from '@/composables/useRouter'
 import { useForm } from '@/composables/useForm'
 
@@ -45,6 +47,7 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 
 const { playables, folder: targetFolder } = props
 
+const { t } = useI18n()
 const { go, url } = useRouter()
 
 const close = () => emit('close')
@@ -58,8 +61,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<CreatePlaylistData>(
     cover: null,
   },
   toast: {
-    loading: 'Creating playlist…',
-    success: (playlist: Playlist) => `Playlist "${playlist.name}" created.`,
+    loading: t('playlists.creating'),
+    success: (playlist: Playlist) => t('playlists.created', { name: playlist.name }),
   },
   onSubmit: async data => await playlistStore.store(data, playables),
   onSuccess: (playlist: Playlist) => {
@@ -69,14 +72,16 @@ const { data, loading, handleSubmit, maybeClose } = useForm<CreatePlaylistData>(
   onClose: close,
 })
 
-const entityName = computed(() => {
+const itemName = computed(() => {
+  const plural = playables.length !== 1
+
   switch (getPlayableCollectionContentType(playables)) {
     case 'songs':
-      return 'song'
+      return (plural ? t('messages.songPlural') : t('messages.songSingular')).toLowerCase()
     case 'episodes':
-      return 'episode'
+      return (plural ? t('messages.episodesPlural') : t('messages.episodesSingular')).toLowerCase()
     default:
-      return 'item'
+      return (plural ? t('messages.genericItemPlural') : t('messages.genericItemSingular')).toLowerCase()
   }
 })
 </script>

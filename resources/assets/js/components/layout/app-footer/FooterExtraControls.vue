@@ -9,7 +9,7 @@
         @click.prevent="toggleVisualizer"
       >
         <Icon :icon="faBolt" fixed-width />
-        <span class="sr-only">Toggle visualizer</span>
+        <span class="sr-only">{{ t('ui.tooltips.toggleVisualizer') }}</span>
       </FooterBtn>
 
       <FooterBtn
@@ -19,7 +19,7 @@
         @click.prevent="showEqualizer"
       >
         <AudioLinesIcon :size="16" />
-        <span class="sr-only">Show equalizer</span>
+        <span class="sr-only">{{ t('ui.tooltips.showEqualizer') }}</span>
       </FooterBtn>
 
       <VolumeSlider />
@@ -42,6 +42,7 @@
 import { faBolt, faCompress, faExpand } from '@fortawesome/free-solid-svg-icons'
 import { AudioLinesIcon } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { eventBus } from '@/utils/eventBus'
 import {
   isAirPlaySupported,
@@ -64,12 +65,15 @@ import FooterMiniPlayerButton from '@/components/layout/app-footer/FooterMiniPla
 
 const Equalizer = defineAsyncComponent(() => import('@/components/ui/equalizer/Equalizer.vue'))
 const { openModal } = useModal()
+const { t } = useI18n()
 
 const streamable = requireInjection(CurrentStreamableKey, ref())
 const playable = computed(() => (streamable.value && !isRadioStation(streamable.value) ? streamable.value : null))
 
 const isFullscreen = ref(false)
-const fullscreenButtonLabel = computed(() => (isFullscreen.value ? 'Exit fullscreen mode' : 'Enter fullscreen mode'))
+const fullscreenButtonLabel = computed(() =>
+  isFullscreen.value ? t('ui.tooltips.exitFullscreenMode') : t('ui.tooltips.enterFullscreenMode'),
+)
 
 const { go, isCurrentScreen, url } = useRouter()
 

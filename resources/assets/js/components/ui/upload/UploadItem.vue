@@ -5,7 +5,7 @@
         <ProgressRing
           v-if="showsProgressRing"
           :title="progressDetails"
-          :aria-label="`Upload progress for ${file.name}`"
+          :aria-label="t('ui.upload.progressFor', { name: file.name })"
           :value="file.status === 'Ready' ? 0 : file.progress"
           class="size-4 shrink-0 ml-4 text-k-highlight"
           data-testid="upload-item-progress"
@@ -34,12 +34,12 @@
           {{ file.message }}
         </span>
         <span v-if="file.status === 'Retrying'" class="shrink-0 px-3 text-k-fg-50" data-testid="upload-item-state">
-          Retrying&hellip;
+          {{ t('ui.upload.retrying') }}
         </span>
         <span v-if="canStop || canRetry || canRemove" class="shrink-0 flex gap-1.5 pr-1.5">
-          <Btn v-if="canStop" size="small" variant="neutral" @click="stop">Stop</Btn>
-          <Btn v-if="canRetry" size="small" variant="success" @click="retry">Retry</Btn>
-          <Btn v-if="canRemove" size="small" variant="neutral" @click="remove">Remove</Btn>
+          <Btn v-if="canStop" size="small" variant="neutral" @click="stop">{{ t('ui.buttons.stop') }}</Btn>
+          <Btn v-if="canRetry" size="small" variant="success" @click="retry">{{ t('ui.buttons.retry') }}</Btn>
+          <Btn v-if="canRemove" size="small" variant="neutral" @click="remove">{{ t('ui.buttons.remove') }}</Btn>
         </span>
         <span
           v-if="file.status === 'Uploaded'"
@@ -48,10 +48,10 @@
           data-testid="upload-item-uploaded"
         >
           <Icon :icon="faCircleCheck" />
-          <span class="sr-only">Uploaded</span>
+          <span class="sr-only">{{ t('ui.upload.uploaded') }}</span>
         </span>
         <span v-if="isProcessing" class="shrink-0 px-3 text-k-fg-50" data-testid="upload-item-processing">
-          Processing
+          {{ t('ui.upload.processing') }}
         </span>
       </div>
     </div>
@@ -61,6 +61,7 @@
 <script lang="ts" setup>
 import { faCircleCheck, faExclamationTriangle, faInfoCircle, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { computed, defineAsyncComponent, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDialogBox } from '@/composables/useDialogBox'
 import type { UploadFile } from '@/services/uploadService'
 import { uploadService } from '@/services/uploadService'
@@ -75,6 +76,7 @@ const Btn = defineAsyncComponent(() => import('@/components/ui/form/Btn.vue'))
 
 const { file } = toRefs(props)
 const { url } = useRouter()
+const { t } = useI18n()
 
 const isProcessing = computed(() => file.value.status === 'Processing')
 const showsProgressRing = computed(() => ['Ready', 'Uploading', 'Retrying'].includes(file.value.status))
@@ -82,7 +84,11 @@ const progressDetails = computed(() => {
   const progress = file.value.status === 'Ready' ? 0 : file.value.progress
   const size = file.value.file.size
 
-  return `${Math.round(progress)}% · ${formatBytes(Math.floor((size * progress) / 100))} of ${formatBytes(size)}`
+  return t('ui.upload.progressDetails', {
+    percent: Math.round(progress),
+    uploaded: formatBytes(Math.floor((size * progress) / 100)),
+    total: formatBytes(size),
+  })
 })
 const canRetry = computed(() => file.value.status === 'Canceled' || file.value.status === 'Errored')
 const canStop = computed(() => file.value.status === 'Uploading')
@@ -100,7 +106,7 @@ const remove = () => uploadService.remove(file.value)
 const retry = () => uploadService.retry(file.value)
 
 const stop = async () => {
-  if ((await showConfirmDialog('Stop this upload?')) && file.value.status === 'Uploading') {
+  if ((await showConfirmDialog(t('ui.upload.stopConfirm'))) && file.value.status === 'Uploading') {
     uploadService.abort(file.value)
   }
 }

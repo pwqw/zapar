@@ -1,7 +1,7 @@
 <template>
   <ScreenBase :background-image="artist?.image || undefined">
     <template #header>
-      <ScreenHeaderSkeleton v-if="loading && !artist" role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-if="loading && !artist" role="status" aria-busy="true" :aria-label="t('misc.loading')" />
 
       <ScreenHeader v-if="artist" :disabled="loading" :layout="songs.length ? 'expanded' : 'collapsed'">
         {{ artist.name }}
@@ -31,9 +31,10 @@
               @toggle="toggleFavorite"
             />
             <StarRating :rateable="artist" class="px-2" />
+            <HookSlot name="resource.detail.actions" :context="{ resource: artist, resourceType: 'artist' }" />
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('misc.moreActions') }}</span>
             </Btn>
           </SongListControls>
         </template>
@@ -43,14 +44,14 @@
     <ScreenTabs v-if="artist" class="-m-6" :class="loading && 'pointer-events-none'">
       <div v-if="view === 'songs'" class="songs-pane">
         <ScreenHeaderSpace v-if="loading" />
-        <SongListSkeleton v-if="loading" role="status" aria-busy="true" aria-label="Loading" />
+        <SongListSkeleton v-if="loading" role="status" aria-busy="true" :aria-label="t('misc.loading')" />
         <SongList v-if="!loading && artist" ref="songList" @sort="saveSort" @press:enter="onPressEnter" />
       </div>
 
       <ScreenHeaderScrollBox v-else class="overview-pane flex-1 px-6 pb-6">
         <div class="space-y-12">
           <ShelfSection v-if="loading || songs.length" data-testid="artist-top-songs">
-            <template #header>Songs</template>
+            <template #header>{{ t('misc.songs') }}</template>
             <template #actions>
               <Btn
                 v-if="songs.length > topSongs.length"
@@ -60,7 +61,7 @@
                 tag="a"
                 variant="highlight"
               >
-                Show All
+                {{ t('screens.showAll') }}
               </Btn>
             </template>
             <PlayableCardGridSkeleton
@@ -68,13 +69,13 @@
               class="-mx-6"
               role="status"
               aria-busy="true"
-              aria-label="Loading"
+              :aria-label="t('misc.loading')"
             />
             <PlayableCardGrid v-else class="-mx-6" :playables="topSongs" />
           </ShelfSection>
 
           <ShelfSection v-if="!albums || albums.length" data-testid="artist-albums">
-            <template #header>Albums</template>
+            <template #header>{{ t('misc.albums') }}</template>
             <Carousel>
               <template v-if="albums">
                 <AlbumCard v-for="album in albums" :key="album.id" :album :show-release-year="true" />
@@ -86,14 +87,14 @@
           </ShelfSection>
 
           <ShelfSection v-if="showsInformation && !infoEmpty" data-testid="artist-about">
-            <template #header>About</template>
+            <template #header>{{ t('screens.about') }}</template>
             <ExpandableContentBlock :key="artist.id">
               <ArtistInfo :artist mode="full" @empty="infoEmpty = true" />
             </ExpandableContentBlock>
           </ShelfSection>
 
           <ShelfSection v-if="useTicketmaster" data-testid="artist-events">
-            <template #header>Events</template>
+            <template #header>{{ t('misc.events') }}</template>
             <ArtistEventList :artist />
           </ShelfSection>
         </div>
@@ -106,6 +107,7 @@
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { orderBy } from 'lodash-es'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { eventBus } from '@/utils/eventBus'
 import { pluralize } from '@/utils/formatters'
@@ -137,6 +139,7 @@ import ExpandableContentBlock from '@/components/ui/album-artist/ExpandableConte
 import PlayableCardGrid from '@/components/screens/home/PlayableCardGrid.vue'
 import PlayableCardGridSkeleton from '@/components/screens/home/PlayableCardGridSkeleton.vue'
 import Btn from '@/components/ui/form/Btn.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const ArtistInfo = defineAsyncComponent(() => import('@/components/artist/ArtistInfo.vue'))
 const ArtistEventList = defineAsyncComponent(() => import('@/components/artist/ArtistEventList.vue'))
@@ -146,6 +149,7 @@ const ArtistContextMenu = defineAsyncComponent(() => import('@/components/artist
 
 const TOP_SONG_COUNT = 10
 
+const { t } = useI18n()
 const { PlayableListControls: SongListControls, config } = usePlayableListControls('Artist')
 const { useLastfm, useMusicBrainz, useTicketmaster } = useThirdPartyServices()
 const { getRouteParam, go, onScreenActivated, onRouteChanged, url, triggerNotFound } = useRouter()

@@ -9,14 +9,15 @@
     </VirtualScroller>
 
     <footer class="flex justify-end gap-2">
-      <Btn :disabled="keepingAll" variant="success" @click="keepAll">Keep All</Btn>
-      <Btn variant="destructive" @click="confirmDiscardAll">Discard All</Btn>
+      <Btn :disabled="keepingAll" variant="success" @click="keepAll">{{ t('ui.upload.keepAll') }}</Btn>
+      <Btn variant="destructive" @click="confirmDiscardAll">{{ t('ui.upload.discardAll') }}</Btn>
     </footer>
   </section>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { uploadService } from '@/services/uploadService'
 
@@ -31,6 +32,7 @@ defineProps<{ songs: DuplicateUpload[] }>()
 const ROW_GAP = 6
 const ROW_HEIGHT = 36 + ROW_GAP
 
+const { t } = useI18n()
 const { showConfirmDialog } = useDialogBox()
 
 const keepingAll = ref(false)
@@ -46,7 +48,7 @@ const keepAll = async () => {
 }
 
 const confirmDiscardAll = async () => {
-  if (await showConfirmDialog('Discard all duplicate uploads?')) {
+  if (await showConfirmDialog(t('ui.upload.discardAllConfirm'))) {
     uploadService.discardAllDuplicates()
   }
 }

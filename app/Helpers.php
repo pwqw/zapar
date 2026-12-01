@@ -146,11 +146,7 @@ function collect_sso_providers(): array
 
     $providers = [];
 
-    if (
-        config('services.google.client_id')
-        && config('services.google.client_secret')
-        && config('services.google.hd')
-    ) {
+    if (sso_google_configured()) {
         $providers[] = 'Google';
     }
 
@@ -251,7 +247,7 @@ function koel_build_id(): ?string
 
 function koel_branding(?string $key = null): Branding|string|null
 {
-    Assert::inArray($key, [null, 'name', 'logo', 'cover']);
+    Assert::inArray($key, [null, 'name', 'logo', 'cover', 'favicon', 'description', 'share_image', 'accent_color']);
 
     $branding = once(static function (): Branding {
         /** @var SettingService $service */

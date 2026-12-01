@@ -33,7 +33,7 @@ class AlbumTest extends PlusTestCase
     }
 
     #[Test]
-    public function adminCannotUpdateIfNonOwner(): void
+    public function adminWithManageSongsCanUpdateAnyAlbum(): void
     {
         $album = Album::factory()->createOne();
         $scaryBossMan = create_admin();
@@ -47,7 +47,9 @@ class AlbumTest extends PlusTestCase
                 'year' => 2023,
             ],
             $scaryBossMan,
-        )->assertForbidden();
+        )->assertJsonStructure(AlbumResource::JSON_STRUCTURE);
+
+        self::assertEquals('Updated Album Name', $album->refresh()->name);
     }
 
     #[Test]

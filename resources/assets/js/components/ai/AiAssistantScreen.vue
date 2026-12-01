@@ -9,7 +9,7 @@
       @click="goBack"
     >
       <XIcon class="w-6 h-6" />
-      <span class="sr-only">Close</span>
+      <span class="sr-only">{{ t('ai.close') }}</span>
     </button>
 
     <!-- Initial state: centered prompt -->
@@ -42,6 +42,7 @@
 <script lang="ts" setup>
 import { XIcon } from 'lucide-vue-next'
 import { nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { playback } from '@/services/playbackManager'
 import { queueStore } from '@/stores/queueStore'
 import { useAiChat } from '@/composables/useAiChat'
@@ -53,6 +54,7 @@ import AiChatHistory from '@/components/ai/AiChatHistory.vue'
 import AiPromptBox from '@/components/ai/AiPromptBox.vue'
 import AiSamplePrompts from '@/components/ai/AiSamplePrompts.vue'
 
+const { t } = useI18n()
 const { toastSuccess } = useMessageToaster()
 const { go, onScreenActivated, url } = useRouter()
 const { handleHttpError } = useErrorHandler()
@@ -78,11 +80,11 @@ const handleSubmit = async (text: string) => {
     }
 
     if (result.action === 'create_smart_playlist') {
-      toastSuccess(`Playlist "${result.resource.name}" created.`)
+      toastSuccess(t('playlists.created', { name: result.resource.name }))
     } else if (result.action === 'add_radio_station') {
-      toastSuccess(`Station "${result.resource.name}" added.`)
+      toastSuccess(t('radio.added', { name: result.resource.name }))
     } else if (result.action === 'add_podcast') {
-      toastSuccess(`Podcast "${result.resource.title}" added.`)
+      toastSuccess(t('podcasts.added', { title: result.resource.title }))
     } else if (result.action === 'play_episode') {
       await playback().play(result.resource.episode, result.resource.position)
     } else if (result.action === 'play_radio_station') {

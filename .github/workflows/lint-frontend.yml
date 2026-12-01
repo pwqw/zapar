@@ -1,25 +1,16 @@
 name: Frontend Lint
 on:
   pull_request:
-    branches:
-      - master
-    paths:
-      - resources/assets/**
-      - package.json
-      - .github/workflows/lint-frontend.yml
-  push:
-    branches:
-      - master
-      - next
     paths:
       - resources/assets/**
       - package.json
       - .github/workflows/lint-frontend.yml
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.run_id || github.ref }}
-  cancel-in-progress: true
+  group: lint-frontend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   LARAVEL_BYPASS_ENV_CHECK: 1

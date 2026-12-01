@@ -18,7 +18,7 @@ class ValidImageData implements ValidationRule
         try {
             Image::fromBase64(Str::after($value, 'base64,'))->toBytes();
         } catch (Throwable) {
-            $fail("Invalid image for $attribute");
+            $fail(__('app.invalid_image_for_attribute'));
         }
     }
 }

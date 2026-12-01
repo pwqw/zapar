@@ -1,7 +1,7 @@
 <template>
   <form name="edit-playlist-folder" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Playlist Folder</h1>
+      <h1>{{ t('playlists.folder.edit') }}</h1>
     </header>
 
     <main class="flex flex-col gap-4">
@@ -9,16 +9,16 @@
         <TextInput
           v-model="data.name"
           v-koel-focus
-          aria-label="Folder name"
+          :aria-label="t('playlists.folder.name')"
           name="name"
-          placeholder="Folder name"
+          :placeholder="t('playlists.folder.name')"
           required
         />
       </FormRow>
       <FormRow>
-        <template #label>Parent Folder</template>
+        <template #label>{{ t('playlists.folder.parent') }}</template>
         <SelectBox v-model="data.parent_id">
-          <option :value="null">Root</option>
+          <option :value="null">{{ t('playlists.folder.root') }}</option>
           <option v-for="parent in parentFolders" :key="parent.id" :value="parent.id">
             {{ playlistFolderStore.pathFor(parent) }}
           </option>
@@ -27,8 +27,8 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('ui.buttons.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('dialogs.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -36,6 +36,7 @@
 <script lang="ts" setup>
 import { orderBy, pick } from 'lodash-es'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { playlistFolderStore } from '@/stores/playlistFolderStore'
 import { useForm } from '@/composables/useForm'
 
@@ -61,13 +62,15 @@ const parentFolders = computed(() => {
   )
 })
 
+const { t } = useI18n()
+
 const close = () => emit('close')
 
 const { data, loading, handleSubmit, maybeClose } = useForm<Pick<PlaylistFolder, 'name' | 'parent_id'>>({
   initialValues: pick(folder, 'name', 'parent_id'),
   toast: {
-    loading: 'Saving folder…',
-    success: 'Playlist folder updated.',
+    loading: t('playlists.folder.saving'),
+    success: t('playlists.folder.updated'),
   },
   onSubmit: async changes => await playlistFolderStore.update(folder, changes),
   onSuccess: close,

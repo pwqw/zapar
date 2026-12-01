@@ -10,6 +10,7 @@ export default (): Artist => {
     created_at: faker.date.past().toISOString(),
     mbid: faker.string.uuid(),
     is_external: false,
+    is_shareable: true,
     favorite: faker.datatype.boolean(),
     rating: faker.number.int({ min: 0, max: 5 }),
     permissions: {

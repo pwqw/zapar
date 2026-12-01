@@ -2,8 +2,16 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { ref } from 'vue'
 import { waitFor } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
+import { consentService } from '@/services/consentService'
 import { commonStore } from '@/stores/commonStore'
 import Component from './AppInitializer.vue'
+
+const consentStatus: ConsentStatus = {
+  pending: false,
+  required: ['terms', 'privacy'],
+  version: '1',
+  fingerprint: 'fingerprint',
+}
 
 vi.mock('@/services/socketService', () => ({
   socketService: {
@@ -47,6 +55,7 @@ describe('appInitializer.vue', () => {
 
   it('emits success after init', async () => {
     h.mock(commonStore, 'init').mockResolvedValue(undefined)
+    h.mock(consentService, 'getStatus').mockResolvedValue(consentStatus)
 
     const { emitted } = h.render(Component)
 
@@ -65,5 +74,15 @@ describe('appInitializer.vue', () => {
     await waitFor(() => {
       expect(emitted().error).toBeTruthy()
     })
+  })
+
+  it('keeps the session when the consent status request fails', async () => {
+    h.mock(commonStore, 'init').mockResolvedValue(undefined)
+    h.mock(consentService, 'getStatus').mockRejectedValue(new Error('Consent status unavailable'))
+
+    const { emitted } = h.render(Component)
+
+    await waitFor(() => expect(emitted().success).toBeTruthy())
+    expect(emitted().error).toBeUndefined()
   })
 })

@@ -343,9 +343,21 @@ describe('playableContextMenu.vue', () => {
     expect(screen.queryByText('Edit…')).toBeNull()
   })
 
-  it('has an option to copy shareable URL in Community edition', async () => {
-    await renderComponent(h.factory('song').make())
+  it('has an option to copy shareable URL for a public song in Community edition', async () => {
+    await renderComponent(h.factory('song').make({ is_public: true }))
     screen.getByText('Copy URL')
+  })
+
+  it('does not have an option to copy a private song URL in Community edition', async () => {
+    await renderComponent(h.factory('song').make({ is_public: false }))
+    expect(screen.queryByText('Copy URL')).toBeNull()
+  })
+
+  it('has an option to copy shareable URL for an episode in Plus edition', async () => {
+    await h.withPlusEdition(async () => {
+      await renderComponent(h.factory('episode').make())
+      screen.getByText('Copy URL')
+    })
   })
 
   it('has an option to copy shareable URL if song is public in Plus edition', async () => {
@@ -421,105 +433,53 @@ describe('playableContextMenu.vue', () => {
     await assertOpenModal(openModalMock, CreatePlaylistForm, { folder: null, playables })
   })
 
-  it('makes songs private', async () =>
-    await h.withPlusEdition(async () => {
-      const user = h.factory('user').state('current').make() as CurrentUser
-      const songs = h.factory('song').make(
-        {
-          is_public: true,
-          owner_id: user.id,
-        },
-        5,
-      )
+  it('makes songs private as a verified Community user', async () => {
+    const user = h.factory('user').state('current').make() as CurrentUser
+    const songs = h.factory('song').make(
+      {
+        is_public: true,
+        owner_id: user.id,
+      },
+      5,
+    )
 
-      h.actingAsUser(user)
+    h.actingAsUser(user)
 
-      const toastMock = h.mock(MessageToasterStub.value, 'promise')
-      await renderComponent(songs)
-      const privatizeMock = h.mock(playableStore, 'privatizeSongs').mockResolvedValue(songs.map(song => song.id))
+    const toastMock = h.mock(MessageToasterStub.value, 'promise')
+    await renderComponent(songs)
+    const privatizeMock = h.mock(playableStore, 'privatizeSongs').mockResolvedValue(songs.map(song => song.id))
 
-      await h.user.click(screen.getByText('Mark as Private'))
+    await h.user.click(screen.getByText('Mark as Private'))
 
-      expect(privatizeMock).toHaveBeenCalledWith(songs)
-      expect(toastMock).toHaveBeenCalledWith(privatizeMock.mock.results[0].value, expect.anything())
-    }))
+    expect(privatizeMock).toHaveBeenCalledWith(songs)
+    expect(toastMock).toHaveBeenCalledWith(privatizeMock.mock.results[0].value, expect.anything())
+  })
 
-  it('makes songs public', async () =>
-    await h.withPlusEdition(async () => {
-      const user = h.factory('user').state('current').make() as CurrentUser
-      const songs = h.factory('song').make(
-        {
-          is_public: false,
-          owner_id: user.id,
-        },
-        5,
-      )
+  it('makes songs public as a verified Community user', async () => {
+    const user = h.factory('user').state('current').make() as CurrentUser
+    const songs = h.factory('song').make(
+      {
+        is_public: false,
+        owner_id: user.id,
+      },
+      5,
+    )
 
-      h.actingAsUser(user)
+    h.actingAsUser(user)
 
-      const toastMock = h.mock(MessageToasterStub.value, 'promise')
-      await renderComponent(songs)
-      const publicizeMock = h.mock(playableStore, 'publicizeSongs').mockResolvedValue(songs.map(song => song.id))
+    const toastMock = h.mock(MessageToasterStub.value, 'promise')
+    await renderComponent(songs)
+    const publicizeMock = h.mock(playableStore, 'publicizeSongs').mockResolvedValue(songs.map(song => song.id))
 
-      await h.user.click(screen.getByText('Unmark as Private'))
+    await h.user.click(screen.getByText('Unmark as Private'))
 
-      expect(publicizeMock).toHaveBeenCalledWith(songs)
-      expect(toastMock).toHaveBeenCalledWith(publicizeMock.mock.results[0].value, expect.anything())
-    }))
+    expect(publicizeMock).toHaveBeenCalledWith(songs)
+    expect(toastMock).toHaveBeenCalledWith(publicizeMock.mock.results[0].value, expect.anything())
+  })
 
   it('does not have an option to make songs public or private if current user is not owner', async () => {
-    await h.withPlusEdition(async () => {
-      const user = h.factory('user').state('current').make() as CurrentUser
-      const owner = h.factory('user').make()
-      const songs = h.factory('song').make(
-        {
-          is_public: false,
-          owner_id: owner.id,
-        },
-        5,
-      )
-
-      h.actingAsUser(user)
-
-      await renderComponent(songs)
-
-      expect(screen.queryByText('Unmark as Private')).toBeNull()
-      expect(screen.queryByText('Mark as Private')).toBeNull()
-    })
-  })
-
-  it('has both options to make public and private if songs have mixed visibilities', async () => {
-    await h.withPlusEdition(async () => {
-      const owner = h.factory('user').state('current').make() as CurrentUser
-      const songs = h
-        .factory('song')
-        .make(
-          {
-            is_public: false,
-            owner_id: owner.id,
-          },
-          2,
-        )
-        .concat(
-          ...h.factory('song').make(
-            {
-              is_public: true,
-              owner_id: owner.id,
-            },
-            3,
-          ),
-        )
-
-      h.actingAsUser(owner)
-      await renderComponent(songs)
-
-      screen.getByText('Unmark as Private')
-      screen.getByText('Mark as Private')
-    })
-  })
-
-  it('does not have an option to make songs public or private or Community edition', async () => {
-    const owner = h.factory('user').state('current').make() as CurrentUser
+    const user = h.factory('user').state('current').make() as CurrentUser
+    const owner = h.factory('user').make()
     const songs = h.factory('song').make(
       {
         is_public: false,
@@ -528,11 +488,58 @@ describe('playableContextMenu.vue', () => {
       5,
     )
 
-    h.actingAsUser(owner)
+    h.actingAsUser(user)
+
     await renderComponent(songs)
 
     expect(screen.queryByText('Unmark as Private')).toBeNull()
     expect(screen.queryByText('Mark as Private')).toBeNull()
+  })
+
+  it('does not have an option to change visibility for an unverified owner', async () => {
+    const user = h.factory('user').state('current').make({ verified: false }) as CurrentUser
+    const songs = h.factory('song').make(
+      {
+        is_public: true,
+        owner_id: user.id,
+      },
+      5,
+    )
+
+    h.actingAsUser(user)
+
+    await renderComponent(songs)
+
+    expect(screen.queryByText('Unmark as Private')).toBeNull()
+    expect(screen.queryByText('Mark as Private')).toBeNull()
+  })
+
+  it('has both visibility options for mixed songs as a verified Community user', async () => {
+    const owner = h.factory('user').state('current').make() as CurrentUser
+    const songs = h
+      .factory('song')
+      .make(
+        {
+          is_public: false,
+          owner_id: owner.id,
+        },
+        2,
+      )
+      .concat(
+        ...h.factory('song').make(
+          {
+            is_public: true,
+            owner_id: owner.id,
+          },
+          3,
+        ),
+      )
+
+    h.actingAsUser(owner)
+    await renderComponent(songs)
+
+    screen.getByText('Unmark as Private')
+    screen.getByText('Mark as Private')
   })
 
   it('requests the embed form', async () => {

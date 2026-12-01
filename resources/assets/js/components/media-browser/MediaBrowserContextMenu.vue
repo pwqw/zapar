@@ -1,9 +1,9 @@
 <template>
   <ul>
-    <MenuItem v-if="isForSingleFolder" @click="openFolder">Open</MenuItem>
-    <MenuItem @click="play">Play</MenuItem>
-    <MenuItem @click="shuffle">Shuffle</MenuItem>
-    <MenuItem @click="queue">Add to Queue</MenuItem>
+    <MenuItem v-if="isForSingleFolder" @click="openFolder">{{ $t('menu.mediaBrowser.open') }}</MenuItem>
+    <MenuItem @click="play">{{ $t('menu.mediaBrowser.play') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ $t('menu.mediaBrowser.shuffle') }}</MenuItem>
+    <MenuItem @click="queue">{{ $t('menu.mediaBrowser.addToQueue') }}</MenuItem>
   </ul>
 </template>
 
@@ -17,6 +17,7 @@ import { playableStore } from '@/stores/playableStore'
 import { pluralize } from '@/utils/formatters'
 import { mediaBrowser } from '@/services/mediaBrowser'
 import { usePlayCollection } from '@/composables/usePlayCollection'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ items: Array<Folder | Song> }>()
 const { items } = toRefs(props)
@@ -24,6 +25,7 @@ const { items } = toRefs(props)
 const { MenuItem, trigger } = useContextMenu()
 const { go, url } = useRouter()
 const { toastWarning, toastSuccess } = useMessageToaster()
+const { t } = useI18n()
 const { playCollection } = usePlayCollection()
 
 const isForSingleFolder = computed(() => items.value?.length === 1 && items.value[0].type === 'folders')
@@ -37,7 +39,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.resolveSongsFromMediaReferences(references, shuffle), {
       shuffle,
-      emptyMessage: 'Nothing to play.',
+      emptyMessage: t('emptyStates.nothingToPlay'),
     }),
   )
 
@@ -50,9 +52,9 @@ const queue = () =>
 
     if (songs.length) {
       queueStore.queue(songs)
-      toastSuccess(`${pluralize(songs, 'song')} added to queue.`)
+      toastSuccess(t('misc.addedToQueue', { count: songs.length, item: pluralize(songs, 'song') }))
     } else {
-      toastWarning('Nothing to queue.')
+      toastWarning(t('misc.nothingToQueue'))
     }
   })
 

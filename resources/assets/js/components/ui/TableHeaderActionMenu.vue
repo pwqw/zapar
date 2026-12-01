@@ -2,7 +2,7 @@
   <article>
     <button ref="button" class="w-full focus:text-k-highlight">
       <Icon :icon="faSort" />
-      <span class="sr-only">Sort</span>
+      <span class="sr-only">{{ $t('ui.table.sort') }}</span>
     </button>
     <Popover ref="popover" :anchor="button" placement="bottom-end" class="context-menu normal-case tracking-normal">
       <menu>
@@ -17,7 +17,7 @@
             <input
               :checked="shouldShowColumn(item.column)"
               :disabled="!isToggleable(item.column)"
-              :aria-label="`Show the ${item.label} column`"
+              :aria-label="$t('ui.table.showColumn', { label: item.label })"
               class="disabled:opacity-20 disabled:cursor-not-allowed bg-k-fg group-hover:border-k-highlight-fg h-4 aspect-square rounded-sm checked:border-k-fg-70 checked:border-2 checked:bg-k-highlight"
               type="checkbox"
             />

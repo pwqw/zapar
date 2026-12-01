@@ -38,9 +38,9 @@ class PlaylistCollaboratorController extends Controller
 
             return response()->noContent();
         } catch (CannotRemoveOwnerFromPlaylistException) {
-            abort(Response::HTTP_FORBIDDEN, 'You cannot remove yourself from your own playlist.');
+            abort(Response::HTTP_FORBIDDEN, __('app.cannot_remove_self_from_own_playlist'));
         } catch (NotAPlaylistCollaboratorException) {
-            abort(Response::HTTP_NOT_FOUND, 'This user is not a collaborator of this playlist.');
+            abort(Response::HTTP_NOT_FOUND, __('app.not_a_playlist_collaborator'));
         }
     }
 }

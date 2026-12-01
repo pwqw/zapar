@@ -5,17 +5,19 @@
         <UserAvatar v-koel-tooltip="user.name" :user class="border border-white/30" width="24" />
       </li>
     </ul>
-    <span v-if="remainderCount" class="ml-2"> +{{ remainderCount }} more </span>
+    <span v-if="remainderCount" class="ml-2"> {{ t('playlists.moreCollaborators', { count: remainderCount }) }} </span>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import UserAvatar from '@/components/user/UserAvatar.vue'
 
 const props = defineProps<{ collaborators: PlaylistCollaborator[] }>()
 const { collaborators } = toRefs(props)
+const { t } = useI18n()
 
 const displayedCollaborators = computed(() => collaborators.value.slice(0, 3))
 const remainderCount = computed(() => collaborators.value.length - displayedCollaborators.value.length)

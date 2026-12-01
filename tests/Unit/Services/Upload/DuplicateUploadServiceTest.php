@@ -63,8 +63,9 @@ class DuplicateUploadServiceTest extends TestCase
         $existingSong = Song::factory()->createOne();
         $reference = UploadReference::make('/media/song.mp3', '/media/song.mp3', 'song.mp3');
 
-        File::expects('hash')->with('/tmp/song.mp3', 'xxh128')->andReturn('fast-hash');
-        File::expects('hash')->with('/tmp/song.mp3', 'md5')->andReturn('legacy-hash');
+        $fileSystem = File::partialMock();
+        $fileSystem->expects('hash')->with('/tmp/song.mp3', 'xxh128')->andReturn('fast-hash');
+        $fileSystem->expects('hash')->with('/tmp/song.mp3', 'md5')->andReturn('legacy-hash');
         $this->songRepository
             ->expects('findByAnyHash')
             ->with(['fast-hash', 'legacy-hash'], $uploader)
@@ -99,7 +100,7 @@ class DuplicateUploadServiceTest extends TestCase
         $uploader = create_user(['preferences' => ['detect_duplicate_uploads' => true]]);
         $reference = UploadReference::make('/media/song.mp3', '/media/song.mp3', 'song.mp3');
 
-        File::expects('hash')->twice()->andReturn('abc123');
+        File::partialMock()->expects('hash')->twice()->andReturn('abc123');
         $this->songRepository->expects('findByAnyHash')->with(['abc123', 'abc123'], $uploader)->andReturnNull();
 
         $this->makeService()->detectDuplicate('/tmp/song.mp3', $reference, $uploader);

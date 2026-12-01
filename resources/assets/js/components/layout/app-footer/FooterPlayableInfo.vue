@@ -6,9 +6,9 @@
     @dragstart="onDragStart"
   >
     <button
-      v-koel-tooltip="playable ? 'Scroll to currently playing' : undefined"
+      v-koel-tooltip="playable ? t('ui.tooltips.scrollToCurrentlyPlaying') : undefined"
+      :aria-label="t('ui.tooltips.scrollToCurrentlyPlaying')"
       :disabled="!playable"
-      aria-label="Scroll to currently playing"
       class="album-thumb block h-[55%] md:h-3/4 aspect-square rounded-full bg-cover disabled:cursor-default"
       type="button"
       @click="scrollToCurrentInQueue"
@@ -28,6 +28,7 @@
 import isMobile from 'ismobilejs'
 import type { Ref } from 'vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { getPlayableProp, requireInjection, use } from '@/utils/helpers'
 import { isSong } from '@/utils/typeGuards'
 import { CurrentStreamableKey } from '@/config/symbols'
@@ -38,6 +39,7 @@ import { cache } from '@/services/cache'
 
 import MarqueeText from '@/components/ui/MarqueeText.vue'
 
+const { t } = useI18n()
 const { startDragging } = useDraggable('playables')
 const { go, url } = useRouter()
 const { cover: defaultCover } = useBranding()

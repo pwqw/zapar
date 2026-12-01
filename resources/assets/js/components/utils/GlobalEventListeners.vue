@@ -20,4 +20,9 @@ eventBus.on('LOG_OUT', async () => {
   go('/')
   forceReloadWindow()
 })
+
+eventBus.on('ANONYMOUS_SESSION_EXPIRED', () => {
+  go('/')
+  forceReloadWindow()
+})
 </script>

@@ -2,22 +2,15 @@ name: Backend Tests - MariaDB
 
 on:
   pull_request:
-    branches:
-      - master
-    paths-ignore:
-      - resources/assets/**
-      - docs/**
-  push:
-    branches:
-      - master
     paths-ignore:
       - resources/assets/**
       - docs/**
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.run_id || github.ref }}
-  cancel-in-progress: true
+  group: test-backend-mariadb-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -28,7 +21,7 @@ jobs:
     strategy:
       matrix:
         php-version: [ 8.3 ]
-        mariadb-version: [ 11.7 ]
+        mariadb-version: [ 11.7, 11.8 ]
       fail-fast: false
     services:
       mariadb:
@@ -71,7 +64,7 @@ jobs:
       - name: Run tests
         run: composer test
         env:
-          COMPOSER_PROCESS_TIMEOUT: 600
+          COMPOSER_PROCESS_TIMEOUT: 1200
       - name: Upload logs if broken
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure()
