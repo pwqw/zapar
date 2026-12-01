@@ -57,4 +57,33 @@ class RadioStationRepository extends Repository implements ScoutableRepository
         return RadioStation::query()
             ->withUserContext(user: $user, includeFavoriteStatus: $withFavoriteStatus)
             ->findOrFail($id);
-    }}
+    }
+
+    /**
+     * @return Collection<int, RadioStation>
+     */
+    public function getStreamOriginsForVisibleStations(?User $user, int $limit): Collection
+    {
+        /** @var Collection<int, RadioStation> $stations */
+        $stations = new Collection();
+
+        if (!$user) {
+            return $stations;
+        }
+
+        RadioStation::query()
+            ->withoutEagerLoads()
+            ->withUserContext(user: $user, includeFavoriteStatus: false)
+            ->select(['radio_stations.id', 'radio_stations.url', 'radio_stations.stream_origins'])
+            ->chunkById(
+                $limit,
+                static function (Collection $chunk) use ($stations): void {
+                    $stations->push(...$chunk->all());
+                },
+                'radio_stations.id',
+                'id',
+            );
+
+        return $stations;
+    }
+}

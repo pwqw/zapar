@@ -113,6 +113,8 @@ const formattedDescription = computed(() => {
   return DOMPurify.sanitize(episode?.value?.episode_description ?? '')
 })
 
+const sourceUrl = computed(() => episode.value?.episode_source_url || episode.value?.episode_link || null)
+
 const fetchDetails = async () => {
   episode.value = (await episodeStore.resolve(episodeId.value!)) as Episode
 }
