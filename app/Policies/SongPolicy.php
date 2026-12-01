@@ -29,6 +29,11 @@ class SongPolicy
         return $this->edit($user, $song);
     }
 
+    public function changeVisibility(User $user, Song $song): bool
+    {
+        return $user->verified && ($user->hasPermissionTo(Permission::MANAGE_SONGS) || $this->own($user, $song));
+    }
+
     public function edit(User $user, Song $song): bool
     {
         return $user->hasPermissionTo(Permission::MANAGE_SONGS) || License::isPlus() && $song->ownedBy($user);

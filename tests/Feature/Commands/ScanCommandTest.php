@@ -3,10 +3,12 @@
 namespace Tests\Feature\Commands;
 
 use App\Models\Setting;
+use App\Models\Song;
 use App\Services\Scanners\DirectoryScanner;
 use App\Values\Scanning\ScanConfiguration;
 use App\Values\Scanning\ScanSummary;
 use Illuminate\Console\Command;
+use InvalidArgumentException;
 use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -33,6 +35,64 @@ class ScanCommandTest extends TestCase
             ->assertSuccessful();
 
         self::assertSame(realpath($this->mediaPath), Setting::get('media_path'));
+    }
+
+    #[Test]
+    public function scanWithoutFlagsCreatesNewSongsAsPrivate(): void
+    {
+        config(['koel.storage_driver' => 'local']);
+        Setting::set('media_path', $this->mediaPath);
+        create_admin();
+
+        $this->artisan('koel:scan')->assertSuccessful();
+
+        self::assertGreaterThan(0, Song::query()->count());
+        $this->assertDatabaseHas(Song::class, ['is_public' => false]);
+        $this->assertDatabaseMissing(Song::class, ['is_public' => true]);
+    }
+
+    #[Test]
+    public function scanWithPublicCreatesNewSongsAsPublic(): void
+    {
+        config(['koel.storage_driver' => 'local']);
+        Setting::set('media_path', $this->mediaPath);
+        create_admin();
+
+        $this->artisan('koel:scan', ['--public' => true])->assertSuccessful();
+
+        self::assertGreaterThan(0, Song::query()->count());
+        $this->assertDatabaseHas(Song::class, ['is_public' => true]);
+        $this->assertDatabaseMissing(Song::class, ['is_public' => false]);
+    }
+
+    #[Test]
+    public function scanWithPrivateFlagKeepsNewSongsPrivate(): void
+    {
+        config(['koel.storage_driver' => 'local']);
+        Setting::set('media_path', $this->mediaPath);
+        create_admin();
+
+        $this->artisan('koel:scan', ['--private' => true])->assertSuccessful();
+
+        self::assertGreaterThan(0, Song::query()->count());
+        $this->assertDatabaseHas(Song::class, ['is_public' => false]);
+        $this->assertDatabaseMissing(Song::class, ['is_public' => true]);
+    }
+
+    #[Test]
+    public function rescanningAnExistingPublicSongDoesNotMakeItPrivate(): void
+    {
+        config(['koel.storage_driver' => 'local']);
+        Setting::set('media_path', $this->mediaPath);
+        create_admin();
+
+        $this->artisan('koel:scan')->assertSuccessful();
+        Song::query()->update(['is_public' => true]);
+
+        $this->artisan('koel:scan', ['--force' => true])->assertSuccessful();
+
+        self::assertGreaterThan(0, Song::query()->count());
+        $this->assertDatabaseMissing(Song::class, ['is_public' => false]);
     }
 
     #[Test]
@@ -119,6 +179,22 @@ class ScanCommandTest extends TestCase
         Setting::set('media_path', $this->mediaPath);
 
         $this->artisan('koel:scan', ['--only' => ['track'], '--ignore' => ['title']])->assertExitCode(Command::INVALID);
+    }
+
+    #[Test]
+    public function refusePublicWithPrivate(): void
+    {
+        config(['koel.storage_driver' => 'local']);
+        Setting::set('media_path', $this->mediaPath);
+
+        try {
+            $this->artisan('koel:scan', ['--public' => true, '--private' => true])->run();
+            self::fail('Scanning should refuse conflicting visibility flags.');
+        } catch (InvalidArgumentException $e) {
+            self::assertSame('Use either --public or --private, not both.', $e->getMessage());
+        }
+
+        $this->assertDatabaseMissing(Song::class, ['is_public' => true]);
     }
 
     #[Test]
