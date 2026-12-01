@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'link_invalid' => 'Ingresá una dirección http o https válida, o una ruta de este sitio.',
+    'link_scheme' => 'Este enlace usa un esquema no admitido. Usá http o https.',
+    'link_protocol_relative' => 'Los enlaces que empiezan con // no están permitidos. Usá https:// o una sola / para una ruta de este sitio.',
+    'link_credentials' => 'Quitá el usuario y la contraseña del enlace.',
+    'invalid_image' => 'La imagen no es válida. Usá un archivo PNG, JPEG o WebP de hasta 5 MB.',
+    'invalid_placement' => 'Elegí Acerca de o Barra inferior como ubicación.',
+    'invalid_qr_mode' => 'Elegí una opción de código QR válida.',
+    'invalid_audience' => 'Elegí un público válido.',
+    'ends_before_starts' => 'La fecha de fin no puede ser anterior a la de inicio.',
+    'qr_link_required' => 'Para generar el QR hace falta un enlace.',
+    'qr_image_required' => 'Para subir un QR hace falta una imagen.',
+    'fields' => [
+        'banners' => 'Banners',
+        'id' => 'Identificador',
+        'placement' => 'Ubicación',
+        'title' => 'Título',
+        'body' => 'Mensaje',
+        'link_url' => 'Enlace',
+        'link_label' => 'Texto del enlace',
+        'image' => 'Imagen',
+        'qr_mode' => 'Código QR',
+        'qr_image' => 'Imagen del QR',
+        'audience' => 'Público',
+        'starts_at' => 'Desde',
+        'ends_at' => 'Hasta',
+        'enabled' => 'Activo',
+        'dismissible' => 'Se puede cerrar',
+    ],
+];
