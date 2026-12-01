@@ -1,0 +1,37 @@
+{
+  "embeddedPages": {
+    "tab": "Páginas incrustadas",
+    "add": "Añadir página",
+    "edit": "Editar página",
+    "remove": "Quitar página",
+    "title": "Título de la página",
+    "slug": "Slug de la URL",
+    "embedUrl": "URL de inserción",
+    "backUrl": "URL de retroceso predeterminada",
+    "help": "En Google Docs: Archivo → Compartir → Publicar en la web → Insertar.",
+    "publicUrl": "URL pública",
+    "saved": "Páginas incrustadas guardadas.",
+    "empty": "Aún no hay páginas incrustadas.",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "confirmRemove": "¿Quitar esta página?",
+    "confirmSave": "Guardar reemplaza la lista completa. ¿Continuar?",
+    "saveFailed": "No se pudieron guardar las páginas.",
+    "loading": "Cargando documento…",
+    "notFound": "Página no encontrada",
+    "notFoundHint": "Esta página no está disponible.",
+    "missingUrl": "La URL de inserción no está disponible.",
+    "loadError": "No se pudo cargar el documento.",
+    "retry": "Reintentar",
+    "openInNewTab": "Abrir en pestaña nueva",
+    "back": "Atrás",
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "tooLong": "Debe tener como máximo 100 caracteres.",
+      "slugFormat": "Usa minúsculas, números y guiones simples.",
+      "slugDuplicate": "Este slug ya está en uso.",
+      "urlInvalid": "Introduce una URL http(s) válida."
+    }
+  }
+}
