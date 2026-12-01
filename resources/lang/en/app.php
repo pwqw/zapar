@@ -18,6 +18,7 @@ return [
 
     'invitation_token_invalid' => 'The invitation token is invalid.',
     'cannot_update_user_prospect' => 'Cannot update a user prospect.',
+    'too_many_pending_invitations' => 'You already have :max pending invitations. Wait for them to be accepted or revoke some.',
 
     'demo_action_disabled' => 'This action is disabled in demo mode.',
 
