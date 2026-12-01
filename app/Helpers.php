@@ -288,6 +288,61 @@ function koel_branding(?string $key = null): Branding|string|null
     return Arr::get($branding->toArray(), $key);
 }
 
+/**
+ * Picks the text color with the best WCAG 2.1 contrast, mirroring resources/assets/js/utils/color.ts.
+ * AA requires 4.5 for normal text and 3 for large text and UI components.
+ */
+function koel_readable_text_color(string $backgroundColor): string
+{
+    if (preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $backgroundColor, $match) !== 1) {
+        return '#ffffff';
+    }
+
+    $hex = $match[1];
+
+    if (strlen($hex) === 3) {
+        $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+    }
+
+    $background = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+
+    $channelLuminance = static function (int|float $channel): float {
+        $normalizedChannel = $channel / 255;
+
+        return $normalizedChannel <= 0.040_45
+            ? $normalizedChannel / 12.92
+            : (($normalizedChannel + 0.055) / 1.055) ** 2.4;
+    };
+
+    $relativeLuminance = static function (array $rgb) use ($channelLuminance): float {
+        [$red, $green, $blue] = $rgb;
+
+        return (
+            (0.2126 * $channelLuminance($red))
+            + (0.7152 * $channelLuminance($green))
+            + (0.0722 * $channelLuminance($blue))
+        );
+    };
+
+    $contrastRatio = static function (array $first, array $second) use ($relativeLuminance): float {
+        $firstLuminance = $relativeLuminance($first);
+        $secondLuminance = $relativeLuminance($second);
+        $lighterLuminance = max($firstLuminance, $secondLuminance);
+        $darkerLuminance = min($firstLuminance, $secondLuminance);
+
+        return ($lighterLuminance + 0.05) / ($darkerLuminance + 0.05);
+    };
+
+    $lightTextContrast = $contrastRatio([255, 255, 255], $background);
+    $darkTextContrast = $contrastRatio([17, 17, 17], $background);
+
+    if (max($lightTextContrast, $darkTextContrast) >= 4.5) {
+        return $lightTextContrast >= $darkTextContrast ? '#ffffff' : '#111111';
+    }
+
+    return $contrastRatio([0, 0, 0], $background) >= $lightTextContrast ? '#000000' : '#ffffff';
+}
+
 function http_user_agent(): string
 {
     return 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36';
