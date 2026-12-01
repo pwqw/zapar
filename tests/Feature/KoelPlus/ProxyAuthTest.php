@@ -3,6 +3,7 @@
 namespace Tests\Feature\KoelPlus;
 
 use App\Models\User;
+use App\Services\Auth\SsoUserProvisioner;
 use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
 use Mockery;
@@ -213,5 +214,33 @@ class ProxyAuthTest extends PlusTestCase
             'sso_id' => 'alice',
             'sso_provider' => 'Reverse Proxy',
         ]);
+    }
+
+    #[Test]
+    public function proxyAuthenticationLogsErrorWhenProvisioningThrows(): void
+    {
+        Log::spy();
+
+        $this->mock(SsoUserProvisioner::class, static function (Mockery\MockInterface $mock): void {
+            $mock->shouldReceive('createOrUpdate')->andThrow(new RuntimeException('provisioning blew up'));
+        });
+
+        $response = $this->get('/', [
+            'REMOTE_ADDR' => '192.168.1.127',
+            'remote-user' => 'alice',
+        ]);
+
+        $response->assertOk();
+        self::assertNull($response->viewData('token'));
+
+        Log::shouldHaveReceived('error')
+            ->withArgs(
+                static fn (string $message, array $context) => (
+                    str_contains($message, 'Failed to create or update user from SSO headers')
+                    && $context['expected_header'] === 'remote-user'
+                    && $context['remote_addr'] === '192.168.1.127'
+                ),
+            )
+            ->once();
     }
 }
