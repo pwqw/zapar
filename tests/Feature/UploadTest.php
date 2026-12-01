@@ -67,6 +67,29 @@ class UploadTest extends TestCase
     }
 
     #[Test]
+    public function uploadCreatesSongAsPrivateByDefault(): void
+    {
+        Setting::set('media_path', sandbox_path('media'));
+
+        $this->postAs('/api/upload', ['file' => $this->file], create_admin())->assertSuccessful();
+
+        $this->assertDatabaseHas(Song::class, ['is_public' => false]);
+        $this->assertDatabaseMissing(Song::class, ['is_public' => true]);
+    }
+
+    #[Test]
+    public function uploadCreatesSongAsPublicWhenMakeUploadsPublicIsEnabled(): void
+    {
+        Setting::set('media_path', sandbox_path('media'));
+
+        $admin = create_admin(['verified' => true, 'preferences' => ['make_uploads_public' => true]]);
+
+        $this->postAs('/api/upload', ['file' => $this->file], $admin)->assertSuccessful();
+
+        $this->assertDatabaseHas(Song::class, ['is_public' => true]);
+    }
+
+    #[Test]
     public function uploadDisabledInDemoMode(): void
     {
         config(['koel.misc.demo' => true]);
