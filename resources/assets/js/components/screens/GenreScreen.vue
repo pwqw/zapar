@@ -3,10 +3,10 @@
     <template #header>
       <ScreenHeader v-if="genre">
         <template v-if="genre.name">
-          <span class="font-thin">Genre:</span>
+          <span class="font-thin">{{ $t('screens.genreLabel') }}</span>
           {{ genre.name }}
         </template>
-        <span v-else class="font-thin italic">No Genre</span>
+        <span v-else class="font-thin italic">{{ $t('emptyStates.noGenre') }}</span>
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails />
@@ -19,17 +19,24 @@
 
         <template #controls>
           <SongListControls :config @play-all="playAll" @play-selected="playSelected">
+            <HookSlot name="resource.detail.actions" :context="{ resource: genre, resourceType: 'genre' }" />
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ $t('misc.moreActions') }}</span>
             </Btn>
           </SongListControls>
         </template>
       </ScreenHeader>
-      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     </template>
 
-    <PlayableListSkeleton v-if="showSkeletons" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton
+      v-if="showSkeletons"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="$t('ui.loading')"
+    />
     <SongList
       v-else
       ref="songList"
@@ -44,7 +51,7 @@
         <GuitarIcon :size="96" />
       </template>
 
-      No songs in this genre.
+      {{ $t('emptyStates.noSongsInGenre') }}
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -59,6 +66,7 @@ import { defineAsyncComponent } from '@/utils/helpers'
 import { genreStore } from '@/stores/genreStore'
 import { playableStore, type SongUpdateResult } from '@/stores/playableStore'
 import { useRouter } from '@/composables/useRouter'
+import { useI18n } from 'vue-i18n'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { usePlayableList } from '@/composables/usePlayableList'
@@ -73,6 +81,7 @@ import PlayableListSkeleton from '@/components/playable/playable-list/PlayableLi
 import ScreenHeaderSkeleton from '@/components/ui/ScreenHeaderSkeleton.vue'
 import ScreenBase from '@/components/screens/ScreenBase.vue'
 import Btn from '@/components/ui/form/Btn.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const ContextMenu = defineAsyncComponent(() => import('@/components/genre/GenreContextMenu.vue'))
 
@@ -101,7 +110,9 @@ const genre = ref<Genre | null>(null)
 const loading = ref(false)
 const cursor = ref<string | null>('')
 
-usePageTitle().useScreenTitle('Genre', () => (genre.value ? genre.value.name || 'No Genre' : null))
+const { t } = useI18n()
+
+usePageTitle().useScreenTitle('Genre', () => (genre.value ? genre.value.name || t('emptyStates.noGenre') : null))
 
 const moreSongsAvailable = computed(() => cursor.value !== null)
 const showSkeletons = computed(() => loading.value && songs.value.length === 0)
@@ -194,7 +205,7 @@ const playAll = async (random = false) => {
   }
 
   await playCollection(() => playableStore.fetchSongsByGenre(currentGenre, random), {
-    emptyMessage: 'The genre is empty.',
+    emptyMessage: t('emptyStates.noSongsInGenre'),
   })
 }
 

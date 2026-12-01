@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :disabled="loading" :layout="songs.length ? 'expanded' : 'collapsed'">
-        All Songs
+        {{ $t('screens.allSongs') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails />
@@ -27,7 +27,7 @@
       </ScreenHeader>
     </template>
 
-    <SongListSkeleton v-if="showSkeletons" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <SongListSkeleton v-if="showSkeletons" class="-m-6" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     <template v-else>
       <SongList
         v-if="songs?.length > 0"
@@ -41,8 +41,10 @@
         <template #icon>
           <Icon :icon="faVolumeOff" />
         </template>
-        Your library is empty.
-        <LinkButton v-if="totalSongCount" variant="highlight" @click.prevent="refetchFromStart">Reload</LinkButton>
+        {{ $t('screens.yourLibraryIsEmpty') }}
+        <LinkButton v-if="totalSongCount" variant="highlight" @click.prevent="refetchFromStart">{{
+          $t('misc.reload')
+        }}</LinkButton>
       </ScreenEmptyState>
     </template>
   </ScreenBase>

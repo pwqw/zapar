@@ -2,35 +2,53 @@ import { BasePlaybackService } from '@/services/BasePlaybackService'
 import { radioStationStore } from '@/stores/radioStationStore'
 import { use } from '@/utils/helpers'
 import { socketService } from '@/services/socketService'
-import { audioService } from '@/services/audioService'
-import { playbackSpeedService } from '@/services/playbackSpeedService'
+import { useBranding } from
 
 export class RadioPlaybackService extends BasePlaybackService {
   private latestPlayRequest = 0
+  private audioElement: HTMLAudioElement | null = null
+
+  /** Radio plays through its own element; the manager's element (the queue's `#audio-player`) is ignored. */
+  public activate(_mediaElement?: HTMLMediaElement) {
+    if (!this.audioElement) {
+      this.audioElement = this.createAudioElement()
+    }
+
+    return super.activate(this.audioElement)
+  }
 
   public async play(station: RadioStation) {
-    use(radioStationStore.current, station => (station.playback_state = 'Stopped'))
+    use(radioStationStore.current, currentStation => (currentStation.playback_state = 'Stopped'))
 
     station.playback_state = 'Playing'
+
     const playRequest = ++this.latestPlayRequest
     let sourceUrl: string
 
     try {
       sourceUrl = await radioStationStore.resolveSourceUrl(station)
-    } catch (error: unknown) {
+    } catch {
       station.playback_state = 'Stopped'
-      throw error
+      return
     }
 
     if (playRequest !== this.latestPlayRequest || station.playback_state !== 'Playing') {
       return
     }
 
-    this.media.src = sourceUrl
-    playbackSpeedService.applyToMedia(this.media, 1)
+    this.setNowPlayingMetadata(station)
 
-    audioService.routeElement(this.media)
-    await this.media.play()
+    this.media.src = sourceUrl
+
+    await this.media.play().catch(() => this.handleFailure(this.classifyMediaError()))
+
+    if (station.playback_state !== 'Playing') {
+      return
+    }
+
+    if (navigator.mediaSession) {
+      navigator.mediaSession.playbackState = 'playing'
+    }
 
     radioStationStore.startPolling(station)
     socketService.broadcast('SOCKET_STREAMABLE', station)
@@ -41,8 +59,7 @@ export class RadioPlaybackService extends BasePlaybackService {
   }
 
   protected onError(): void {
-    // eslint-disable node/handle-callback-err
-    // @todo Handle radio playback errors?
+    this.handleFailure(this.classifyMediaError())
   }
 
   public fastSeek(): void {
@@ -70,6 +87,10 @@ export class RadioPlaybackService extends BasePlaybackService {
       // Broadcast the updated station state.
       socketService.broadcast('SOCKET_STREAMABLE', station)
     })
+
+    if (navigator.mediaSession) {
+      navigator.mediaSession.playbackState = 'paused'
+    }
 
     // For radio playback, we simply stop the player and reset the media source.
     if (this.media) {
@@ -113,7 +134,6 @@ export class RadioPlaybackService extends BasePlaybackService {
     } else {
       await this.play(radioStationStore.current!)
     }
-  }
-}
+  }}
 
 export const playbackService = new RadioPlaybackService()

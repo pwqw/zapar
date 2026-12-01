@@ -26,12 +26,12 @@ class SongPolicy
 
     public function delete(User $user, Song $song): bool
     {
-        return License::isCommunity() ? $user->hasPermissionTo(Permission::MANAGE_SONGS) : $song->ownedBy($user);
+        return $this->edit($user, $song);
     }
 
     public function edit(User $user, Song $song): bool
     {
-        return License::isCommunity() ? $user->hasPermissionTo(Permission::MANAGE_SONGS) : $song->ownedBy($user);
+        return $user->hasPermissionTo(Permission::MANAGE_SONGS) || License::isPlus() && $song->ownedBy($user);
     }
 
     public function download(User $user, Song $song): bool

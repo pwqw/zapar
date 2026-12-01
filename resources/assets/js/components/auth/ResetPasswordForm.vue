@@ -1,23 +1,28 @@
 <template>
-  <div class="flex items-center justify-center min-h-screen">
+  <div class="flex items-center justify-center min-h-screen flex-col gap-5">
+    <img :src="logo" :alt="t('ui.altText.logo')" class="h-20 w-auto max-w-[180px] object-contain sm:h-24" />
+    <HookSlot name="login.banner" />
+
     <AuthFormCard v-if="validPayload" @submit="handleSubmit">
-      <p class="text-[.95rem] text-k-fg-70 mb-4">Choose a new password for your account.</p>
+      <p class="text-[.95rem] text-k-fg-70 mb-4">{{ t('auth.chooseNewPassword') }}</p>
 
       <FormRow>
-        <PasswordField v-model="data.password" minlength="10" placeholder="New password" required />
-        <template #help>Min. 10 characters. Should be a mix of characters, numbers, and symbols.</template>
+        <PasswordField v-model="data.password" minlength="10" :placeholder="t('auth.newPassword')" required />
+        <template #help>{{ t('auth.passwordRequirements') }}</template>
       </FormRow>
 
-      <Btn class="w-full" :disabled="loading" type="submit">Save</Btn>
+      <Btn class="w-full" :disabled="loading" type="submit">{{ t('auth.save') }}</Btn>
     </AuthFormCard>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { authService } from '@/services/authService'
 import { base64Decode } from '@/utils/crypto'
 import { logger } from '@/utils/logger'
+import { useBranding } from '@/composables/useBranding'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { useRouter } from '@/composables/useRouter'
 import { useForm } from '@/composables/useForm'
@@ -26,7 +31,9 @@ import PasswordField from '@/components/ui/form/PasswordField.vue'
 import Btn from '@/components/ui/form/Btn.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'
 import AuthFormCard from '@/components/auth/AuthFormCard.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
+const { t } = useI18n()
 const { getRouteParam, go } = useRouter()
 const { toastSuccess, toastError } = useMessageToaster()
 
@@ -39,7 +46,7 @@ try {
   ;[email.value, token.value] = base64Decode(decodeURIComponent(getRouteParam('payload')!)).split('|')
 } catch (error: unknown) {
   logger.error(error)
-  toastError('Invalid reset password link.')
+  toastError(t('auth.invalidResetLink'))
 }
 
 const { data, loading, handleSubmit } = useForm<{ password: string }>({
@@ -48,7 +55,7 @@ const { data, loading, handleSubmit } = useForm<{ password: string }>({
   },
   onSubmit: async ({ password }) => {
     await authService.resetPassword(email.value, password, token.value)
-    toastSuccess('Password set.')
+    toastSuccess(t('auth.passwordSet'))
     await authService.login(email.value, password)
   },
   onSuccess: () => setTimeout(() => go('/', true)),

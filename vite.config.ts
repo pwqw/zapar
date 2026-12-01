@@ -9,6 +9,7 @@ import { createHash } from 'crypto'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 const projectRoot = import.meta.dirname
+const isWatchMode = process.argv.includes('--watch')
 
 const writeBuildId = (): Plugin => ({
   name: 'koel:build-id',
@@ -85,9 +86,7 @@ export default defineConfig({
             refresh: true,
           }),
           writeBuildId(),
-          visualizer({
-            filename: 'stats.html',
-          }),
+          ...(isWatchMode ? [] : [visualizer({ filename: 'stats.html' })]),
         ]),
   ],
   build: {
@@ -102,6 +101,7 @@ export default defineConfig({
     },
   },
   test: {
+    include: ['resources/assets/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
     environment: 'jsdom',
     pool: 'vmThreads',
     vmMemoryLimit: '300MB',

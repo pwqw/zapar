@@ -1,14 +1,14 @@
 <template>
   <ScreenBase :background-image="podcast?.image">
     <template #header>
-      <ScreenHeaderSkeleton v-if="loading && !podcast" role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-if="loading && !podcast" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
       <ScreenHeader v-if="podcast">
         <span :title="podcast.title">{{ podcast.title }}</span>
 
         <template #thumbnail>
           <article class="relative aspect-square block rounded-md overflow-hidden" data-testid="podcast-thumbnail">
             <div class="pointer-events-none">
-              <img :src="podcast.image" alt="Podcast thumbnail" />
+              <img :src="podcast.image" :alt="$t('ui.altText.podcastThumbnail')" />
             </div>
           </article>
         </template>
@@ -36,7 +36,7 @@
             <BtnGroup uppercase>
               <Btn variant="neutral" v-if="episodes" @click.prevent="refresh">
                 <Icon :icon="faRotateRight" fixed-width />
-                <span class="sr-only">Refresh Podcast</span>
+                <span class="sr-only">{{ $t('screens.refreshPodcast') }}</span>
               </Btn>
             </BtnGroup>
 
@@ -47,9 +47,11 @@
               <StarRating :rateable="podcast" />
             </span>
 
+            <HookSlot name="resource.detail.actions" :context="{ resource: podcast, resourceType: 'podcast' }" />
+
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ $t('misc.moreActions') }}</span>
             </Btn>
           </div>
         </template>
@@ -81,6 +83,7 @@ import { orderBy } from 'lodash-es'
 import { faEllipsis, faPause, faPlay, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref } from 'vue'
 import { useRouter } from '@/composables/useRouter'
+import { useI18n } from 'vue-i18n'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { playableStore as episodeStore } from '@/stores/playableStore'
@@ -104,6 +107,7 @@ import ListFilter from '@/components/ui/ListFilter.vue'
 import StarRating from '@/components/ui/StarRating.vue'
 import BtnGroup from '@/components/ui/form/BtnGroup.vue'
 import EpisodeItemSkeleton from '@/components/podcast/EpisodeItemSkeleton.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const FavoriteButton = defineAsyncComponent(() => import('@/components/ui/FavoriteButton.vue'))
 const ContextMenu = defineAsyncComponent(() => import('@/components/podcast/PodcastContextMenu.vue'))
@@ -204,12 +208,14 @@ const podcastPlaying = computed(() => {
   return queueStore.current!.playback_state === 'Playing'
 })
 
+const { t } = useI18n()
+
 const playButtonLabel = computed(() => {
   if (podcastPlaying.value) {
     return ''
   }
 
-  return inProgress.value ? 'Continue' : 'Start Listening'
+  return inProgress.value ? t('screens.continue') : t('screens.startListening')
 })
 
 const playOrPause = async () => {

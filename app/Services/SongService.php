@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Events\LibraryChanged;
 use App\Facades\Dispatcher;
-use App\Facades\License;
 use App\Helpers\SortTitle;
 use App\Jobs\DeleteSongFilesJob;
 use App\Jobs\DeleteTranscodeFilesJob;
@@ -184,29 +183,13 @@ class SongService
     /** @return array<string> IDs of songs that are marked as private */
     public function markSongsAsPrivate(EloquentCollection $songs): array
     {
-        License::requirePlus();
+        $songIds = $songs->modelKeys();
 
-        // Songs that are in collaborative playlists can't be marked as private.
-        /**
-         * @var Collection<array-key, Song> $collaborativeSongs
-         */
-        $collaborativeSongs = $songs
-            ->toQuery()
-            ->join('playlist_song', 'songs.id', '=', 'playlist_song.song_id')
-            ->join('playlist_user', 'playlist_song.playlist_id', '=', 'playlist_user.playlist_id')
-            ->where('playlist_user.role', 'collaborator')
-            ->select('songs.id')
-            ->distinct()
-            ->pluck('songs.id')
-            ->all();
-
-        $applicableSongIds = $songs->whereNotIn('id', $collaborativeSongs)->values()->modelKeys();
-
-        Song::query()->whereKey($applicableSongIds)->update(['is_public' => false]);
+        Song::query()->whereKey($songIds)->update(['is_public' => false]);
 
         $this->librarySummaryService->markLibraryChanged();
 
-        return $applicableSongIds;
+        return $songIds;
     }
 
     /**

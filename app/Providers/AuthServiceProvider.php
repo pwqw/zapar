@@ -22,7 +22,6 @@ class AuthServiceProvider extends ServiceProvider
      */
     private const array ROUTES_ACCEPTING_TOKEN_IN_QUERY = [
         'song.play',
-        'radio.stream',
         'songs.download',
         'iTunes.viewSong',
     ];

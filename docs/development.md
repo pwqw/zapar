@@ -39,6 +39,38 @@ Every change you make to the client application will be reflected in the browser
 
 `composer dev` runs `php artisan dev`, which starts the web server, a queue worker, and Vite. On macOS and Linux with Node.js 22.13 or later, each one gets its own tab in the terminal; elsewhere their output is shown together.
 
+### Running With Docker
+
+The included `Dockerfile` and `Makefile` run Koel in a container with PHP 8.4 and Node.js 22.
+The container serves the production build and rebuilds assets when files change.
+
+```bash
+cp .env.example .env
+make setup          # Build the image, install dependencies and seed the database
+make dev            # Start at http://localhost:8000 (alias: make up)
+make logs           # Follow the container logs
+make down           # Stop the containers (alias: make stop)
+```
+
+Other targets:
+
+```bash
+make build          # Build the koel/web image
+make install-deps   # Install Composer and Node dependencies into the Docker volumes
+make migrate        # Run migrations
+make data           # Recreate the DB with admin + demo data, then import the search index
+make hot-rm         # Remove public/hot so assets are served from public/build
+make shell          # Open a shell in the container
+make test           # Front-end and back-end tests (or make test-front / make test-backend)
+```
+
+Run `make help` for the full list.
+
+`make data` wipes the database and rebuilds it with the default admin
+(`admin@koel.dev` / `KoelIsCool`) plus demo users, songs, albums, radio stations,
+and podcasts covering the different roles. It then rebuilds the search index.
+It runs in a one-off container and does not need `make dev` to be running.
+
 ### Testing, Linting, Static Analysis, etc.
 
 ```bash

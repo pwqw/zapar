@@ -1,14 +1,14 @@
 <template>
   <template v-if="isPlus && onlySongs">
     <Separator />
-    <MenuItem v-if="allHidden" @click="unhide">Unhide</MenuItem>
-    <MenuItem v-else @click="hide">Hide</MenuItem>
+    <MenuItem v-if="allHidden" @click="unhide">{{ t('ui.buttons.unhide') }}</MenuItem>
+    <MenuItem v-else @click="hide">{{ t('ui.buttons.hide') }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { useI18n } from 'vue-i18n'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
 import { playableStore } from '@/stores/playableStore'
 import { useContextMenu } from '@/composables/useContextMenu'
@@ -21,16 +21,23 @@ const props = defineProps<{ playables: Playable[] }>()
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { toastPromise } = useMessageToaster()
 const { isPlus } = useKoelPlus()
+const { t } = useI18n()
 
 const songs = computed(() => props.playables as Song[])
 const onlySongs = computed(() => getPlayableCollectionContentType(props.playables) === 'songs')
 const allHidden = computed(() => songs.value.every(({ hidden }) => hidden))
 
+const getSongsCount = () => {
+  const item = (songs.value.length === 1 ? t('messages.songSingular') : t('messages.songPlural')).toLowerCase()
+
+  return { count: songs.value.length, item }
+}
+
 const hide = () =>
   trigger(() =>
     toastPromise(playableStore.hideSongs(songs.value), {
-      loading: 'Hiding…',
-      success: `${pluralize(songs.value, 'song')} hidden.`,
+      loading: t('songs.hiding'),
+      success: t('songs.hidden', getSongsCount()),
       error: getHttpErrorMessage,
     }),
   )
@@ -38,8 +45,8 @@ const hide = () =>
 const unhide = () =>
   trigger(() =>
     toastPromise(playableStore.unhideSongs(songs.value), {
-      loading: 'Unhiding…',
-      success: `${pluralize(songs.value, 'song')} unhidden.`,
+      loading: t('songs.unhiding'),
+      success: t('songs.unhidden', getSongsCount()),
       error: getHttpErrorMessage,
     }),
   )

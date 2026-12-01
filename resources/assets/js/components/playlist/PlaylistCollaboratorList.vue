@@ -1,5 +1,5 @@
 <template>
-  <ListSkeleton v-if="loading" role="status" aria-busy="true" aria-label="Loading" />
+  <ListSkeleton v-if="loading" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
   <ul v-else class="w-full space-y-3">
     <ListItem
       v-for="collaborator in collaborators"
@@ -22,6 +22,7 @@ import { eventBus } from '@/utils/eventBus'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useErrorHandler } from '@/composables/useErrorHandler'
+import { useI18n } from 'vue-i18n'
 
 import ListSkeleton from '@/components/playlist/PlaylistCollaboratorListSkeleton.vue'
 import ListItem from '@/components/playlist/PlaylistCollaboratorListItem.vue'
@@ -31,6 +32,7 @@ const { playlist } = toRefs(props)
 
 const { currentUser } = useAuthorization()
 const { showConfirmDialog } = useDialogBox()
+const { t } = useI18n()
 
 const collaborators: Ref<PlaylistCollaborator[]> = ref([])
 const loading = ref(false)
@@ -56,9 +58,7 @@ const fetchCollaborators = async () => {
 }
 
 const removeCollaborator = async (collaborator: PlaylistCollaborator) => {
-  const deadSure = await showConfirmDialog(
-    `Remove ${collaborator.name} as a collaborator? This will remove their contributions as well.`,
-  )
+  const deadSure = await showConfirmDialog(t('playlists.removeCollaboratorConfirm', { name: collaborator.name }))
 
   if (!deadSure) {
     return

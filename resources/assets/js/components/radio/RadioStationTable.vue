@@ -14,15 +14,17 @@
         <ScreenHeaderPinned>
           <div class="radio-station-table-header sortable flex bg-k-fg-3 pl-5">
             <SortableColumnHeader :active="field === 'name'" :order class="name" @sort="onSort('name')">
-              Name
+              {{ t('ui.table.name') }}
             </SortableColumnHeader>
-            <span v-if="shouldShowColumn('description')" class="description max-md:hidden">Description</span>
+            <span v-if="shouldShowColumn('description')" class="description max-md:hidden">
+              {{ t('ui.table.description') }}
+            </span>
             <SortableColumnHeader
               v-if="shouldShowColumn('created_at')"
               :active="field === 'created_at'"
               :order
               class="created-at"
-              label="Date Added"
+              :label="t('ui.table.dateAdded')"
               @sort="onSort('created_at')"
             />
             <SortableColumnHeader
@@ -33,7 +35,7 @@
               @sort="onSort('favorite')"
             >
               <Icon :icon="faHeart" />
-              <span class="sr-only">Favorite</span>
+              <span class="sr-only">{{ t('ui.table.favorite') }}</span>
             </SortableColumnHeader>
             <span class="extra">
               <TableHeaderActionMenu
@@ -63,6 +65,7 @@
 <script lang="ts" setup>
 import { faHeart } from '@fortawesome/free-solid-svg-icons'
 import { ref, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import type { SelectableRow } from '@/composables/useSelectableRows'
 import { useSelectableRows } from '@/composables/useSelectableRows'
@@ -87,6 +90,7 @@ const emit = defineEmits<{
   (e: 'toggle-favorite', station: RadioStation): void
 }>()
 
+const { t } = useI18n()
 const { shouldShowColumn } = useTableColumnVisibility(radioStationTableColumnConfig)
 const { field, order } = toRefs(props)
 

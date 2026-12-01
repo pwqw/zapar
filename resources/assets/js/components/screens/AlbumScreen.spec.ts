@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/vue'
 import type { Mock } from 'vite-plus/test'
-import { describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import type { Component as VueComponent } from 'vue'
 import { defineComponent, reactive } from 'vue'
+import { addToHookSlot, removeFilter, type HookHandle } from '@/hooks'
 import { createHarness } from '@/__tests__/TestHarness'
 import { albumStore } from '@/stores/albumStore'
 import { commonStore } from '@/stores/commonStore'
@@ -26,6 +27,15 @@ vi.mock('@/composables/useErrorHandler', () => ({
 
 describe('albumScreen.vue', () => {
   const h = createHarness()
+
+  let hookHandle: HookHandle | undefined
+
+  afterEach(() => {
+    if (hookHandle) {
+      removeFilter(hookHandle)
+      hookHandle = undefined
+    }
+  })
 
   const EmptyInfoStub = defineComponent({
     props: ['album'],
@@ -82,6 +92,30 @@ describe('albumScreen.vue', () => {
       fetchOtherAlbumsMock,
     }
   }
+
+  it('renders no resource detail action without a registration', async () => {
+    await renderComponent()
+    await screen.findByTestId('song-list-controls')
+
+    expect(screen.queryByTestId('resource-detail-action')).toBeNull()
+  })
+
+  it('renders a registered resource detail action once with the resource', async () => {
+    const action = defineComponent({
+      props: { resource: Object, resourceType: String },
+      template: '<button data-testid="resource-detail-action">{{ resourceType }}:{{ resource.name }}</button>',
+    })
+
+    hookHandle = addToHookSlot('resource.detail.actions', action)
+
+    const { album } = await renderComponent()
+    await screen.findByTestId('resource-detail-action')
+
+    const actions = screen.getAllByTestId('resource-detail-action')
+
+    expect(actions).toHaveLength(1)
+    expect(actions[0].textContent).toBe(`album:${album.name}`)
+  })
 
   it('goes back to list if album is deleted', async () => {
     const goMock = h.mock(Router, 'go')

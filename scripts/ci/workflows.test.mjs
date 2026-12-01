@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+
+const workflowDirectory = new URL('../../.github/workflows/', import.meta.url)
+const workflowFiles = readdirSync(workflowDirectory).filter(
+  file => file.endsWith('.yml') || file.endsWith('.yaml'),
+)
+const suiteWorkflows = [
+  'lint-backend.yml',
+  'lint-frontend.yml',
+  'unit-frontend.yml',
+  'test-backend-mariadb.yml',
+  'test-backend-pgsql.yml',
+  'test-backend-sqlite.yml',
+  'test-proxy-auth-e2e.yml',
+]
+
+function readWorkflow(file) {
+  return readFileSync(new URL(file, workflowDirectory), 'utf8')
+}
+
+function triggerBlock(file) {
+  const match = readWorkflow(file).match(/^on:\n([\s\S]*?)(?=^\S)/m)
+
+  assert.ok(match, `${file} has no parseable on: block`)
+
+  return match[1]
+}
+
+function triggerKeys(file) {
+  return [...triggerBlock(file).matchAll(/^  (\w+):/gm)].map(match => match[1])
+}
+
+function triggerBody(file, trigger) {
+  const lines = triggerBlock(file).split('\n')
+  const start = lines.indexOf(`  ${trigger}:`)
+
+  if (start === -1) {
+    return null
+  }
+
+  const body = lines.slice(start + 1)
+  const end = body.findIndex(line => /^  \S/.test(line))
+
+  return (end === -1 ? body : body.slice(0, end)).join('\n')
+}
+
+function concurrencyGroup(file) {
+  const match = readWorkflow(file).match(/^concurrency:\n(?:[ \t]+.*\n)*?[ \t]+group:[ \t]*(.+)$/m)
+
+  return match ? match[1].trim() : null
+}
+
+test('only the CI pipeline triggers on main', () => {
+  for (const file of workflowFiles) {
+    const content = readWorkflow(file)
+
+    assert.doesNotMatch(content, /workflow_run:/, `${file} still listens to workflow_run`)
+
+    if (file === 'pipeline.yml') {
+      continue
+    }
+
+    assert.doesNotMatch(content, /^\s*-\s*main\s*$/m, `${file} still lists main as a branch`)
+    assert.doesNotMatch(
+      content,
+      /branches:\s*\[[^\]]*\bmain\b[^\]]*\]/,
+      `${file} still lists main in a branches array`,
+    )
+  }
+})
+
+test('deploy-tag only triggers on zapar_v tags', () => {
+  const content = readWorkflow('deploy-tag.yml')
+
+  assert.match(content, /tags:\n\s+- 'zapar_v\*'/)
+  assert.doesNotMatch(content, /branches:/)
+})
+
+test('the suite workflows run on pull requests and manual dispatch, never on push', () => {
+  for (const file of suiteWorkflows) {
+    const keys = triggerKeys(file)
+
+    assert.ok(keys.includes('pull_request'), `${file} no longer runs on pull requests`)
+    assert.ok(keys.includes('workflow_dispatch'), `${file} is no longer manually dispatchable`)
+    assert.ok(!keys.includes('push'), `${file} still runs on push`)
+  }
+})
+
+test('pipeline runs the full suite on push to main and manual dispatch, never deploys', () => {
+  const content = readWorkflow('pipeline.yml')
+
+  assert.match(
+    content,
+    /^on:\n  push:\n    branches:\n      - main\n  workflow_dispatch:/m,
+    'pipeline must run on push to main and on manual dispatch',
+  )
+  assert.doesNotMatch(content, /^  pull_request:/m)
+  assert.doesNotMatch(content, /deploy-ssh|^\s+deploy:/m)
+})
+
+test('pipeline covers the same reusable suite as deploy-tag, minus the deploy', () => {
+  const reusableWorkflows = file =>
+    [...readWorkflow(file).matchAll(/uses: \.\/\.github\/workflows\/([\w-]+\.yml)/g)]
+      .map(match => match[1])
+      .sort()
+
+  const pipeline = reusableWorkflows('pipeline.yml')
+  const deploy = reusableWorkflows('deploy-tag.yml').filter(file => file !== 'deploy-ssh.yml')
+
+  assert.deepEqual(pipeline, deploy)
+})
+
+test('regression guardrails runs only through dispatch or a caller', () => {
+  const keys = triggerKeys('regression-guardrails.yml')
+
+  assert.ok(keys.includes('workflow_dispatch'))
+  assert.ok(keys.includes('workflow_call'))
+  assert.ok(!keys.includes('push'))
+  assert.ok(!keys.includes('pull_request'))
+})
+
+test('no workflow references the retired integration/dev preview', () => {
+  for (const file of workflowFiles) {
+    assert.doesNotMatch(readWorkflow(file), /integration\/dev/, `${file} still references integration/dev`)
+  }
+})
+
+test('every push trigger is filtered to branches or tags', () => {
+  for (const file of workflowFiles) {
+    const pushBody = triggerBody(file, 'push')
+
+    if (pushBody === null) {
+      continue
+    }
+
+    assert.match(
+      pushBody,
+      /^\s{4}(branches|tags):/m,
+      `${file} pushes without a branch or tag filter, so it would run on main`,
+    )
+  }
+})
+
+test('deploy-ssh requires an explicit sha and no longer reacts to a build', () => {
+  const content = readWorkflow('deploy-ssh.yml')
+
+  assert.match(content, /workflow_dispatch:/)
+  assert.match(content, /workflow_call:/)
+  assert.match(content, /inputs:\n\s+sha:/)
+  assert.doesNotMatch(content, /workflow_run:/)
+})
+
+test('no workflow keys its concurrency on the caller workflow name', () => {
+  for (const file of workflowFiles) {
+    const group = concurrencyGroup(file)
+
+    if (group === null) {
+      continue
+    }
+
+    assert.doesNotMatch(
+      group,
+      /github\.workflow/,
+      `${file} groups concurrency by github.workflow, which resolves to the caller and cancels its siblings`,
+    )
+  }
+})
+
+test('each suite workflow serializes only its own runs per ref', () => {
+  const ref = '${{ github.ref }}'
+
+  for (const file of suiteWorkflows) {
+    assert.equal(
+      concurrencyGroup(file),
+      `${file.replace(/\.ya?ml$/, '')}-${ref}`,
+      `${file} must key concurrency on its own workflow, not on the caller's`,
+    )
+  }
+})

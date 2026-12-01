@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Recently Played
+        {{ $t('screens.recentlyPlayed') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails="thumbnails" />
@@ -25,15 +25,15 @@
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" :aria-label="$t('ui.loading')" />
     <PlayableList v-else-if="playables.length" ref="playableList" class="-m-6" @press:enter="onPressEnter" />
 
     <ScreenEmptyState v-else>
       <template #icon>
         <Icon :icon="faClock" />
       </template>
-      Nothing played recently.
-      <span class="secondary block">Start playing to populate this playlist.</span>
+      {{ $t('emptyStates.recentlyPlayedEmpty') }}
+      <span class="secondary block">{{ $t('emptyStates.recentlyPlayedEmptyHint') }}</span>
     </ScreenEmptyState>
   </ScreenBase>
 </template>

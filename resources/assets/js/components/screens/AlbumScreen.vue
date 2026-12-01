@@ -1,7 +1,7 @@
 <template>
   <ScreenBase :background-image="album?.cover">
     <template #header>
-      <ScreenHeaderSkeleton v-if="loading && !album" role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-if="loading && !album" role="status" aria-busy="true" :aria-label="t('misc.loading')" />
 
       <ScreenHeader v-if="album" :disabled="loading" :layout="songs.length ? 'expanded' : 'collapsed'">
         {{ album.name }}
@@ -37,9 +37,11 @@
 
             <StarRating :rateable="album" class="px-2" />
 
+            <HookSlot name="resource.detail.actions" :context="{ resource: album, resourceType: 'album' }" />
+
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('misc.moreActions') }}</span>
             </Btn>
           </SongListControls>
         </template>
@@ -49,11 +51,17 @@
     <ScreenTabs v-if="album" class="-m-6" :class="loading && 'pointer-events-none'">
       <ScreenHeaderScrollBox class="overview-pane flex-1 px-6 pb-6">
         <div class="space-y-12">
-          <SongListSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+          <SongListSkeleton
+            v-if="loading"
+            class="-mx-6"
+            role="status"
+            aria-busy="true"
+            :aria-label="t('misc.loading')"
+          />
           <SongList v-else ref="songList" class="-mx-6" unvirtualized @sort="saveSort" @press:enter="onPressEnter" />
 
           <ShelfSection v-if="!otherAlbums || otherAlbums.length" data-testid="album-other-albums">
-            <template #header>More by {{ album.artist_name }}</template>
+            <template #header>{{ t('screens.moreBy', { artist: album.artist_name }) }}</template>
             <Carousel>
               <template v-if="otherAlbums">
                 <AlbumCard v-for="otherAlbum in otherAlbums" :key="otherAlbum.id" :album="otherAlbum" />
@@ -65,7 +73,7 @@
           </ShelfSection>
 
           <ShelfSection v-if="showsInformation && !infoEmpty" data-testid="album-about">
-            <template #header>About</template>
+            <template #header>{{ t('screens.about') }}</template>
             <ExpandableContentBlock>
               <AlbumInfo :album mode="full" @empty="infoEmpty = true" />
             </ExpandableContentBlock>
@@ -79,6 +87,7 @@
 <script lang="ts" setup>
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { eventBus } from '@/utils/eventBus'
 import { pluralize } from '@/utils/formatters'
 import { albumStore } from '@/stores/albumStore'
@@ -106,12 +115,14 @@ import AlbumCard from '@/components/album/AlbumCard.vue'
 import AlbumCardSkeleton from '@/components/ui/album-artist/ArtistAlbumCardSkeleton.vue'
 import ExpandableContentBlock from '@/components/ui/album-artist/ExpandableContentBlock.vue'
 import Btn from '@/components/ui/form/Btn.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const AlbumInfo = defineAsyncComponent(() => import('@/components/album/AlbumInfo.vue'))
 const ContextMenu = defineAsyncComponent(() => import('@/components/album/AlbumContextMenu.vue'))
 const FavoriteButton = defineAsyncComponent(() => import('@/components/ui/FavoriteButton.vue'))
 const StarRating = defineAsyncComponent(() => import('@/components/ui/StarRating.vue'))
 
+const { t } = useI18n()
 const { getRouteParam, go, onScreenActivated, onRouteChanged, url, triggerNotFound } = useRouter()
 const { PlayableListControls: SongListControls, config } = usePlayableListControls('Album')
 const { getSavedSort, saveSort } = usePersistedSort('album', 'track')

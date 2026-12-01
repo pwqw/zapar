@@ -30,7 +30,7 @@ class HandleDemoMode
                 return;
             }
 
-            abort($attribute->newInstance()->code, 'This action is disabled in demo mode.');
+            abort($attribute->newInstance()->code, __('app.demo_action_disabled'));
         };
 
         if (config('koel.misc.demo')) {

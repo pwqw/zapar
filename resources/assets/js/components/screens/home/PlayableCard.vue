@@ -15,11 +15,11 @@
       <span class="title flex gap-2 items-center truncate">
         <span v-if="cachingOffline" v-koel-tooltip class="opacity-50!">
           <Icon :icon="faSpinner" spin />
-          <span class="sr-only">Caching for offline playback</span>
+          <span class="sr-only">{{ t('ui.tooltips.cachingOffline') }}</span>
         </span>
         <span v-else-if="cachingFailed" v-koel-tooltip class="text-k-danger opacity-75!">
           <Icon :icon="faExclamationTriangle" />
-          <span class="sr-only">Error: {{ cachingErrorMessage }}</span>
+          <span class="sr-only">{{ t('screens.errorWithMessage', { message: cachingErrorMessage }) }}</span>
         </span>
         <OfflineMark v-else-if="cachedOffline" />
         <span class="truncate">{{ playable.title }}</span>
@@ -46,7 +46,7 @@
       @dblclick.stop
     >
       <Icon :icon="faEllipsis" />
-      <span class="sr-only">More actions</span>
+      <span class="sr-only">{{ t('ui.moreActions') }}</span>
     </button>
   </li>
 </template>
@@ -54,6 +54,7 @@
 <script lang="ts" setup>
 import { faEllipsis, faExclamationTriangle, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { defineAsyncComponent, getPlayableProp } from '@/utils/helpers'
 import { secondsToHis } from '@/utils/formatters'
 import { isSong } from '@/utils/typeGuards'
@@ -71,6 +72,8 @@ const PlayableContextMenu = defineAsyncComponent(() => import('@/components/play
 
 const props = defineProps<{ playable: Playable }>()
 const { playable } = toRefs(props)
+
+const { t } = useI18n()
 
 const { startDragging } = useDraggable('playables')
 const { openContextMenu } = useContextMenu()

@@ -35,7 +35,7 @@ class CompletePresignedUploadController extends Controller
         abort_unless(
             $storage instanceof IssuesPresignedUploadUrls,
             Response::HTTP_NOT_IMPLEMENTED,
-            'This storage does not support presigned uploads.',
+            __('app.presigned_uploads_not_supported'),
         );
 
         abort_unless($storage->ownsUploadKey($request->key, $user), Response::HTTP_FORBIDDEN);
@@ -45,13 +45,13 @@ class CompletePresignedUploadController extends Controller
         abort_if(
             (bool) $songRepository->findOneByPath($location),
             Response::HTTP_CONFLICT,
-            'This upload has already been completed.',
+            __('app.upload_already_completed'),
         );
 
         abort_if(
             $storage->sizeOfUpload($request->key) > config('koel.upload.presigned_max_size'),
             Response::HTTP_REQUEST_ENTITY_TOO_LARGE,
-            'The uploaded file is too large.',
+            __('app.uploaded_file_too_large'),
         );
 
         $storage->moveUploadOutOfPending($request->key);

@@ -23,38 +23,24 @@ export const cssColorToRgb = (cssColor: string): Rgb | null => {
   return [red, green, blue]
 }
 
-const screenLuminance = ([red, green, blue]: Rgb) => {
-  const luminance = 0.2126729 * (red / 255) ** 2.4 + 0.7151522 * (green / 255) ** 2.4 + 0.072175 * (blue / 255) ** 2.4
+const channelLuminance = (channel: number) => {
+  const normalizedChannel = channel / 255
 
-  return luminance > 0.022 ? luminance : luminance + (0.022 - luminance) ** 1.414
+  return normalizedChannel <= 0.04045 ? normalizedChannel / 12.92 : ((normalizedChannel + 0.055) / 1.055) ** 2.4
 }
 
 /**
- * Returns the APCA-W3 (0.0.98G) lightness contrast (Lc) of text on a background.
- * Positive for dark text on a light background, negative for light text on a dark one.
- * Constants from https://github.com/Myndex/apca-w3/blob/master/src/apca-w3.js
+ * Returns the WCAG 2.1 contrast ratio between two colors, from 1 (identical) to 21 (black on white).
+ * AA requires 4.5 for normal text and 3 for large text and UI components.
  */
-export const apcaContrast = (text: Rgb, background: Rgb) => {
-  const textY = screenLuminance(text)
-  const backgroundY = screenLuminance(background)
+export const contrastRatio = (first: Rgb, second: Rgb) => {
+  const firstLuminance = relativeLuminance(first)
+  const secondLuminance = relativeLuminance(second)
+  const lighterLuminance = Math.max(firstLuminance, secondLuminance)
+  const darkerLuminance = Math.min(firstLuminance, secondLuminance)
 
-  if (Math.abs(backgroundY - textY) < 0.0005) {
-    return 0
-  }
-
-  if (backgroundY > textY) {
-    const contrast = (backgroundY ** 0.56 - textY ** 0.57) * 1.14
-
-    return contrast < 0.1 ? 0 : (contrast - 0.027) * 100
-  }
-
-  const contrast = (backgroundY ** 0.65 - textY ** 0.62) * 1.14
-
-  return contrast > -0.1 ? 0 : (contrast + 0.027) * 100
+  return (lighterLuminance + 0.05) / (darkerLuminance + 0.05)
 }
-
-const LIGHT_TEXT = { css: '#ffffff', rgb: [255, 255, 255] as Rgb }
-const DARK_TEXT = { css: '#111111', rgb: [17, 17, 17] as Rgb }
 
 export const pickReadableTextColor = (backgroundColor: string) => {
   const background = cssColorToRgb(backgroundColor)
@@ -63,10 +49,85 @@ export const pickReadableTextColor = (backgroundColor: string) => {
     return LIGHT_TEXT.css
   }
 
-  const lightTextContrast = Math.abs(apcaContrast(LIGHT_TEXT.rgb, background))
-  const darkTextContrast = Math.abs(apcaContrast(DARK_TEXT.rgb, background))
+  const lightTextContrast = contrastRatio(LIGHT_TEXT.rgb, background)
+  const darkTextContrast = contrastRatio(DARK_TEXT.rgb, background)
 
-  return lightTextContrast >= darkTextContrast ? LIGHT_TEXT.css : DARK_TEXT.css
+  if (Math.max(lightTextContrast, darkTextContrast) >= WCAG_AA_NORMAL_TEXT_CONTRAST) {
+    return lightTextContrast >= darkTextContrast ? LIGHT_TEXT.css : DARK_TEXT.css
+  }
+
+  return contrastRatio(BLACK_TEXT.rgb, background) >= lightTextContrast ? BLACK_TEXT.css : LIGHT_TEXT.css
+}
+
+const hslToRgb = (hue: number, saturation: number, lightness: number): Rgb => {
+  if (saturation === 0) {
+    const channel = Math.round(lightness * 255)
+
+    return [channel, channel, channel]
+  }
+
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation
+  const sector = hue / 60
+  const secondary = chroma * (1 - Math.abs((sector % 2) - 1))
+  const match = lightness - chroma / 2
+
+  let channels: [number, number, number]
+
+  if (sector < 1) {
+    channels = [chroma, secondary, 0]
+  } else if (sector < 2) {
+    channels = [secondary, chroma, 0]
+  } else if (sector < 3) {
+    channels = [0, chroma, secondary]
+  } else if (sector < 4) {
+    channels = [0, secondary, chroma]
+  } else if (sector < 5) {
+    channels = [secondary, 0, chroma]
+  } else {
+    channels = [chroma, 0, secondary]
+  }
+
+  return channels.map(channel => Math.round((channel + match) * 255)) as Rgb
+}
+  `#${[red, green, blue].map(channel => Math.round(channel).toString(16).padStart(2, '0')).join('')}`
+
+/**
+ * Returns the accent color when it already meets AA as text on the background, or the closest
+ * lightness variant of it (same hue and saturation) that does. Backgrounds above the light/dark
+ * boundary are served by darkening the accent; darker ones by lightening it.
+ */
+export const accessibleHighlightColor = (accentColor: string, backgroundColor: string): string => {
+  const accent = cssColorToRgb(accentColor)
+  const background = cssColorToRgb(backgroundColor)
+
+  if (!accent || !background) {
+    return accentColor
+  }
+
+  if (contrastRatio(accent, background) >= WCAG_AA_NORMAL_TEXT_CONTRAST) {
+    return accentColor
+  }
+
+  const targetLightness = relativeLuminance(background) > 0.1791 ? 0 : 1
+  const { hue, saturation, lightness } = rgbToHsl(accent)
+
+  let low = 0
+  let high = 1
+  let accessibleAccent = hslToRgb(hue, saturation, targetLightness)
+
+  for (let i = 0; i < 20; i++) {
+    const candidateLightness = (low + high) / 2
+    const candidate = hslToRgb(hue, saturation, lightness + (targetLightness - lightness) * candidateLightness)
+
+    if (contrastRatio(candidate, background) >= WCAG_AA_NORMAL_TEXT_CONTRAST) {
+      high = candidateLightness
+      accessibleAccent = candidate
+    } else {
+      low = candidateLightness
+    }
+  }
+
+  return rgbToHex(accessibleAccent)
 }
 
 export const rgbToHsl = ([red, green, blue]: Rgb) => {

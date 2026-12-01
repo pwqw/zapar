@@ -24,7 +24,7 @@
       <Icon v-if="hoveringIcon" :icon="faXmark" class="text-[14px]" />
       <component :is="message.icon" v-else-if="message.icon" :size="18" v-bind="message.iconProps" />
       <Icon v-else :icon="typeIcon" />
-      <span class="sr-only">Dismiss</span>
+      <span class="sr-only">{{ t('ui.buttons.dismiss') }}</span>
     </button>
     <main class="flex-1 flex items-center gap-4">
       <component :is="message.component" v-if="message.component" v-bind="message.props" />
@@ -43,6 +43,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref, toRefs, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { usePointerSwipe } from '@vueuse/core'
 import {
   faCircleCheck,
@@ -61,6 +62,8 @@ const props = defineProps<{ message: ToastMessage }>()
 const emit = defineEmits<{ (e: 'dismiss', message: ToastMessage): void }>()
 
 const { message } = toRefs(props)
+
+const { t } = useI18n()
 
 const typeIcon = computed(() => {
   switch (message.value.type) {

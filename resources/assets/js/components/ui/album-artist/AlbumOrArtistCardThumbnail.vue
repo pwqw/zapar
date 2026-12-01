@@ -52,6 +52,7 @@
 import { orderBy } from 'lodash-es'
 import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'
 import { useRouter } from '@/composables/useRouter'
@@ -69,6 +70,7 @@ const emit = defineEmits<{
   (e: 'toggle-favorite'): void
 }>()
 
+const { t } = useI18n()
 const { toastSuccess } = useMessageToaster()
 const { go, url } = useRouter()
 const { cover: defaultCover } = useBranding()
@@ -82,7 +84,9 @@ const image = computed(() =>
 )
 
 const playLabel = computed(() =>
-  forAlbum.value ? `Play all songs in the album ${entity.value.name}` : `Play all songs by ${entity.value.name}`,
+  forAlbum.value
+    ? t('ui.tooltips.playAllSongsInAlbum', { name: entity.value.name })
+    : t('ui.tooltips.playAllSongsBy', { name: entity.value.name }),
 )
 
 const sortFields = computed(() => (forAlbum.value ? ['disc', 'track'] : ['album_id', 'disc', 'track']))
@@ -94,7 +98,7 @@ const playOrQueue = async (event: MouseEvent) => {
 
   if (event.altKey) {
     queueStore.queue(orderBy(songs, sortFields.value))
-    toastSuccess('Songs added to queue.')
+    toastSuccess(t('misc.songsAddedToQueue'))
     return
   }
 

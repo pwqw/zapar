@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { screen } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
+import { Filter, type EncyclopediaInfoPanels } from '@/config/hooks'
+import { addFilter, removeFilter } from '@/hooks'
 import { commonStore } from '@/stores/commonStore'
 import { encyclopediaService } from '@/services/encyclopediaService'
 import Component from './ArtistInfo.vue'
@@ -58,5 +60,25 @@ describe('artistInfo.vue', () => {
     const { emitted } = await renderComponent('full')
 
     expect(emitted().empty).toBeUndefined()
+  })
+
+  it('renders the panel a module registers instead of fetching on its own', async () => {
+    const handle = addFilter<EncyclopediaInfoPanels>(Filter.ENCYCLOPEDIA_INFO, panels => ({
+      ...panels,
+      artist: h.stub('module-artist-info'),
+    }))
+
+    const artist = h.factory('artist').make()
+    const fetchMock = h.mock(encyclopediaService, 'fetchForArtist')
+
+    try {
+      h.render(Component, { props: { artist } })
+      await h.tick(1)
+
+      screen.getByTestId('module-artist-info')
+      expect(fetchMock).not.toHaveBeenCalled()
+    } finally {
+      removeFilter(handle)
+    }
   })
 })

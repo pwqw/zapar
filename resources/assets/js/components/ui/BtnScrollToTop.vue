@@ -7,7 +7,7 @@
       type="button"
       @click="scrollToTop"
     >
-      <Icon :icon="faCircleUp" />&nbsp; Top
+      <Icon :icon="faCircleUp" />&nbsp; {{ t('ui.buttons.top') }}
     </button>
   </Transition>
 </template>
@@ -16,9 +16,11 @@
 import { faCircleUp } from '@fortawesome/free-solid-svg-icons'
 import { onMounted, ref } from 'vue'
 import { $ } from '@/utils/$'
+import { useI18n } from 'vue-i18n'
 
 const el = ref<HTMLElement>()
 const showing = ref(false)
+const { t } = useI18n()
 
 const scrollToTop = () => {
   if (!el.value?.parentElement) {

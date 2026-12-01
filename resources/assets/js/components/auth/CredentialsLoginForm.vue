@@ -1,5 +1,7 @@
 <template>
   <AuthFormCard :failed data-testid="login-form" @submit="handleSubmit">
+    <template #methods><slot name="methods" /></template>
+
     <FormRow>
       <TextInput v-model="data.email" :autofocus="!loginHint" :placeholder="emailPlaceholder" required type="email" />
     </FormRow>
@@ -14,16 +16,16 @@
     </FormRow>
 
     <FormRow>
-      <Btn class="w-full" data-testid="submit" :disabled="loading" type="submit">Log In</Btn>
+      <Btn class="w-full" data-testid="submit" :disabled="loading" type="submit">{{ t('auth.logIn') }}</Btn>
     </FormRow>
 
     <div v-if="forgotPasswordUrl">
-      <a :href="forgotPasswordHref" class="text-right text-[.95rem] text-k-fg-70">Forgot password?</a>
+      <a :href="forgotPasswordHref" class="text-right text-[.95rem] text-k-fg-70">{{ t('auth.forgotPassword') }}</a>
     </div>
 
     <div v-else-if="canResetPassword">
       <button class="text-right text-[.95rem] text-k-fg-70" type="button" @click.prevent="$emit('forgotPassword')">
-        Forgot password?
+        {{ t('auth.forgotPassword') }}
       </button>
     </div>
   </AuthFormCard>
@@ -31,6 +33,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { authService } from '@/services/authService'
@@ -49,6 +52,8 @@ const emit = defineEmits<{
   (e: 'forgotPassword'): void
 }>()
 
+const { t } = useI18n()
+
 const demoAccount = window.KOEL.demo_account || {
   email: 'demo@koel.dev',
   password: 'demo',
@@ -56,8 +61,8 @@ const demoAccount = window.KOEL.demo_account || {
 
 const failed = ref(false)
 const canResetPassword = window.KOEL.mailer_configured && !window.KOEL.is_demo
-const emailPlaceholder = window.KOEL.is_demo ? demoAccount.email : 'Your email address'
-const passwordPlaceholder = window.KOEL.is_demo ? demoAccount.password : 'Your password'
+const emailPlaceholder = window.KOEL.is_demo ? demoAccount.email : t('auth.yourEmailAddress')
+const passwordPlaceholder = window.KOEL.is_demo ? demoAccount.password : t('auth.yourPassword')
 const forgotPasswordUrl = applyFilters<string | null>(Filter.FORGOT_PASSWORD_URL, null)
 
 const takeLoginHint = () => {
@@ -91,7 +96,7 @@ const { data, loading, handleSubmit } = useForm<{ email: string; password: strin
         password: '',
       },
   toast: {
-    loading: 'Logging in…',
+    loading: t('auth.loggingIn'),
   },
   onSubmit: async ({ email, password }) => await authService.login(email, password),
   onSuccess: challenge => {

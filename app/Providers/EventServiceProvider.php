@@ -6,7 +6,6 @@ use App\Events\LibraryChanged;
 use App\Events\MediaScanCompleted;
 use App\Events\MultipleSongsLiked;
 use App\Events\MultipleSongsUnliked;
-use App\Events\NewPlaylistCollaboratorJoined;
 use App\Events\PlaybackStarted;
 use App\Events\SongFavoriteToggled;
 use App\Events\UserUnsubscribedFromPodcast;
@@ -15,7 +14,6 @@ use App\Listeners\DeletePodcastIfNoSubscribers;
 use App\Listeners\InvalidateLibrarySummaries;
 use App\Listeners\LoveMultipleTracksOnLastfm;
 use App\Listeners\LoveTrackOnLastfm;
-use App\Listeners\MakePlaylistSongsPublic;
 use App\Listeners\PruneLibrary;
 use App\Listeners\UnloveMultipleTracksOnLastfm;
 use App\Listeners\UpdateNowPlaying;
@@ -50,10 +48,6 @@ class EventServiceProvider extends BaseServiceProvider
             DeleteNonExistingRecordsPostScan::class,
             WriteScanLog::class,
             InvalidateLibrarySummaries::class,
-        ],
-
-        NewPlaylistCollaboratorJoined::class => [
-            MakePlaylistSongsPublic::class,
         ],
 
         UserUnsubscribedFromPodcast::class => [

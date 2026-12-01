@@ -2,6 +2,8 @@ import type { SongUpdateResult } from '@/stores/playableStore'
 
 export interface Events {
   LOG_OUT: () => void
+  ANONYMOUS_SESSION_EXPIRED: () => void
+  CONSENT_REQUIRED: () => void
   NEW_VERSION_DEPLOYED: () => void
   TOGGLE_SIDEBAR: () => void
   FOCUS_SEARCH_FIELD: () => void

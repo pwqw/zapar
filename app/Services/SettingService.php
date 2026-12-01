@@ -2,16 +2,18 @@
 
 namespace App\Services;
 
-use App\Facades\License;
 use App\Models\Organization;
 use App\Models\Setting;
 use App\Services\Image\ImageStorage;
+use App\Settings\Contracts\SettingGroup;
+use App\Settings\SettingGroupRegistry;
 use App\Values\AiSettings;
 use App\Values\Branding;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Laravel\Ai\Enums\Lab;
 use SensitiveParameter;
 
@@ -19,13 +21,12 @@ class SettingService
 {
     public function __construct(
         private readonly ImageStorage $imageStorage,
+        private readonly SettingGroupRegistry $settingGroupRegistry,
     ) {}
 
     public function getBranding(Organization $organization): Branding
     {
-        return License::isPlus()
-            ? Branding::fromArray(Arr::wrap(Setting::get('branding', $organization)))
-            : Branding::make(name: config('app.name'));
+        return Branding::fromArray(Arr::wrap(Setting::get('branding', $organization)));
     }
 
     public function getAiSettings(Organization $organization): AiSettings
@@ -117,5 +118,27 @@ class SettingService
         }
 
         Setting::set('branding', $branding->toArray(), $organization);
+    }
+
+    public function settingGroup(string $key): SettingGroup
+    {
+        return $this->settingGroupRegistry->get($key);
+    }
+
+    /**
+     * Validate a payload against the group's rules, hand it to the group, and return the stored values.
+     *
+     * @param array<string, mixed> $payload
+     *
+     * @return array<string, mixed>
+     */
+    public function updateSettingGroup(string $key, array $payload): array
+    {
+        $group = $this->settingGroup($key);
+        $validated = Validator::make($payload, $group->rules())->validate();
+
+        $group->write($validated);
+
+        return $group->read();
     }
 }

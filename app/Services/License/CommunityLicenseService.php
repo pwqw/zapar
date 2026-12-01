@@ -32,5 +32,4 @@ class CommunityLicenseService implements LicenseServiceInterface
     public function isCommunity(): bool
     {
         return true;
-    }
-}
+    }}

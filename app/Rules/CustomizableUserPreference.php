@@ -11,7 +11,7 @@ class CustomizableUserPreference implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (!UserPreferences::customizable($value)) {
-            $fail('Invalid or uncustomizable user preference key.');
+            $fail(__('app.invalid_or_uncustomizable_preference'));
         }
     }
 }

@@ -5,7 +5,7 @@
     @click.stop.prevent="requestContextMenu"
   >
     <Icon :icon="faCirclePlus" />
-    <span class="sr-only">Create a new playlist or folder</span>
+    <span class="sr-only">{{ $t('ui.tooltips.createNewPlaylistOrFolder') }}</span>
   </button>
 </template>
 

@@ -29,7 +29,6 @@ use Webauthn\PublicKeyCredentialRequestOptions;
 class PasskeyService
 {
     private const int CEREMONY_TTL_SECONDS = 300;
-    private const string PASSKEY_USE_REJECTED_MESSAGE = "Passkeys can't be used from this address.";
 
     public function __construct(
         private readonly GenerateVerificationOptions $generateVerificationOptions,
@@ -67,7 +66,7 @@ class PasskeyService
         $serializedOptions = Cache::pull(cache_key('passkey login options', $loginToken));
         throw_unless($serializedOptions, InvalidLoginTokenException::create());
 
-        self::ensureOriginIsAllowed($credential, self::PASSKEY_USE_REJECTED_MESSAGE);
+        self::ensureOriginIsAllowed($credential, __('app.passkeys_cannot_be_used_from_this_address'));
 
         try {
             $passkey = ($this->verifyPasskey)($credential, WebAuthn::fromJson(
@@ -75,7 +74,7 @@ class PasskeyService
                 PublicKeyCredentialRequestOptions::class,
             ));
         } catch (WebauthnException) {
-            throw InvalidPasskeyException::make('Unable to verify this passkey.');
+            throw InvalidPasskeyException::make(__('app.unable_to_verify_passkey'));
         }
 
         return $this->userRepository->getOne($passkey->user_id);
@@ -100,9 +99,9 @@ class PasskeyService
     public function confirmIdentityWithPasskey(User $user, PublicKeyCredential $credential): void
     {
         $serializedOptions = Cache::pull(cache_key('passkey confirmation options', $user->id));
-        throw_unless($serializedOptions, InvalidPasskeyException::make('Passkey check timed out. Please try again.'));
+        throw_unless($serializedOptions, InvalidPasskeyException::make(__('app.passkey_check_timed_out')));
 
-        self::ensureOriginIsAllowed($credential, self::PASSKEY_USE_REJECTED_MESSAGE);
+        self::ensureOriginIsAllowed($credential, __('app.passkeys_cannot_be_used_from_this_address'));
 
         try {
             ($this->verifyPasskey)(
@@ -111,7 +110,7 @@ class PasskeyService
                 $user,
             );
         } catch (WebauthnException) {
-            throw InvalidPasskeyException::make('Unable to verify this passkey.');
+            throw InvalidPasskeyException::make(__('app.unable_to_verify_passkey'));
         }
     }
 
@@ -127,12 +126,12 @@ class PasskeyService
         }
 
         throw_unless($password && $this->hasher->check($password, $user->password), ValidationException::withMessages([
-            'password' => 'Wrong password.',
+            'password' => __('app.wrong_password'),
         ]));
 
         throw_if(
             $user->hasTwoFactorEnabled() && !($twoFactorCode && $this->twoFactorAuth->verify($user, $twoFactorCode)),
-            ValidationException::withMessages(['code' => 'Wrong two-factor code.']),
+            ValidationException::withMessages(['code' => __('app.wrong_two_factor_code')]),
         );
     }
 
@@ -155,9 +154,9 @@ class PasskeyService
     public function registerPasskey(User $user, string $name, PublicKeyCredential $credential): BasePasskey
     {
         $serializedOptions = Cache::pull(cache_key('passkey registration options', $user->id));
-        throw_unless($serializedOptions, InvalidPasskeyException::make('Passkey setup timed out. Please try again.'));
+        throw_unless($serializedOptions, InvalidPasskeyException::make(__('app.passkey_setup_timed_out')));
 
-        self::ensureOriginIsAllowed($credential, "Passkeys can't be added from this address.");
+        self::ensureOriginIsAllowed($credential, __('app.passkeys_cannot_be_added_from_this_address'));
 
         try {
             return ($this->storePasskey)(
@@ -167,7 +166,7 @@ class PasskeyService
                 WebAuthn::fromJson($serializedOptions, PublicKeyCredentialCreationOptions::class),
             );
         } catch (WebauthnException) {
-            throw InvalidPasskeyException::make('Unable to register this passkey.');
+            throw InvalidPasskeyException::make(__('app.unable_to_register_passkey'));
         }
     }
 

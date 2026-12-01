@@ -1,7 +1,13 @@
 <template>
   <ShelfSection v-if="loading || playables.length">
-    <template #header>You Might Also Like</template>
-    <PlayableCardGridSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+    <template #header>{{ $t('ui.tooltips.youMightAlsoLike') }}</template>
+    <PlayableCardGridSkeleton
+      v-if="loading"
+      class="-mx-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="$t('ui.loading')"
+    />
     <PlayableCardGrid v-else class="-mx-6" :playables />
   </ShelfSection>
 </template>

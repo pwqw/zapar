@@ -2,7 +2,7 @@
   <div class="playback-controls flex flex-1 flex-col justify-center">
     <div class="flex items-center justify-between md:justify-center gap-5 md:gap-12 px-4 md:px-0">
       <FavoriteButton
-        v-if="streamable"
+        v-if="streamable && !isAnonymous"
         :favorite="streamable.favorite"
         class="text-base scale-105 origin-top"
         @toggle="toggleFavorite"
@@ -17,7 +17,7 @@
         @click.prevent="playPrev"
       >
         <Icon :icon="faStepBackward" />
-        <span class="sr-only">Play previous in queue</span>
+        <span class="sr-only">{{ t('ui.tooltips.playPrevious') }}</span>
       </FooterBtn>
 
       <PlayButton />
@@ -28,7 +28,7 @@
         @click.prevent="playNext"
       >
         <Icon :icon="faStepForward" />
-        <span class="sr-only">Play next in queue</span>
+        <span class="sr-only">{{ t('ui.tooltips.playNext') }}</span>
       </FooterBtn>
 
       <RepeatModeSwitch :class="isRadio && 'pointer-events-none opacity-30 cursor-not-allowed'" class="text-base" />
@@ -39,17 +39,20 @@
 <script lang="ts" setup>
 import { faStepBackward, faStepForward } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { requireInjection } from '@/utils/helpers'
 import { CurrentStreamableKey } from '@/config/symbols'
 import { playableStore } from '@/stores/playableStore'
 import { playback } from '@/services/playbackManager'
 import { radioStationStore } from '@/stores/radioStationStore'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import RepeatModeSwitch from '@/components/ui/RepeatModeSwitch.vue'
 import PlayButton from '@/components/ui/FooterPlayButton.vue'
 import FooterBtn from '@/components/layout/app-footer/FooterButton.vue'
 import FavoriteButton from '@/components/ui/FavoriteButton.vue'
 
+const { t } = useI18n()
 const streamable = requireInjection(CurrentStreamableKey, ref())
 
 const isRadio = computed(() => streamable.value?.type === 'radio-stations')

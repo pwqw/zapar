@@ -1,26 +1,27 @@
 <template>
   <ul>
     <template v-if="playable">
-      <MenuItem @click="play">Play All</MenuItem>
-      <MenuItem @click="shuffle">Shuffle All</MenuItem>
+      <MenuItem @click="play">{{ t('menu.playlistFolder.playAll') }}</MenuItem>
+      <MenuItem @click="shuffle">{{ t('menu.playlistFolder.shuffleAll') }}</MenuItem>
       <Separator />
     </template>
     <MenuItem>
-      Add
+      {{ t('menu.playlistFolder.add') }}
       <template #subMenuItems>
-        <MenuItem @click="createPlaylist">New Playlist…</MenuItem>
-        <MenuItem @click="createSmartPlaylist">New Smart Playlist…</MenuItem>
-        <MenuItem @click="createFolder">New Folder…</MenuItem>
+        <MenuItem @click="createPlaylist">{{ t('menu.playable.newPlaylist') }}</MenuItem>
+        <MenuItem @click="createSmartPlaylist">{{ t('menu.playable.newSmartPlaylist') }}</MenuItem>
+        <MenuItem @click="createFolder">{{ t('menu.playable.newFolder') }}</MenuItem>
       </template>
     </MenuItem>
     <Separator />
-    <MenuItem @click="edit">Edit…</MenuItem>
-    <MenuItem @click="destroy">Delete</MenuItem>
+    <MenuItem @click="edit">{{ t('playlists.edit') }}</MenuItem>
+    <MenuItem @click="destroy">{{ t('playlists.delete') }}</MenuItem>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useModal } from '@/composables/useModal'
@@ -43,6 +44,7 @@ const CreatePlaylistFolderForm = defineAsyncComponent(
 const EditPlaylistFolderForm = defineAsyncComponent(() => import('@/components/playlist/EditPlaylistFolderForm.vue'))
 
 const { MenuItem, Separator, trigger } = useContextMenu()
+const { t } = useI18n()
 const { openModal } = useModal()
 const { toastSuccess } = useMessageToaster()
 const { showConfirmDialog } = useDialogBox()
@@ -56,7 +58,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchForPlaylists(playlistsInFolderTree.value), {
       shuffle,
-      emptyMessage: 'No songs available.',
+      emptyMessage: t('menu.playlistFolder.noSongsAvailable'),
     }),
   )
 
@@ -74,13 +76,9 @@ const edit = () =>
 
 const destroy = () =>
   trigger(async () => {
-    if (
-      await showConfirmDialog(
-        `Delete the playlist folder "${folder.value.name}"? Its playlists and subfolders will be kept.`,
-      )
-    ) {
+    if (await showConfirmDialog(t('playlists.folder.deleteConfirmKeepContents', { name: folder.value.name }))) {
       await playlistFolderStore.delete(folder.value)
-      toastSuccess(`Playlist folder "${folder.value.name}" deleted.`)
+      toastSuccess(t('playlists.folder.deleted', { name: folder.value.name }))
     }
   })
 </script>

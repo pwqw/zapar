@@ -1,11 +1,11 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
-    <Separator />
-    <MenuItem v-if="!isOnAlbumScreen" @click="viewDetails">View Details</MenuItem>
+    <MenuItem @click="play">{{ t('albums.playAll') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('albums.shuffleAll') }}</MenuItem>
+    <Separator v-if="!isAnonymous" />
+    <MenuItem v-if="!isOnAlbumScreen" @click="viewDetails">{{ t('ui.viewDetails') }}</MenuItem>
     <MenuItem v-if="hasStandardArtist">
-      Go to
+      {{ t('menu.playable.goTo') }}
       <template #subMenuItems>
         <MenuItem :title="album.artist_name" @click="viewArtist">
           <template #icon>
@@ -15,21 +15,22 @@
         </MenuItem>
       </template>
     </MenuItem>
-    <Separator v-if="!isOnAlbumScreen || hasStandardArtist" />
-    <MenuItem @click="toggleFavorite">{{ album.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
-    <ContextMenuRatingItem :rateable="album" />
+    <Separator v-if="(!isOnAlbumScreen || hasStandardArtist) && !isAnonymous" />
+    <MenuItem v-if="!isAnonymous" @click="toggleFavorite">
+      {{ album.favorite ? t('albums.undoFavorite') : t('albums.favorite') }}
+    </MenuItem>
+    <ContextMenuRatingItem v-if="!isAnonymous" :rateable="album" />
     <template v-if="allowEdit">
-      <MenuItem @click="edit">Edit…</MenuItem>
-    </template>
-    <Separator />
-    <template v-if="isStandardAlbum && allowDownload">
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="edit">{{ t('menu.playable.edit') }}</MenuItem>
+    </template><template v-if="isStandardAlbum && allowDownload && !isAnonymous">
+      <MenuItem @click="download">{{ t('albums.download') }}</MenuItem>
     </template>
     <ContextMenuOfflineItem :playables="albumSongs" :collection-name="album.name" />
     <template v-if="allowEmbedding">
       <Separator />
-      <MenuItem @click="showEmbedModal">Embed…</MenuItem>
+      <MenuItem @click="showEmbedModal">{{ t('menu.playable.embed') }}</MenuItem>
     </template>
+    <HookSlot name="resource.context-menu" :context="{ resource: album, resourceType: 'album' }" />
     <ContextMenuMusicBrainzItem entity-type="release" :mbid="album.mbid" />
   </ul>
 </template>
@@ -37,6 +38,7 @@
 <script lang="ts" setup>
 import { MicVocalIcon } from 'lucide-vue-next'
 import { computed, onMounted, ref, toRef, toRefs } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
@@ -48,10 +50,12 @@ import { useModal } from '@/composables/useModal'
 import { usePolicies } from '@/composables/usePolicies'
 import { useRouter } from '@/composables/useRouter'
 import { usePlayCollection } from '@/composables/usePlayCollection'
+import { useAnonymousSession } from '@/features/anonymous/composables/useAnonymousSession'
 
 import ContextMenuRatingItem from '@/components/ui/context-menu/ContextMenuRatingItem.vue'
 import ContextMenuMusicBrainzItem from '@/components/ui/context-menu/ContextMenuMusicBrainzItem.vue'
 import ContextMenuOfflineItem from '@/components/ui/context-menu/ContextMenuOfflineItem.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const props = defineProps<{ album: Album }>()
 const { album } = toRefs(props)
@@ -59,12 +63,13 @@ const { album } = toRefs(props)
 const EditAlbumForm = defineAsyncComponent(() => import('@/components/album/EditAlbumForm.vue'))
 const CreateEmbedForm = defineAsyncComponent(() => import('@/components/embed/CreateEmbedForm.vue'))
 
+const { t } = useI18n()
 const { getRouteParam, go, isCurrentScreen, url } = useRouter()
 const { MenuItem, Separator, trigger } = useContextMenu()
 const { openModal } = useModal()
 const { currentUserCan } = usePolicies()
-
 const allowDownload = toRef(commonStore.state, 'allows_download')
+
 const allowEmbedding = computed(() => commonStore.state.allows_embedding && currentUserCan.createEmbeds())
 const allowEdit = computed(() => currentUserCan.editAlbum(album.value))
 
@@ -81,7 +86,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchSongsForAlbum(album.value), {
       shuffle,
-      emptyMessage: 'The album is empty.',
+      emptyMessage: t('albums.empty'),
     }),
   )
 

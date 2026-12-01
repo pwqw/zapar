@@ -2,9 +2,9 @@
   <section class="flex flex-col gap-2" data-testid="upload-summary">
     <div class="flex items-center justify-end gap-3">
       <p class="text-k-fg-70 tabular-nums">
-        {{ formatBytes(sentBytes) }} of {{ formatBytes(totalBytes) }} uploaded
+        {{ t('ui.upload.summary', { uploaded: formatBytes(sentBytes), total: formatBytes(totalBytes) }) }}
         <span v-if="secondsLeft !== null" :data-seconds="Math.round(secondsLeft)" data-testid="time-left">
-          · about {{ secondsToHumanReadable(secondsLeft) }} left
+          {{ t('ui.upload.timeLeft', { time: secondsToHumanReadable(secondsLeft) }) }}
         </span>
       </p>
       <slot />
@@ -19,8 +19,10 @@
 </template>
 
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { formatBytes, secondsToHumanReadable } from '@/utils/formatters'
 import { useUploadProgress } from '@/composables/useUploadProgress'
 
 const { totalBytes, sentBytes, secondsLeft } = useUploadProgress()
+const { t } = useI18n()
 </script>

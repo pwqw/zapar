@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed" :disabled="loading">
-        Radio Stations
+        {{ $t('screens.radioStations') }}
 
         <template #controls>
           <div class="flex gap-2">
@@ -19,7 +19,7 @@
 
             <Btn size="small" v-if="canAdd" variant="highlight" @click.prevent="requestAddStationForm">
               <Icon :icon="faAdd" fixed-width />
-              <span class="sr-only">Add a new station</span>
+              <span class="sr-only">{{ $t('radio.addStation') }}</span>
             </Btn>
 
             <ViewModeSwitch v-model="preferences.radio_stations_view_mode" secondary="table" />
@@ -32,15 +32,15 @@
       <template #icon>
         <RadioIcon :size="96" />
       </template>
-      <template v-if="preferences.radio_stations_favorites_only"> No favorite stations. </template>
+      <template v-if="preferences.radio_stations_favorites_only"> {{ $t('emptyStates.noFavoriteStations') }} </template>
       <template v-else>
-        No stations found.
-        <span v-if="canAdd" class="secondary block">Add a station to get started.</span>
+        {{ $t('emptyStates.radiosNotFound') }}
+        <span v-if="canAdd" class="secondary block">{{ $t('emptyStates.radiosAddHint') }}</span>
       </template>
     </ScreenEmptyState>
 
     <div v-else-if="preferences.radio_stations_view_mode === 'table'" class="-m-6 flex-1 flex flex-col min-h-0">
-      <div v-if="showSkeletons" class="flex flex-col" role="status" aria-busy="true" aria-label="Loading">
+      <div v-if="showSkeletons" class="flex flex-col" role="status" aria-busy="true" :aria-label="$t('ui.loading')">
         <RadioStationTableRowSkeleton v-for="i in 12" :key="i" />
       </div>
       <RadioStationTable
@@ -54,7 +54,7 @@
     </div>
     <ScreenHeaderScrollBox v-else class="-m-6 flex-1">
       <GridListView ref="grid" :view-mode="preferences.radio_stations_view_mode" data-testid="radio-station-grid">
-        <div v-if="showSkeletons" role="status" aria-busy="true" aria-label="Loading" class="contents">
+        <div v-if="showSkeletons" role="status" aria-busy="true" :aria-label="$t('ui.loading')" class="contents">
           <AlbumCardSkeleton v-for="i in 10" :key="i" :layout="itemLayout" />
         </div>
         <template v-else>

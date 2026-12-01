@@ -55,6 +55,18 @@ export class QueuePlaybackService extends BasePlaybackService {
   private lastExpiredSourceReload: { playableId: Playable['id']; at: number } | null = null
   private lastSavedPosition: { playableId: Playable['id']; second: number } | null = null
 
+  /** The `#audio-player` element; songs play through it and the Web Audio graph. */
+  private queueMediaElement: HTMLMediaElement | null = null
+
+  /** Episodes play from the provider directly, outside CORS and Web Audio. */
+  private podcastMediaElement: HTMLMediaElement | null = null
+
+  public activate(mediaElement: HTMLMediaElement) {
+    this.queueMediaElement ??= mediaElement
+
+    return super.activate(mediaElement)
+  }
+
   /**
    * The next item in the queue.
    * If we're in REPEAT_ALL mode and there's no next item, just get the first item.
@@ -96,6 +108,11 @@ export class QueuePlaybackService extends BasePlaybackService {
       const audioElement = document.createElement('audio')
       audioElement.setAttribute('src', await playableStore.resolveSourceUrl(playable))
       audioElement.setAttribute('preload', 'auto')
+
+      if (isEpisode(playable)) {
+        audioElement.setAttribute('referrerpolicy', 'no-referrer')
+      }
+
       audioElement.load()
     } catch (error: unknown) {
       logger.warn(error)
@@ -168,9 +185,13 @@ export class QueuePlaybackService extends BasePlaybackService {
         return
       }
 
+      this.useMediaElementFor(playable)
       this.media.src = sourceUrl
       playbackSpeedService.applyForPlayable(this.media, playable)
-      audioService.routeElement(this.media)
+
+      if (!isEpisode(playable)) {
+        audioService.routeElement(this.media)
+      }
 
       if (playable.playback_state !== 'Playing') {
         this.recordStartTime(playable)
@@ -351,6 +372,8 @@ export class QueuePlaybackService extends BasePlaybackService {
   public async resume() {
     const playable = queueStore.current!
 
+    this.useMediaElementFor(playable)
+
     if (!this.media.src) {
       // on first load when the queue is loaded from saved state, the player's src is empty
       // we need to properly set it as well as any kind of playback metadata
@@ -361,12 +384,16 @@ export class QueuePlaybackService extends BasePlaybackService {
         return
       }
 
+      if (!isEpisode(playable)) {
+        audioService.routeElement(this.media)
+      }
+
       playbackSpeedService.applyForPlayable(this.media, playable)
       this.seekTo(commonStore.state.queue_state.playback_position)
 
       await this.setNowPlayingMeta(queueStore.current!)
       this.recordStartTime(playable)
-    } else if (signedUrlService.hasExpired(this.media.src)) {
+    } else if (!isEpisode(playable) && signedUrlService.hasExpired(this.media.src)) {
       await this.reloadExpiredSource(playable)
     }
 
@@ -482,7 +509,12 @@ export class QueuePlaybackService extends BasePlaybackService {
 
     const playable = queueStore.current
 
-    if (playable && !this.reloadedSourceRecently(playable) && signedUrlService.hasExpired(this.media.src)) {
+    if (
+      playable &&
+      !isEpisode(playable) &&
+      !this.reloadedSourceRecently(playable) &&
+      signedUrlService.hasExpired(this.media.src)
+    ) {
       this.lastExpiredSourceReload = { playableId: playable.id, at: Date.now() }
 
       try {
@@ -578,6 +610,7 @@ export class QueuePlaybackService extends BasePlaybackService {
     if (
       crossfadeDuration > 0 &&
       !crossfadeService.active &&
+      !isEpisode(currentPlayable) &&
       !media.webkitCurrentPlaybackTargetIsWireless &&
       preferences.repeat_mode !== 'REPEAT_ONE' &&
       media.duration / media.playbackRate > crossfadeDuration * 2 && // skip for short tracks

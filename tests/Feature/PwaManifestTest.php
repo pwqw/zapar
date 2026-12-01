@@ -1,7 +1,6 @@
 <?php
 
 namespace Tests\Feature;
-
 use App\Services\PwaManifestService;
 use ErrorException;
 use Illuminate\Support\Facades\File;

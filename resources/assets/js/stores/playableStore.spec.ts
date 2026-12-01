@@ -199,6 +199,29 @@ describe('playableStore', () => {
     expect(fetchMock).toHaveBeenLastCalledWith(`songs/${song.id}/play-url?transcode=1`)
   })
 
+  it('plays an episode from the provider enclosure without signing a URL', async () => {
+    const episode = h.factory('episode').make({
+      episode_source_url: 'https://cdn.example.com/episodes/42.mp3',
+      episode_source_origins: ['https://cdn.example.com'],
+    })
+    const fetchMock = h.mock(signedUrlService, 'fetch')
+
+    expect(await playableStore.resolveSourceUrl(episode)).toBe('https://cdn.example.com/episodes/42.mp3')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('refuses an episode source outside its recorded origins', async () => {
+    const episode = h.factory('episode').make({
+      episode_source_url: 'https://tracker.example.net/episodes/42.mp3',
+      episode_source_origins: ['https://cdn.example.com'],
+    })
+
+    await expect(playableStore.resolveSourceUrl(episode)).rejects.toThrow('The episode source host is not allowed.')
+
+    episode.episode_source_origins.push('https://tracker.example.net')
+    expect(await playableStore.resolveSourceUrl(episode)).toBe('https://tracker.example.net/episodes/42.mp3')
+  })
+
   it('asks for the lossless codecs this browser can play', async () => {
     const song = h.factory('song').make()
     const fetchMock = h.mock(signedUrlService, 'fetch').mockResolvedValue('http://test/play/signed')

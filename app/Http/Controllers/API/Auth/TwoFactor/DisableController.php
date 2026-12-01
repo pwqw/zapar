@@ -19,7 +19,7 @@ class DisableController extends Controller
     public function __invoke(CodeBearingRequest $request, Authenticatable $user)
     {
         if (!$this->twoFactorAuth->verify($user, $request->code)) {
-            return response()->json(['message' => 'Invalid code.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return response()->json(['message' => __('app.invalid_code')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $this->twoFactorAuth->disable($user);
