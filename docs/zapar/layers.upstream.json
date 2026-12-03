@@ -353,6 +353,19 @@
         "shell-slots"
       ],
       "note": "Añade LoginMethods.vue (host de 01c) y toca SSO central; no es solo la portada."
+    },
+    {
+      "index": 18,
+      "ref": "feat/google-mobile-sso",
+      "state": "needs-platform-first",
+      "pages": [
+        "docs/zapar/features/13-google-mobile-sso.md"
+      ],
+      "requires": [
+        "feature-discovery-backend",
+        "feature-provider"
+      ],
+      "note": "Completa Auth con el ID token de Android; depende del consentimiento de 01b y del provisioner de 01d."
     }
   ]
 }

@@ -195,7 +195,7 @@ region (`es-AR` → `es`) and accepts only `en` and `es`; no match keeps the def
 - **i18n is `en` and `es`.** A third locale is a platform change, not one more catalog.
 - **CSP is opt-in.** The baseline has no `media-src` or `frame-src`; streaming, embedded pages and
   share metadata add them.
-- **The purity guard no longer measures this stack.** With `~1`, 9 of the 17 anchors touch central
+- **The purity guard no longer measures this stack.** With `~1`, 10 of the 18 anchors touch central
   files.
 - **Module PHP tests live in `tests/Feature/<Module>/`.** Moving them into the module needs a PHPUnit
   testsuite entry, which is a platform change.

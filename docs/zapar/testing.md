@@ -114,15 +114,15 @@ git diff feat/streaming~1..feat/streaming
 With `main` at the tip, an anchor's merge-base is the anchor itself, so the diff comes out empty. `~1`
 points at the previous layer; for `base/zapar` it is `upstream/master`.
 
-By that metric, 9 of the 17 product layers touch central files: `acl`, `consent`,
-`anonymous-sessions`, `google-sso`, `forced-plus`, `verified-publishing`, `branding`, `streaming` and
-`share-metadata`. That is the stack working as designed: review requires the **declared delta**, the
+By that metric, 10 of the 18 product layers touch central files: `acl`, `consent`,
+`anonymous-sessions`, `google-sso`, `forced-plus`, `verified-publishing`, `branding`, `streaming`,
+`share-metadata` and `google-mobile-sso`. That is the stack working as designed: review requires the **declared delta**, the
 layer page listing the centrals it touches and why.
 
 After rebuilding a layer, check twice:
 
 ```bash
-git log --oneline --first-parent upstream/master..main   # still 18
+git log --oneline --first-parent upstream/master..main   # still 19
 git diff <old-main> <new-main>                           # only the intended change
 ```
 

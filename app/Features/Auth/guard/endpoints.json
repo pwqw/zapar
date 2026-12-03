@@ -1,3 +1,5 @@
 [
-  { "method": "POST", "path": "me/anonymous", "owner": "auth" }
+  { "method": "POST", "path": "me/anonymous", "owner": "auth" },
+  { "method": "POST", "path": "me/google", "owner": "auth" },
+  { "method": "POST", "path": "me/google/consent", "owner": "auth" }
 ]

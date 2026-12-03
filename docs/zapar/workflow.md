@@ -1,10 +1,10 @@
 ---
-description: How the 18-layer Zapar stack is organized, reviewed, synced with upstream and released - local anchors, declared delta, rebase, annotated tag and rollback.
+description: How the 19-layer Zapar stack is organized, reviewed, synced with upstream and released - local anchors, declared delta, rebase, annotated tag and rollback.
 ---
 
-# Workflow: the 18-layer stack
+# Workflow: the 19-layer stack
 
-`main` is a linear stack of 18 commits over `upstream/master`. Each commit is a layer, each tip is a
+`main` is a linear stack of 19 commits over `upstream/master`. Each commit is a layer, each tip is a
 local review anchor, and a change enters its owning layer; only a validated annotated tag deploys.
 
 ## 1. The stack
@@ -29,6 +29,7 @@ local review anchor, and a change enters its owning layer; only a validated anno
 | 15 | `feat/remove-plus` | Hides the commercial surface without disabling Plus. |
 | 16 | `feat/share-metadata` | Canonical links, Open Graph and Twitter Card. |
 | 17 | `feat/login-cover` | Brand cover beside the login. |
+| 18 | `feat/google-mobile-sso` | Google sign-in for the Android app. |
 
 `base/zapar` is not scaffolding alone: it rewrites the policies, `app/Models/User.php`, base routes and
 catalogs, and stubs what later layers complete. It is not executable by itself; the table is in
@@ -102,7 +103,7 @@ an undeclared central is. See [`feature-modules.md`](feature-modules.md) §7.
 4. Verify the new tip is the old tip plus the intended change:
 
    ```bash
-   git log --oneline --first-parent upstream/master..main   # 18 commits
+   git log --oneline --first-parent upstream/master..main   # 19 commits
    git diff <old-main> <new-main>                           # only the intended change
    ```
 
@@ -129,7 +130,7 @@ ship the change as the next `zapar_vX.X.X-Y`.
 
 ## 6. Syncing with upstream
 
-`main` never merges `upstream/master`: rebase the stack, let `--update-refs` move the 18 anchors,
+`main` never merges `upstream/master`: rebase the stack, let `--update-refs` move the 19 anchors,
 resolve each conflict once in the layer being replayed, then reapply the six i18n values and run the
 gates. See [`upstream-sync.md`](upstream-sync.md).
 
@@ -188,7 +189,7 @@ with `--profile=production`, rebuilds the caches and runs `php artisan zapar:smo
 ## 10. References
 
 - [`feature-modules.md`](feature-modules.md): module contract, seams and declared delta.
-- [`mapping.md`](mapping.md): the 18 layers and the files each one owns.
+- [`mapping.md`](mapping.md): the 19 layers and the files each one owns.
 - [`testing.md`](testing.md): gates and test environments.
 - [`upstream-sync.md`](upstream-sync.md): rebasing on a new `upstream/master`.
 - [`deploy.md`](deploy.md): deploy contract, variables and checklist.

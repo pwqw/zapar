@@ -307,7 +307,7 @@ protected function isAccessible(User $user, ?string $path = null): bool
 ## Branching & Release Workflow (Linear Stack)
 
 This repository is a fork of Koel maintained by **zapar**. `main` is not a trunk that receives merges:
-it is a linear stack of 18 commits over `upstream/master`, one per layer, and the tree at its tip is
+it is a linear stack of 19 commits over `upstream/master`, one per layer, and the tree at its tip is
 the product tree. The stack is generated from that target tree: the layers decompose it, and no
 intermediate commit is patched by hand. A change enters the layer that owns it. A validated annotated
 tag `zapar_vX.X.X` is the only deploy trigger, pinned by SHA; `main` runs the full suite on every
@@ -321,7 +321,7 @@ functionality and stays.
 
 ### The stack
 
-`main` is exactly these 18 commits, in this order:
+`main` is exactly these 19 commits, in this order:
 
 | # | Anchor | What it adds |
 |---|---|---|
@@ -343,6 +343,7 @@ functionality and stays.
 | 15 | `feat/remove-plus` | Hidden commercial surface |
 | 16 | `feat/share-metadata` | Canonical, Open Graph and Twitter metadata |
 | 17 | `feat/login-cover` | Login cover |
+| 18 | `feat/google-mobile-sso` | Google sign-in for the Android app |
 
 The order is the dependency order: a layer may build only on the layers below it. One layer is one
 commit — an anchor never grows a second commit, because the review diff is the layer's whole delta.
@@ -402,14 +403,14 @@ git switch main
 git rebase --update-refs upstream/master
 ```
 
-`--update-refs` moves the 18 anchors with `main`. It does not update a branch checked out in a
+`--update-refs` moves the 19 anchors with `main`. It does not update a branch checked out in a
 worktree, so no worktree may hold an anchor while the sync runs. Never merge `main` or upstream into a
 layer.
 
 After the rebase, reapply the six i18n values in the layers that own them and run the gates. Review
 the replayed stack with `git range-diff upstream/master <old-main> <new-main>`: it must show the same
 patches plus the intended change. `git log --oneline --first-parent upstream/master..main | wc -l`
-must print 18.
+must print 19.
 
 ### Release and deploy
 
@@ -519,7 +520,7 @@ done. See `docs/zapar/` for operational detail.
 | `endpoints-contract.mjs` | Every frontend call resolves to a backend route and every declared endpoint exists. |
 | `migration-risk-guard.mjs` | Flags `dropColumn`, `Schema::rename`, `renameColumn`, `->change` and dropped tables in the `up()` of new migrations. |
 | `agentic-docs-guard.mjs` | Agent docs, frontmatter and the `docs/zapar/` references in this file stay valid. |
-| `layer-manifest-guard.mjs` | The generated `docs/zapar/layers.json` matches a regeneration from the 18 commits, every touched seam is declared in `requires`, and `ready` implies an empty `requires`. Not in `guard:all`: it needs the 18 commits and `upstream/master`, which a shallow PR checkout does not have; run it after each rebuild. |
+| `layer-manifest-guard.mjs` | The generated `docs/zapar/layers.json` matches a regeneration from the 19 commits, every touched seam is declared in `requires`, and `ready` implies an empty `requires`. Not in `guard:all`: it needs the 19 commits and `upstream/master`, which a shallow PR checkout does not have; run it after each rebuild. |
 
 ### Deploy (commands run in `REPO_PATH`)
 
@@ -563,7 +564,7 @@ variables and rollback are in `docs/zapar/deploy.md`.
 The fork's own documentation lives in `docs/zapar/`. Read the relevant file before changing a layer
 or cutting a release:
 
-- `README.md` — index of the 19 layer pages and the product overview.
+- `README.md` — index of the 20 layer pages and the product overview.
 - `workflow.md` — the stack in operational detail: review, rebuild, sync, release and rollback.
 - `feature-modules.md` — the module contract: layout, seams, central files and the declared delta.
 - `mapping.md` — which layer owns which module, file and central, and where upstream conflicts fall.

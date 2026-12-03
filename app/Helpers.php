@@ -184,6 +184,13 @@ function sso_google_configured(): bool
     return str_starts_with($redirect, '/') || filter_var($redirect, FILTER_VALIDATE_URL) !== false;
 }
 
+function sso_google_mobile_configured(): bool
+{
+    $clientId = config('services.google.mobile_client_id');
+
+    return is_string($clientId) && trim($clientId) !== '';
+}
+
 function get_mtime(string|SplFileInfo $path): int
 {
     $path = is_string($path) ? $path : $path->getPathname();

@@ -63,8 +63,8 @@ if (declared.base !== 'upstream/master') fail(`${DECLARED}: base must be "upstre
 if (!declared.seams || typeof declared.seams !== 'object' || Array.isArray(declared.seams)) {
   fail(`${DECLARED}: seams must be an object keyed by seam id`)
 }
-if (!Array.isArray(declared.layers) || declared.layers.length !== 18) {
-  fail(`${DECLARED}: layers must contain exactly 18 entries`)
+if (!Array.isArray(declared.layers) || declared.layers.length !== 19) {
+  fail(`${DECLARED}: layers must contain exactly 19 entries`)
 }
 
 const declaredLayers = [...declared.layers].sort((left, right) => left.index - right.index)
@@ -73,7 +73,7 @@ const seamPathToId = new Map()
 
 for (const [index, layer] of declaredLayers.entries()) {
   if (layer.index !== index) {
-    fail(`${DECLARED}: layer indices must be contiguous from 0 to 17; found ${layer.index} at position ${index}`)
+    fail(`${DECLARED}: layer indices must be contiguous from 0 to 18; found ${layer.index} at position ${index}`)
   }
   if (typeof layer.ref !== 'string' || !layer.ref.trim()) {
     fail(`${DECLARED}: layer ${index} must declare a non-empty ref`)
@@ -124,7 +124,7 @@ let location = 'local'
 const mainCommit = tryGit(['rev-parse', '--verify', '-q', 'main'])
 if (mainCommit) {
   const count = Number(git(['rev-list', '--first-parent', '--count', 'upstream/master..main']).trim())
-  if (count === 18) {
+  if (count === 19) {
     location = 'main'
     commits = git(['rev-list', '--reverse', '--first-parent', 'upstream/master..main'])
       .trim()
@@ -143,8 +143,8 @@ if (!commits) {
   })
 }
 
-if (commits.length !== 18) {
-  fail(`expected 18 layers, found ${commits.length}`)
+if (commits.length !== 19) {
+  fail(`expected 19 layers, found ${commits.length}`)
 }
 
 for (const [index, commit] of commits.entries()) {

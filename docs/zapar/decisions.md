@@ -1,5 +1,5 @@
 ---
-description: Short architecture decision records for the zapar fork - ACL and scoped account management, private-by-default content, the 18-layer stack, Polar checkout, self-registering modules and the consent gate.
+description: Short architecture decision records for the zapar fork - ACL and scoped account management, private-by-default content, the 19-layer stack, Polar checkout, self-registering modules and the consent gate.
 ---
 
 # Decisions (short ADRs)
@@ -142,11 +142,11 @@ Removing the age document changed the fingerprint, computed over the legal URLs,
 
 **Consequences.** `accepted_at` in the product language is `invitation_accepted_at`; the first login stamps it for directly created accounts, and the migration backfills active accounts with `created_at`. Soft deletion turns a queued hard delete into an immediate logical one, so the content cleanup in `UserObserver` runs only on `forceDelete`, keeping revocation and pruning honest without touching a deleted user's songs. The data bridge (OBS-09) must preserve `invited_by_id`, `invitation_accepted_at` and `deleted_at`, and assign the historic accounts to an Admin. See `features/01a-acl.md`.
 
-## ADR 13 — `main` is a linear 18-layer stack
+## ADR 13 — `main` is a linear 19-layer stack
 
 **Context.** The v2 model reviewed a feature as a branch and measured purity from `git merge-base main <branch>`, keeping the review unit apart from the tree and moving the base on every rebase. The final tree is a product assembled on upstream v10, not a set of independent branches.
 
-**Decision.** `main` is one linear history: `base/zapar` plus 17 feature commits, 18 in total on `upstream/master`. Each commit is a layer and its tip is the review anchor. A layer is reviewed by its own delta:
+**Decision.** `main` is one linear history: `base/zapar` plus 18 feature commits, 19 in total on `upstream/master`. Each commit is a layer and its tip is the review anchor. A layer is reviewed by its own delta:
 
 ```bash
 git diff feat/streaming~1..feat/streaming
@@ -158,7 +158,7 @@ git diff feat/streaming~1..feat/streaming
 
 - Anchors are local review refs; `origin` receives `main` and release tags only.
 - `integration/dev` is retired: no preview branch, no PR-per-feature, no rebase cascade.
-- Upstream is absorbed with `git rebase --update-refs upstream/master`, never with a merge; `--update-refs` moves the 18 anchors with `main`.
+- Upstream is absorbed with `git rebase --update-refs upstream/master`, never with a merge; `--update-refs` moves the 19 anchors with `main`.
 - After every rebase the six v9.2 i18n values must be reapplied: `sidebar.radio`, `users.deleteConfirm`, `users.deleted`, `screens.unknownAlbum` and `screens.unknownArtist` in `resources/assets/js/locales/{en,es}.json`, and `anonymous.user_name` in `app/Features/Auth/resources/lang/{en,es}/anonymous.php`. A rebase silently restores upstream's wording.
 - The gates run after the rebase; the tag validation and the SHA-pinned deploy are unchanged.
 - Purity means the delta is declared and reviewed, not that a commit avoids central files.

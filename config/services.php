@@ -50,6 +50,8 @@ return [
         'client_secret' => env('SSO_GOOGLE_CLIENT_SECRET'),
         'redirect' => env('SSO_GOOGLE_REDIRECT_URI'),
         'hd' => env('SSO_GOOGLE_HOSTED_DOMAIN'),
+        'mobile_client_id' => env('GOOGLE_MOBILE_CLIENT_ID'),
+        'mobile_jwks_uri' => env('GOOGLE_MOBILE_JWKS_URI', 'https://www.googleapis.com/oauth2/v3/certs'),
     ],
 
     'gravatar' => [

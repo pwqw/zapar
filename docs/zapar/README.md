@@ -1,12 +1,12 @@
 ---
-description: Index of the Zapar docs - what the product is, how to read one layer of the stack, and the 19 pages that document them.
+description: Index of the Zapar docs - what the product is, how to read one layer of the stack, and the 20 pages that document them.
 ---
 
 # Zapar documentation
 
 Zapar is a fork of Koel v10 for a Spanish-language music and podcast platform. `main` is a linear stack
-of 18 layers over `upstream/master`: layer 0 (`base/zapar`) brings the platform and scaffolding, layers
-1 to 17 add product capabilities. Layer 0 has two pages, `00` and `01`.
+of 19 layers over `upstream/master`: layer 0 (`base/zapar`) brings the platform and scaffolding, layers
+1 to 18 add product capabilities. Layer 0 has two pages, `00` and `01`.
 
 ## The stack
 
@@ -18,7 +18,8 @@ upstream/master
        +--  2   feat/consent          legal consent
        ...
        +-- 16   feat/share-metadata   canonical, Open Graph, Twitter
-       +-- 17   feat/login-cover      login cover
+       +-- 17   feat/login-cover       login cover
+       +-- 18   feat/google-mobile-sso Google sign-in for the Android app
        |
       main   <- tip of the stack: the product tree
 ```
@@ -30,7 +31,7 @@ Review a layer with its own delta, `git diff <anchor>~1..<anchor>`: `base/zapar`
 the tip, so an anchor's merge base is the anchor itself and the diff comes out empty. Anchors stay
 local; `origin` receives `main` and the release tags, nothing else.
 
-Each layer page declares the central files it touches. Nine of the 17 product anchors touch a central
+Each layer page declares the central files it touches. Ten of the 18 product anchors touch a central
 file: ordinary in a linear stack, and fine while the delta is declared and reviewed.
 
 ## What Zapar does
@@ -68,6 +69,7 @@ file: ordinary in a linear stack, and fine while the delta is declared and revie
 | [`10 — Remove Plus`](features/10-remove-plus.md) | 15 | Hides the commercial surface and Koel attribution without dropping Plus capabilities. |
 | [`11 — Share metadata`](features/11-share-metadata.md) | 16 | Clean URLs, canonical, Open Graph and Twitter Card for seven types; playlists excluded. |
 | [`12 — Login cover`](features/12-login-cover.md) | 17 | Brand column beside the native form, stacked on mobile, with no uploader of its own. |
+| [`13 — Google mobile SSO`](features/13-google-mobile-sso.md) | 18 | Android ID token verification, consent before the account, 2FA preserved. |
 
 ## Documents
 

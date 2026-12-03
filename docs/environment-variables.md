@@ -161,6 +161,8 @@ Koel Plus only. See [Single Sign-On](plus/sso).
 | `SSO_GOOGLE_CLIENT_SECRET` | Your Google OAuth client secret. | _(empty)_ |
 | `SSO_GOOGLE_REDIRECT_URI` | Public URL Google redirects back to. Must match the OAuth client. | `<APP_URL>/auth/google/callback` |
 | `SSO_GOOGLE_HOSTED_DOMAIN` | Optional Google Workspace domain users must belong to. | _(empty)_ |
+| `GOOGLE_MOBILE_CLIENT_ID` | OAuth client id of the Play App Signing certificate, used to verify Google ID tokens from the Android app (`GOOGLE_SERVER_CLIENT_ID` in the app build). | _(empty)_ |
+| `GOOGLE_MOBILE_JWKS_URI` | Google's public JWKS used to verify mobile ID token signatures. | `https://www.googleapis.com/oauth2/v3/certs` |
 | `SSO_OIDC_ISSUER` | Issuer URL of an OpenID Connect IdP (Authentik, Authelia, Keycloak, Zitadel, …). Koel reads `<issuer>/.well-known/openid-configuration` for endpoint discovery. | _(empty)_ |
 | `SSO_OIDC_CLIENT_ID` | OAuth client ID registered with the IdP. | _(empty)_ |
 | `SSO_OIDC_CLIENT_SECRET` | OAuth client secret. | _(empty)_ |

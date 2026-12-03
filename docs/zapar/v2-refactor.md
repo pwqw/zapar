@@ -5,7 +5,7 @@ description: Historical record of the v2 refactor that made zapar features self-
 # v2 refactor: feature modules
 
 **Historical record.** The v2 refactor introduced self-registering modules and a two-level base
-(`00` scaffolding, `01` platform). That base is retired: `main` is now a linear stack of 18 layers
+(`00` scaffolding, `01` platform). That base is retired: `main` is now a linear stack of 19 layers
 (ADR 13) and the bootstrap branch names are gone, so nothing below is procedure today. The module
 contract still holds; see [`feature-modules.md`](feature-modules.md) and ADR 10 and ADR 13 in
 `decisions.md`.
@@ -25,7 +25,7 @@ The state recorded here is **2026-11-25**; no branch name below is part of the s
 Two levels on the v1 scaffolding, then one branch per module:
 
 ```text
-v2 - two-level base                 now - linear 18-layer stack
+v2 - two-level base                 now - linear 19-layer stack
 main                                upstream/master
  |                                   |
  +- feat/zapar-00-scaffolding        +-  0  base/zapar
@@ -190,5 +190,5 @@ Still unverified:
 - Cross-database: the suite ran on SQLite only; MariaDB and PostgreSQL went to CI.
 - CI: `origin` did not resolve during the refactor, so nothing was pushed and no workflow was exercised.
 
-ADR 13 replaced this page's procedure: `main` is a linear 18-layer stack, layers are rewritten in
+ADR 13 replaced this page's procedure: `main` is a linear 19-layer stack, layers are rewritten in
 place, and upstream is a `git rebase --update-refs`, not a merge.

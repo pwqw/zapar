@@ -36,6 +36,19 @@ final readonly class SsoUser
         );
     }
 
+    /** @param array{sub: string, email: string, name: string, picture: ?string} $claims */
+    public static function fromGoogleClaims(array $claims): self
+    {
+        return new self(
+            provider: 'Google',
+            id: $claims['sub'],
+            email: $claims['email'],
+            name: $claims['name'],
+            avatar: $claims['picture'],
+            emailVerified: true,
+        );
+    }
+
     public static function fromProxyAuthRequest(Request $request): self
     {
         $identifier = $request->header(config('koel.proxy_auth.user_header'));
@@ -78,13 +91,18 @@ final readonly class SsoUser
      */
     public function toSessionPayload(): array
     {
+        return [...$this->toArray(), 'email_verified' => $this->emailVerified];
+    }
+
+    /** @return array{provider: string, id: string, email: ?string, name: string, avatar: ?string} */
+    public function toArray(): array
+    {
         return [
             'provider' => $this->provider,
             'id' => $this->id,
             'email' => $this->email,
             'name' => $this->name,
             'avatar' => $this->avatar,
-            'email_verified' => $this->emailVerified,
         ];
     }
 

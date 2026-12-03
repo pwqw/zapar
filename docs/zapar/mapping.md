@@ -1,5 +1,5 @@
 ---
-description: Ownership map of the 18-layer stack - which module and files each layer owns, where the centrals live and how upstream conflicts are resolved.
+description: Ownership map of the 19-layer stack - which module and files each layer owns, where the centrals live and how upstream conflicts are resolved.
 ---
 
 # Ownership map
@@ -13,7 +13,7 @@ The fork's base is `upstream/master`; the stack is in [`workflow.md`](workflow.m
 |---|---|---|
 | v1 | Discarded branch series | Superseded. Its code moved to the platform or to the owning module; no recovery path. |
 | v2 | Discarded two-level refactor | Superseded. Its content lives in the stack; no recovery path. |
-| Current stack | `base/zapar` + 17 layers, with `main` at the tip | Live. |
+| Current stack | `base/zapar` + 18 layers, with `main` at the tip | Live. |
 
 A v1 branch was not a source of truth: its code moved to the platform or to the owning module, whose
 layer page describes it.
@@ -55,7 +55,7 @@ ACL is not a module: every layer reads it, and it writes class-name-resolved fil
 middleware, types). It lives in `app/Policies/`, `app/Enums/Acl/` and `app/Models/User.php`, across
 `base/zapar` and `feat/acl`; `Auth` completes in layers 2 to 4, and `20` stays as test infra.
 
-## 3. The 18 layers and their modules
+## 3. The 19 layers and their modules
 
 | # | Anchor | Backend module | Frontend module | Tests (main) | Page |
 |---|---|---|---|---|---|
@@ -77,6 +77,7 @@ middleware, types). It lives in `app/Policies/`, `app/Enums/Acl/` and `app/Model
 | 15 | `feat/remove-plus` | `RemovePlus` | `remove-plus` | `tests/Feature/RemovePlus/` | `10-remove-plus.md` |
 | 16 | `feat/share-metadata` | `ShareMetadata` | `share-metadata` | `tests/Feature/{ShareMetadata,Seo}/` | `11-share-metadata.md` |
 | 17 | `feat/login-cover` | — (frontend) | `login-cover` | `components/auth/*.spec.ts` | `12-login-cover.md` |
+| 18 | `feat/google-mobile-sso` | `Auth` (shared) | — | `tests/Feature/GoogleMobileSsoTest.php` | `13-google-mobile-sso.md` |
 
 ```text
 base/zapar                    platform, Support, docs, guards, CI
@@ -97,6 +98,7 @@ base/zapar                    platform, Support, docs, guards, CI
 +-- feat/remove-plus          RemovePlus
 +-- feat/share-metadata       ShareMetadata, Seo, builders
 +-- feat/login-cover          auth components, anonymous feature
++-- feat/google-mobile-sso    mobile ID token verification, consent
 ```
 
 The tests column names the main directory; the layer diff lists the rest.
@@ -106,7 +108,7 @@ The tests column names the main directory; the layer diff lists the rest.
 `app/Features/Auth/Services/AnonymousSessionService.php`. The base stubs `EmbeddedPages` and
 `ShareMetadata` for their layers.
 
-Pages `01a`-`01f` and `02`-`12` live in `docs/zapar/features/`. Layer 0 carries **all** of
+Pages `01a`-`01f` and `02`-`13` live in `docs/zapar/features/`. Layer 0 carries **all** of
 `docs/zapar/`, operational documents and pages `00` and `01`; later layers add only their page.
 
 ## 4. Platform files per layer
@@ -124,6 +126,7 @@ Pages `01a`-`01f` and `02`-`12` live in `docs/zapar/features/`. Layer 0 carries 
 | 11 | `feat/branding` | `app/Services/PwaManifestService.php`, `app/Values/Branding.php`, `resources/assets/js/composables/useBranding.ts`, `resources/assets/js/utils/color.ts`, `resources/assets/js/stores/themeStore.ts`. |
 | 16 | `feat/share-metadata` | `app/Seo/`, `app/Builders/`, `app/Models/{Album,Artist}.php`, `app/Repositories/{Album,Artist,Song}Repository.php`, `app/Hooks/Filter.php`. |
 | 17 | `feat/login-cover` | `resources/assets/js/components/auth/`, `resources/assets/js/features/anonymous/`. |
+| 18 | `feat/google-mobile-sso` | `app/Features/Auth/` (controllers, requests, services, exceptions and mobile lang), `app/Values/User/SsoUser.php`, `config/services.php`, `app/Helpers.php`, `.env.example`, `docs/environment-variables.md`. |
 
 ## 5. Central files
 

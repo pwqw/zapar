@@ -34,6 +34,7 @@
     "saloonphp/saloon": "^4.0",
     "saloonphp/laravel-plugin": "^4.0",
     "laravel/socialite": "^5.12",
+    "firebase/php-jwt": "^7.2",
     "laravel/ui": "^4.5",
     "nunomaduro/collision": "^v8.8",
     "league/flysystem-sftp-v3": "^3.0",

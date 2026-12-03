@@ -103,7 +103,7 @@ lives in `AGENTS.md` and `.opencode/`.
 
 | Guard | What it protects |
 |---|---|
-| `feature-purity-guard.mjs` | Measures `feat/NN-*` branches against `merge-base main`. The stack no longer uses that model: with the `~1` metric, 9 of the 17 anchors touch central files. |
+| `feature-purity-guard.mjs` | Measures `feat/NN-*` branches against `merge-base main`. The stack no longer uses that model: with the `~1` metric, 10 of the 18 anchors touch central files. |
 | `routes-baseline-guard.mjs` | The fork's route surface (`routes/api.base.php` plus each `app/Features/*/routes/*.php`). A missing route fails unless `JUSTIFIED_ROUTE_REMOVAL=1`. |
 | `endpoints-contract.mjs` | Every frontend call resolves to a backend route, and every endpoint declared in a `guard/endpoints.json` exists. |
 | `migration-risk-guard.mjs` | Flags `dropColumn`, `Schema::rename`, `renameColumn`, `->change` and dropped tables in the `up()` of new migrations; `down()` is ignored. |
@@ -163,7 +163,7 @@ The tag matches `.version`, today `v10.0.0`; a fix is the next `-Y`; a published
 
 - **Layer 0 does not run alone.** The five seams return in layers 3, 5, 11, 16 and 17.
 - **Nine workflows pointed at `integration/dev`.** The stack has no such branch.
-- **The purity guard measures branches, not layers.** With `~1`, 9 of the 17 anchors touch central
+- **The purity guard measures branches, not layers.** With `~1`, 10 of the 18 anchors touch central
   files.
 - **No automatic rollback.** Restore the dump from `storage/app/backups/` or deploy an earlier tag's SHA.
 - **The backup is a host command.** `php artisan zapar:backup-database` dumps with the configured driver

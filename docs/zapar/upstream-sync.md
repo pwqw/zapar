@@ -1,10 +1,10 @@
 ---
-description: How to rebase the 18-layer stack onto a new upstream/master, resolve each conflict once, reapply the six i18n values and run the gates.
+description: How to rebase the 19-layer stack onto a new upstream/master, resolve each conflict once, reapply the six i18n values and run the gates.
 ---
 
 # Sync with upstream
 
-`main` never absorbs `upstream/master` with a merge; the stack rebases. `--update-refs` moves the 18
+`main` never absorbs `upstream/master` with a merge; the stack rebases. `--update-refs` moves the 19
 anchors with `main`: still linear, each layer keeps its delta. No cascade, no preview branch, no
 per-feature rebase, because the layers are the stack's commits.
 
@@ -17,7 +17,7 @@ git rebase --update-refs upstream/master
 ```text
 upstream/master   A --- B --- C --- D
                                      |
-main              X --- Y --- Z      |   18 layers, one commit each
+main              X --- Y --- Z      |   19 layers, one commit each
                                      v
         git rebase --update-refs upstream/master
                                      |
@@ -34,7 +34,7 @@ main              X' --- Y' --- Z' --+   same layers, new SHAs
 | What | What the sync does to it |
 |---|---|
 | `upstream/master` | Fetched with `git fetch upstream`. |
-| The 18 anchors | Move with `--update-refs`; their SHAs change. |
+| The 19 anchors | Move with `--update-refs`; their SHAs change. |
 | `main` | Ends at the tip of the rebased stack. |
 | Published tags | Never touched. |
 
@@ -54,7 +54,7 @@ main              X' --- Y' --- Z' --+   same layers, new SHAs
 3. Reapply the six i18n values the rebase may have lost (see *The six i18n values*), in the layer
    that owns each file, not as a loose patch.
 4. Rebuild the stack with the values folded into their layers (see [`workflow.md`](workflow.md) §5);
-   it must still have 18 commits and the expected tip tree.
+   it must still have 19 commits and the expected tip tree.
 5. Run the gates (see *Verification and release*).
 6. Publish `main` and, when it is time, cut the release tag.
 
@@ -93,7 +93,7 @@ redistribute afterwards. The old principle holds: resolve once, in the layer bei
 ## Verification and release
 
 ```bash
-git log --oneline --first-parent upstream/master..main | wc -l    # 18
+git log --oneline --first-parent upstream/master..main | wc -l    # 19
 git diff feat/streaming~1..feat/streaming  # layer delta unchanged
 
 make test

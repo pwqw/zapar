@@ -16,6 +16,8 @@ final class AnonymousSessionRoutes
         'api/me/two-factor-challenge',
         'api/me/passkey-login',
         'api/me/anonymous',
+        'api/me/google',
+        'api/me/google/consent',
         'api/invitations/accept',
         'api/forgot-password',
         'api/reset-password',

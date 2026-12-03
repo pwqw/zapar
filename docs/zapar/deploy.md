@@ -5,7 +5,7 @@ description: How production deploys work on Hostinger - only a validated zapar_v
 # Deploy on Hostinger
 
 A validated release tag is the only deploy trigger, pinned by SHA and preceded by the full suite. `main` runs
-the full suite on every push and never deploys: it is a linear stack of 18 layers. `deploy-tag.yml` validates
+the full suite on every push and never deploys: it is a linear stack of 19 layers. `deploy-tag.yml` validates
 the tag, runs the suite and builds the assets; `deploy-ssh.yml` is the documented escape hatch.
 
 ## Deploy contract
