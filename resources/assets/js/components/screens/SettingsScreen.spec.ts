@@ -41,16 +41,7 @@ describe('settingsScreen.vue', () => {
   const sectionIds = () =>
     screen.getAllByRole('tab', { hidden: true }).map(tab => tab.dataset.testid?.replace('settings-section-', ''))
 
-  const accountSectionIds = [
-    'profile',
-    'preferences',
-    'themes',
-    'integrations',
-    'offline',
-    'subsonic',
-    'security',
-    'qr',
-  ]
+  const accountSectionIds = ['profile', 'preferences', 'themes', 'integrations', 'subsonic', 'security', 'qr']
 
   it('shows only the account sections to a regular user', () => {
     h.actingAsUser()
@@ -85,9 +76,9 @@ describe('settingsScreen.vue', () => {
       renderComponent()
 
       expect(sectionIds()).toEqual([
-        ...accountSectionIds.slice(0, 5),
+        ...accountSectionIds.slice(0, 4),
         'hidden-songs',
-        ...accountSectionIds.slice(5),
+        ...accountSectionIds.slice(4),
         'users',
         'media-path',
         'ai',

@@ -38,7 +38,6 @@
 <script lang="ts" setup>
 import {
   EyeOffIcon,
-  CloudOffIcon,
   PaletteIcon,
   PlugIcon,
   QrCodeIcon,
@@ -98,7 +97,6 @@ const ThemePreferences = defineAsyncComponent(
   () => import('@/components/profile-preferences/theme/ThemePreferences.vue'),
 )
 const Integrations = defineAsyncComponent(() => import('@/components/profile-preferences/Integrations.vue'))
-const OfflineStorage = defineAsyncComponent(() => import('@/components/profile-preferences/OfflineStorage.vue'))
 const HiddenSongs = defineAsyncComponent(() => import('@/components/profile-preferences/HiddenSongs.vue'))
 const SubsonicCredentials = defineAsyncComponent(
   () => import('@/components/profile-preferences/SubsonicCredentials.vue'),
@@ -117,7 +115,8 @@ const accountSections: ProfileTab[] = [
   { id: 'preferences', label: t('screens.preferences'), icon: SlidersHorizontalIcon, component: PreferencesForm },
   { id: 'themes', label: t('screens.themes'), icon: PaletteIcon, component: ThemePreferences },
   { id: 'integrations', label: t('screens.integrations'), icon: PlugIcon, component: Integrations },
-  { id: 'offline', label: t('screens.offline'), icon: CloudOffIcon, component: OfflineStorage },
+  // Hidden while audio caching is unavailable: the SW no longer caches audio, so the panel has nothing to manage.
+  // ToDo: restore once audio caching lives in a layer instead of the service worker.
   ...(isPlus.value
     ? [{ id: 'hidden-songs', label: t('screens.hiddenSongs'), icon: EyeOffIcon, component: HiddenSongs }]
     : []),

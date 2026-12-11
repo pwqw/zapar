@@ -116,8 +116,9 @@ const { url, isCurrentScreen, isCurrentRoute } = useRouter()
 const usesMediaBrowser = toRef(commonStore.state, 'uses_media_browser')
 const usesPodcasts = toRef(commonStore.state, 'uses_podcasts')
 const usesRadio = toRef(commonStore.state, 'uses_radio')
-const { swReady, cachedSongCount } = useOfflinePlayback()
-const supportsOffline = computed(() => swReady.value && cachedSongCount.value > 0)
+const { offlineAudioSupported, swReady, cachedSongCount } = useOfflinePlayback()
+// ToDo: restore the offline section once audio caching is back; the SW no longer caches audio.
+const supportsOffline = computed(() => offlineAudioSupported && swReady.value && cachedSongCount.value > 0)
 const isDemo = window.KOEL.is_demo
 const { currentUserCan } = usePolicies()
 const showsPodcasts = computed(() => usesPodcasts.value && !isDemo && currentUserCan.addPodcast())

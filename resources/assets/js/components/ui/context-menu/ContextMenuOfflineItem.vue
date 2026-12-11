@@ -17,6 +17,7 @@ const props = defineProps<{
 }>()
 
 const { MenuItem, Separator, trigger } = useContextMenu()
+// ToDo: restore the offline item when audio caching returns; hasOfflineCapablePlayables stays false while the SW can't cache audio.
 const { swReady, allPlayablesCached, hasOfflineCapablePlayables, togglePlayablesOffline } = useOfflinePlayback()
 const { isAnonymous } = useAnonymousSession()
 

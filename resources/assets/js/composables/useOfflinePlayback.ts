@@ -11,6 +11,14 @@ import { isSong } from '@/utils/typeGuards'
 
 import ProgressRing from '@/components/ui/ProgressRing.vue'
 
+/**
+ * The service worker stopped handling audio: `/play/` is now a plain network passthrough, so
+ * CACHE_AUDIO, GET_CACHE_STATUS and DELETE_AUDIO_CACHE have no handler and never reply.
+ * Everything below fails fast instead of waiting for a message that will never arrive.
+ * ToDo: parche directo sobre main; no rebasar hasta enero 2027; consolidar en la capa correspondiente.
+ */
+export const offlineAudioSupported: boolean = false
+
 type CacheProgress = {
   songId: Song['id']
   progress: number
@@ -72,6 +80,9 @@ const loadManifest = async () => {
   if (manifestLoaded) return
   manifestLoaded = true
 
+  // Nothing is cached for audio anymore, so a restored manifest would only list dead entries.
+  if (!offlineAudioSupported) return
+
   const entries = await offlineManifest.getAll()
   manifestEntries.value = entries
 
@@ -112,7 +123,7 @@ const syncWithServer = async (entries: OfflineManifestEntry[]) => {
     }
 
     // Remove orphans (songs deleted from server)
-    const sw = getSW()
+    const sw = offlineAudioSupported ? getSW() : null
 
     for (const entry of entries) {
       if (!freshIds.has(entry.playable.id)) {
@@ -214,7 +225,7 @@ const persistManifestEntry = (songId: Song['id']) => {
 
 const setupSongDeletionListener = () => {
   eventBus.on('SONGS_DELETED', deletedSongs => {
-    const sw = getSW()
+    const sw = offlineAudioSupported ? getSW() : null
 
     for (const song of deletedSongs) {
       if (!cachedSongIds.value.has(song.id)) {
@@ -273,8 +284,11 @@ export const useOfflinePlayback = () => {
   }
 
   const makeAvailableOffline = async (playable: Playable) => {
+    // Fail fast: the SW has no audio cache handler, so there is no reply to wait for.
+    if (!offlineAudioSupported) return false
+
     const sw = getSW()
-    if (!sw) return
+    if (!sw) return false
 
     cachingProgress.value.set(playable.id, 0)
     cachingErrors.value.delete(playable.id)
@@ -286,7 +300,7 @@ export const useOfflinePlayback = () => {
     } catch (error: unknown) {
       cachingProgress.value.delete(playable.id)
       cachingErrors.value.set(playable.id, error instanceof Error ? error.message : 'Unknown error')
-      return
+      return false
     }
 
     sw.postMessage({
@@ -294,11 +308,15 @@ export const useOfflinePlayback = () => {
       songId: playable.id,
       sourceUrl,
     })
+
+    return true
   }
 
   const removeOfflineCache = (playable: Playable) => {
+    if (!offlineAudioSupported) return false
+
     const sw = getSW()
-    if (!sw) return
+    if (!sw) return false
 
     const sourceUrl = playableStore.getUnsignedSourceUrl(playable)
 
@@ -307,21 +325,22 @@ export const useOfflinePlayback = () => {
       songId: playable.id,
       sourceUrl,
     })
+
+    return true
   }
 
   const clearAllOfflineCache = async () => {
-    const sw = getSW()
-    if (!sw) return
+    const sw = offlineAudioSupported ? getSW() : null
 
-    const entries = [...manifestEntries.value]
-
-    for (const entry of entries) {
-      const sourceUrl = playableStore.getUnsignedSourceUrl(entry.playable)
-      sw.postMessage({
-        type: 'DELETE_AUDIO_CACHE',
-        songId: entry.playable.id,
-        sourceUrl,
-      })
+    if (sw) {
+      for (const entry of [...manifestEntries.value]) {
+        const sourceUrl = playableStore.getUnsignedSourceUrl(entry.playable)
+        sw.postMessage({
+          type: 'DELETE_AUDIO_CACHE',
+          songId: entry.playable.id,
+          sourceUrl,
+        })
+      }
     }
 
     manifestEntries.value = []
@@ -339,6 +358,8 @@ export const useOfflinePlayback = () => {
   const cachedSongCount = computed(() => cachedSongIds.value.size)
 
   const checkCacheStatus = (playables: Playable[]) => {
+    if (!offlineAudioSupported) return
+
     const sw = getSW()
     if (!sw) return
 
@@ -363,11 +384,13 @@ export const useOfflinePlayback = () => {
     return songs.length > 0 && songs.every(p => isCached(p))
   }
 
-  const hasOfflineCapablePlayables = (playables: Playable[]) => playables.some(p => isSong(p))
+  const hasOfflineCapablePlayables = (playables: Playable[]) => offlineAudioSupported && playables.some(p => isSong(p))
 
   const togglePlayablesOffline = (playables: Playable[], collectionLabel?: string) => {
     const songs = playables.filter(p => isSong(p))
 
+    // Fail fast instead of opening a toast that waits for a reply the SW will never send.
+    if (!offlineAudioSupported) return
     if (!songs.length || !getSW()) return
 
     const { toastPromise } = useMessageToaster()
@@ -414,6 +437,7 @@ export const useOfflinePlayback = () => {
   }
 
   return {
+    offlineAudioSupported,
     swReady,
     cachedSongIds,
     cachingProgress,

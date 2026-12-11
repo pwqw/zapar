@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { playableStore } from '@/stores/playableStore'
 import { offlineManifest } from '@/services/offlineManifest'
-import { useOfflinePlayback } from './useOfflinePlayback'
+import { offlineAudioSupported, shouldWarnUponWindowUnload, useOfflinePlayback } from './useOfflinePlayback'
 
 vi.mock('@/services/offlineManifest', () => ({
   offlineManifest: {
@@ -51,7 +51,6 @@ describe('useOfflinePlayback', () => {
     clearAllOfflineCache,
     isCached,
     isCaching,
-    hasCachingError,
     getCachingProgress,
     checkCacheStatus,
     cachedSongIds,
@@ -73,43 +72,38 @@ describe('useOfflinePlayback', () => {
     vi.mocked(offlineManifest.clear).mockClear()
   })
 
-  it('sends CACHE_AUDIO message to SW', async () => {
-    const song = h.factory('song').make()
-    const sourceUrl = 'http://localhost/play/abc123?expires=1&signature=s'
-    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue(sourceUrl)
-
-    await makeAvailableOffline(song)
-
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: 'CACHE_AUDIO',
-      songId: song.id,
-      sourceUrl,
-    })
+  it('reports audio caching as unsupported', () => {
+    expect(offlineAudioSupported).toBe(false)
   })
 
-  it('marks a song as failed when its source URL cannot be resolved', async () => {
+  it('resolves false without messaging the SW when making a song available offline', async () => {
     const song = h.factory('song').make()
-    h.mock(playableStore, 'resolveSourceUrl').mockRejectedValue(new Error('offline'))
+    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue('http://localhost/play/abc123?expires=1&signature=s')
 
-    await makeAvailableOffline(song)
+    await expect(makeAvailableOffline(song)).resolves.toBe(false)
 
     expect(postMessageMock).not.toHaveBeenCalled()
     expect(isCaching(song)).toBe(false)
-    expect(hasCachingError(song)).toBe(true)
   })
 
-  it('sends DELETE_AUDIO_CACHE message to SW', () => {
+  it('does not start caching progress that would never settle', async () => {
     const song = h.factory('song').make()
-    const sourceUrl = 'http://localhost/play/abc123'
-    h.mock(playableStore, 'getUnsignedSourceUrl').mockReturnValue(sourceUrl)
+    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue('http://localhost/play/abc123')
 
-    removeOfflineCache(song)
+    makeAvailableOffline(song)
+    await h.tick()
 
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: 'DELETE_AUDIO_CACHE',
-      songId: song.id,
-      sourceUrl,
-    })
+    expect(cachingProgress.value.size).toBe(0)
+    expect(shouldWarnUponWindowUnload()).toBe(false)
+  })
+
+  it('does not send DELETE_AUDIO_CACHE when removing a cached song', () => {
+    const song = h.factory('song').make()
+    h.mock(playableStore, 'getUnsignedSourceUrl').mockReturnValue('http://localhost/play/abc123')
+
+    expect(removeOfflineCache(song)).toBe(false)
+
+    expect(postMessageMock).not.toHaveBeenCalled()
   })
 
   it('tracks caching progress from SW messages', () => {
@@ -178,17 +172,14 @@ describe('useOfflinePlayback', () => {
     expect(isCaching(song)).toBe(false)
   })
 
-  it('sends GET_CACHE_STATUS message to SW', () => {
+  it('does not ask the SW for cache status', () => {
     const songs = [h.factory('song').make(), h.factory('song').make()]
     const urls = ['http://localhost/play/a?t=t1', 'http://localhost/play/b?t=t2']
     h.mock(playableStore, 'getUnsignedSourceUrl').mockReturnValueOnce(urls[0]).mockReturnValueOnce(urls[1])
 
     checkCacheStatus(songs)
 
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: 'GET_CACHE_STATUS',
-      sourceUrls: urls,
-    })
+    expect(postMessageMock).not.toHaveBeenCalled()
   })
 
   it('returns caching progress value', () => {
@@ -206,11 +197,9 @@ describe('useOfflinePlayback', () => {
     expect(cachedSongCount.value).toBe(2)
   })
 
-  it('clears all offline cache', async () => {
+  it('clears all offline cache without messaging the SW', async () => {
     const song = h.factory('song').make()
-    const sourceUrl = 'http://localhost/play/x?t=token'
-    h.mock(playableStore, 'byId').mockReturnValue(song)
-    h.mock(playableStore, 'getUnsignedSourceUrl').mockReturnValue(sourceUrl)
+    h.mock(playableStore, 'getUnsignedSourceUrl').mockReturnValue('http://localhost/play/x?t=token')
 
     cachedSongIds.value.add(song.id)
     manifestEntries.value = [{ playable: song, cachedAt: Date.now(), size: 0 }]
@@ -220,85 +209,15 @@ describe('useOfflinePlayback', () => {
     expect(cachedSongIds.value.size).toBe(0)
     expect(manifestEntries.value).toHaveLength(0)
     expect(offlineManifest.clear).toHaveBeenCalled()
+    expect(postMessageMock).not.toHaveBeenCalled()
   })
 
-  it('removes offline versions when all playables are cached, in a toast that settles once they are gone', async () => {
+  it('does not open a toast that would wait for the SW when toggling offline versions', async () => {
     const songs = h.factory('song').make(2)
-    songs.forEach(song => cachedSongIds.value.add(song.id))
     h.mock(playableStore, 'getUnsignedSourceUrl').mockReturnValue('http://localhost/play/abc123')
 
     togglePlayablesOffline(songs, 'favorites')
-
-    songs.forEach(song =>
-      expect(postMessageMock).toHaveBeenCalledWith({
-        type: 'DELETE_AUDIO_CACHE',
-        songId: song.id,
-        sourceUrl: 'http://localhost/play/abc123',
-      }),
-    )
-
-    const [removing] = toastPromiseMock.mock.calls[0]
-    songs.forEach(song =>
-      simulateMessage({
-        type: 'DELETE_AUDIO_CACHE_COMPLETE',
-        songId: song.id,
-      }),
-    )
-
-    await expect(removing).resolves.toBeUndefined()
-  })
-
-  it('makes the uncached playables available offline when not all are cached', async () => {
-    const [cachedSong, uncachedSong] = h.factory('song').make(2)
-    cachedSongIds.value.add(cachedSong.id)
-    const sourceUrl = 'http://localhost/play/abc123?expires=1&signature=s'
-    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue(sourceUrl)
-
-    togglePlayablesOffline([cachedSong, uncachedSong], 'favorites')
     await h.tick()
-
-    expect(postMessageMock).toHaveBeenCalledOnce()
-
-    expect(postMessageMock).toHaveBeenCalledWith({
-      type: 'CACHE_AUDIO',
-      songId: uncachedSong.id,
-      sourceUrl,
-    })
-  })
-
-  it('shows the caching progress in a toast that settles with the failure count', async () => {
-    const [okSong, failingSong] = h.factory('song').make(2)
-    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue('http://localhost/play/abc123')
-
-    togglePlayablesOffline([okSong, failingSong])
-    await h.tick()
-
-    const [caching, messages] = toastPromiseMock.mock.calls[0]
-
-    simulateMessage({
-      type: 'CACHE_AUDIO_PROGRESS',
-      songId: okSong.id,
-      progress: 1,
-    })
-    expect(messages.loading.iconProps.value.value).toBe(50)
-
-    simulateMessage({
-      type: 'CACHE_AUDIO_COMPLETE',
-      songId: okSong.id,
-    })
-    simulateMessage({
-      type: 'CACHE_AUDIO_ERROR',
-      songId: failingSong.id,
-      error: 'Nope',
-    })
-
-    await expect(caching).resolves.toBe(1)
-    expect(messages.warning(1)).toBeTruthy()
-    expect(messages.warning(0)).toBeUndefined()
-  })
-
-  it('does nothing when no playable is a song', () => {
-    togglePlayablesOffline(h.factory('episode').make(2), 'favorites')
 
     expect(postMessageMock).not.toHaveBeenCalled()
     expect(toastPromiseMock).not.toHaveBeenCalled()
@@ -306,6 +225,6 @@ describe('useOfflinePlayback', () => {
 
   it('tells whether any playable can be made available offline', () => {
     expect(hasOfflineCapablePlayables(h.factory('episode').make(2))).toBe(false)
-    expect(hasOfflineCapablePlayables([h.factory('episode').make(), h.factory('song').make()])).toBe(true)
+    expect(hasOfflineCapablePlayables([h.factory('episode').make(), h.factory('song').make()])).toBe(false)
   })
 })
