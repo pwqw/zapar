@@ -7,14 +7,16 @@ cd "$APP_DIR"
 # `vp` (Vite+) lives in node_modules/.bin, which the image PATH does not include.
 export PATH="$APP_DIR/node_modules/.bin:$PATH"
 
-# Composer dependencies are required before `composer koel:init`
-if [ ! -d vendor ]; then
+# Composer dependencies are required before `composer koel:init`.
+# Set INSTALL_COMPOSER_DEPS=0 when vendor is already provided (e.g. from a volume).
+if [ "${INSTALL_COMPOSER_DEPS:-1}" = "1" ] && [ ! -f vendor/autoload.php ]; then
     echo '📦 Installing Composer dependencies...'
     composer install --no-interaction --prefer-dist
 fi
 
-# Node.js dependencies are required to build the front-end assets
-if [ ! -d node_modules ]; then
+# Node.js dependencies are required to build the front-end assets.
+# Set INSTALL_NODE_DEPS=0 when node_modules is already provided (e.g. from a volume).
+if [ "${INSTALL_NODE_DEPS:-1}" = "1" ] && [ ! -d node_modules/.bin ]; then
     echo '📦 Installing Node.js dependencies...'
     pnpm install --frozen-lockfile
 fi
@@ -68,7 +70,7 @@ fi
 if [ "$INITIALIZED" = "false" ]; then
     echo '🚀 Initializing Koel (composer koel:init)...'
     echo '⚠️  This runs only once. To reinitialize, run: docker exec koel-web-dev php artisan koel:init --no-interaction'
-    composer koel:init -- --no-assets --no-interaction --no-scheduler
+    composer koel:init -- --no-assets --no-composer --no-interaction --no-scheduler
 else
     echo '✅ Koel is already initialized. Skipping koel:init to protect existing data.'
     echo 'ℹ️  To reinitialize, run: docker exec koel-web-dev php artisan koel:init --no-interaction'

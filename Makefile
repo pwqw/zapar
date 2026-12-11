@@ -6,6 +6,7 @@ CONTAINER_NAME_DEV := koel-web-dev
 CONTAINER_NAME_TEST := koel-web-test
 # Named volumes persist across `docker run --rm` and are shared by dev, test and shell,
 # so dependencies only need to be installed once.
+VOL_VENDOR := koel-web_vendor
 VOL_NODE_MODULES := koel-web_node_modules
 VOL_PNPM_STORE := koel-web_pnpm_store
 # Per-worktree storage volume: keeps the TNT search index, cache and logs stable
@@ -13,6 +14,9 @@ VOL_PNPM_STORE := koel-web_pnpm_store
 WORKTREE_SLUG := $(notdir $(CURDIR))
 VOL_STORAGE := koel-web_storage-$(WORKTREE_SLUG)
 CONTAINER_NAME_DATA := koel-web-data-$(WORKTREE_SLUG)
+# Passed to the entrypoint; 0 reuses the persisted dependency volumes on start.
+INSTALL_COMPOSER_DEPS ?= 1
+INSTALL_NODE_DEPS ?= 1
 
 COMPOSE := docker compose
 DB_SERVICE := mariadb
@@ -30,6 +34,7 @@ RUN_IN_WORKTREE = (docker rm -f $(CONTAINER_NAME_DATA) 2>/dev/null || true); \
 	docker run --rm --name $(CONTAINER_NAME_DATA) --entrypoint sh \
 	--network koel \
 	-v $(CURDIR):/var/www/html \
+	-v $(VOL_VENDOR):/var/www/html/vendor \
 	-v $(VOL_STORAGE):/var/www/html/storage \
 	$(IMAGE_NAME)
 
@@ -84,7 +89,10 @@ dev: env db ## Run Laravel + `vp build --watch` in Docker (production-like, no H
 		--name $(CONTAINER_NAME_DEV) \
 		--network koel \
 		-p 8000:8000 \
+		-e INSTALL_COMPOSER_DEPS=$(INSTALL_COMPOSER_DEPS) \
+		-e INSTALL_NODE_DEPS=$(INSTALL_NODE_DEPS) \
 		-v $(CURDIR):/var/www/html \
+		-v $(VOL_VENDOR):/var/www/html/vendor \
 		-v $(VOL_NODE_MODULES):/var/www/html/node_modules \
 		-v $(VOL_PNPM_STORE):/var/www/html/.pnpm-store \
 		-v $(VOL_STORAGE):/var/www/html/storage \
@@ -93,6 +101,7 @@ dev: env db ## Run Laravel + `vp build --watch` in Docker (production-like, no H
 install-deps: ## Install vendor + node_modules into the Docker volumes (requires network)
 	docker run --rm \
 		-v $(CURDIR):/var/www/html \
+		-v $(VOL_VENDOR):/var/www/html/vendor \
 		-v $(VOL_NODE_MODULES):/var/www/html/node_modules \
 		-v $(VOL_PNPM_STORE):/var/www/html/.pnpm-store \
 		--entrypoint sh \
@@ -117,6 +126,7 @@ test-backend: ## Back-end tests only (php artisan test --compact)
 		-e DB_CONNECTION=sqlite \
 		-e DB_DATABASE=:memory: \
 		-v $(CURDIR):/var/www/html \
+		-v $(VOL_VENDOR):/var/www/html/vendor \
 		$(IMAGE_NAME) -c 'set -e; cd /var/www/html && php artisan test --compact'
 
 test: ## Front-end + back-end tests (runs test-front and test-backend)
@@ -146,8 +156,8 @@ migrate: env db ## Run migrations in the current worktree (one-off container)
 	@$(RUN_IN_WORKTREE) -c 'set -e; cd /var/www/html; php artisan migrate --force --no-interaction'
 
 data: env db ## Recreate the database and seed it (admin always, demo data when the seeders module is present), then import the search index. Works without `make dev`.
-	@test -f vendor/autoload.php || { echo "Missing vendor. Run: make install-deps" >&2; exit 1; }
 	@$(RUN_IN_WORKTREE) -c 'set -e; cd /var/www/html; \
+		test -f vendor/autoload.php || { echo "Missing vendor. Run: make install-deps" >&2; exit 1; }; \
 		mkdir -p storage/app/public/images; \
 		if php artisan list --raw | grep -q "^dev:setup "; then \
 			php artisan dev:setup --force; \
@@ -164,6 +174,7 @@ test-guards: ## Run the guard and CI-script test suites in a container bound to 
 shell: ## Open an interactive shell in the container
 	docker run -it --rm \
 		-v $(CURDIR):/var/www/html \
+		-v $(VOL_VENDOR):/var/www/html/vendor \
 		-v $(VOL_NODE_MODULES):/var/www/html/node_modules \
 		-v $(VOL_PNPM_STORE):/var/www/html/.pnpm-store \
 		--entrypoint /bin/bash \
