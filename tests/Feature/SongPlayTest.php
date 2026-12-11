@@ -171,7 +171,7 @@ class SongPlayTest extends TestCase
     }
 
     #[Test]
-    public function servesTheStoredFlacAsIsWhenNoTranscodeIsAsked(): void
+    public function serveTheStoredFlacAsIsWhenTheClientDeclaresItPlaysFlac(): void
     {
         config(['koel.streaming.transcode_flac' => true]);
         $user = create_user();
@@ -187,11 +187,37 @@ class SongPlayTest extends TestCase
         $this->mock(TranscodingStreamerAdapter::class)->expects('stream')->never();
         $this->mock(LocalStreamerAdapter::class)->expects('stream')->once()->andReturn(new StreamedFileResponse($path));
 
-        $response = $this->get("play/{$song->id}?t=$token->audioToken");
+        $response = $this->get("play/{$song->id}?t=$token->audioToken&lossless[]=flac");
 
         $response->assertOk()->assertHeader('content-type', 'audio/flac')->assertHeader('accept-ranges', 'bytes');
 
         self::assertSame(file_get_contents($path), $response->streamedContent());
+
+        config(['koel.streaming.transcode_flac' => false]);
+    }
+
+    #[Test]
+    public function transcodeAFlacWhenTheClientDeclaresNoLosslessSupport(): void
+    {
+        config(['koel.streaming.transcode_flac' => true]);
+        $user = create_user();
+
+        /** @var CompositeToken $token */
+        $token = app(TokenManager::class)->createCompositeToken($user);
+        $path = test_path('songs/full-vorbis-comments.flac');
+        $song = Song::factory()->createOne([
+            'path' => $path,
+            'mime_type' => 'audio/flac',
+        ]);
+
+        $this->mock(LocalStreamerAdapter::class)->expects('stream')->never();
+        $this
+            ->mock(TranscodingStreamerAdapter::class)
+            ->expects('stream')
+            ->once()
+            ->andReturn(new StreamedFileResponse($path));
+
+        $this->get("play/{$song->id}?t=$token->audioToken")->assertOk();
 
         config(['koel.streaming.transcode_flac' => false]);
     }

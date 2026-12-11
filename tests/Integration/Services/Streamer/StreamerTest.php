@@ -72,6 +72,24 @@ class StreamerTest extends TestCase
     }
 
     #[Test]
+    public function keepTheOriginalFlacWhenTheConfigAsksForTheOriginalStream(): void
+    {
+        $backup = config('koel.streaming.transcode_flac');
+        config(['koel.streaming.transcode_flac' => true]);
+        $song = Song::factory()->createOne([
+            'storage' => SongStorageType::LOCAL,
+            'path' => '/tmp/test.flac',
+            'mime_type' => 'audio/flac',
+        ]);
+
+        $streamer = new Streamer($song, null, RequestedStreamingConfig::make(streamOriginal: true));
+
+        self::assertInstanceOf(LocalStreamerAdapter::class, $streamer->getAdapter());
+
+        config(['koel.streaming.transcode_flac' => $backup]);
+    }
+
+    #[Test]
     public function useTranscodingAdapterToPlayFlacIfConfiguredSo(): void
     {
         $song = Song::factory()->createOne(['storage' => SongStorageType::LOCAL]);

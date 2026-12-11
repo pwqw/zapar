@@ -39,7 +39,6 @@ class PlayController extends Controller
             bitRate: $transcodeBitRate,
             startTime: (float) $request->time,
             clientLosslessFormats: $request->enums('lossless', NativelyPlayableLosslessFormat::class),
-            streamOriginal: !$transcode,
         )))->stream();
     }
 }
