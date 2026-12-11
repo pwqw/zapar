@@ -1,5 +1,24 @@
 import { equalizerStore } from '@/stores/equalizerStore'
 import { frequencies } from '@/config/audio'
+import { logger } from '@/utils/logger'
+
+const AUDIO_CONTEXT_RESUME_TIMEOUT_MS = 1500
+
+const isRunning = (context: AudioContext) => context.state === 'running'
+
+const resolveWithin = async <T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> => {
+  let timer: number | undefined
+
+  const expiry = new Promise<T>(resolve => {
+    timer = window.setTimeout(() => resolve(fallback), timeoutMs)
+  })
+
+  try {
+    return await Promise.race([promise, expiry])
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
 
 export const dbToGain = (db: number) => 10 ** (db / 20) || 0
 
@@ -29,6 +48,8 @@ export const audioService = {
     this.element = mediaElement
 
     this.context = new AudioContext()
+    this.context.addEventListener('statechange', () => logger.log(`Audio context is now ${this.context.state}`))
+
     this.normalizationGainNode = this.context.createGain()
     this.preampGainNode = this.context.createGain()
     this.source = this.getOrCreateSource(this.element)
@@ -158,6 +179,31 @@ export const audioService = {
   },
 
   /**
+   * Report whether the audio context is running, resuming it once if it isn't. A browser without a recent
+   * user gesture (Chrome on Android) may keep `resume()` pending indefinitely, so it never throws and
+   * gives up after a short timeout.
+   */
+  async ensureRunning(timeoutMs = AUDIO_CONTEXT_RESUME_TIMEOUT_MS): Promise<boolean> {
+    if (!this.context) {
+      return false
+    }
+
+    if (isRunning(this.context)) {
+      return true
+    }
+
+    try {
+      await resolveWithin(this.context.resume(), timeoutMs, null)
+    } catch (error: unknown) {
+      logger.warn(error)
+
+      return false
+    }
+
+    return isRunning(this.context)
+  },
+
+  /**
    * Attempt to unlock the audio context on mobile devices by creating and playing a silent buffer upon the
    * first user interaction.
    */
@@ -165,7 +211,7 @@ export const audioService = {
     ;['touchend', 'touchstart', 'click'].forEach(event => {
       document.addEventListener(
         event,
-        () => {
+        async () => {
           if (this.unlocked) {
             return
           }
@@ -174,6 +220,13 @@ export const audioService = {
           source.buffer = this.context.createBuffer(1, 1, 22050)
           source.connect(this.context.destination)
           source.start(0)
+
+          // The silent buffer alone doesn't wake the context: it has to be resumed inside the gesture.
+          try {
+            await this.context.resume()
+          } catch (error: unknown) {
+            logger.warn(error)
+          }
 
           this.unlocked = true
         },

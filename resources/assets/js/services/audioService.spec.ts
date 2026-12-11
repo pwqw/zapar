@@ -41,6 +41,7 @@ describe('audioService', () => {
           createBiquadFilter = audioNode
           createAnalyser = audioNode
           createMediaElementSource = audioNode
+          addEventListener = vi.fn()
         },
       )
 
@@ -71,6 +72,52 @@ describe('audioService', () => {
 
       expect(createSource).toHaveBeenCalledTimes(2)
       expect(audioService.element).toBe(firstElement)
+    })
+  })
+
+  describe('ensureRunning', () => {
+    it('reports a running context without resuming it', async () => {
+      const resume = vi.fn()
+      audioService.context = { state: 'running', resume } as unknown as AudioContext
+
+      expect(await audioService.ensureRunning()).toBe(true)
+      expect(resume).not.toHaveBeenCalled()
+    })
+
+    it('resumes a suspended context', async () => {
+      const context = { state: 'suspended' as AudioContextState, resume: vi.fn() }
+
+      context.resume.mockImplementation(async () => {
+        context.state = 'running'
+      })
+
+      audioService.context = context as unknown as AudioContext
+
+      expect(await audioService.ensureRunning()).toBe(true)
+      expect(context.resume).toHaveBeenCalledOnce()
+    })
+
+    it('reports a context that refuses to resume without throwing', async () => {
+      audioService.context = {
+        state: 'suspended',
+        resume: vi.fn().mockRejectedValue(new Error('no user gesture')),
+      } as unknown as AudioContext
+
+      expect(await audioService.ensureRunning()).toBe(false)
+    })
+
+    it('gives up when resume never settles', async () => {
+      vi.useFakeTimers()
+      audioService.context = {
+        state: 'suspended',
+        resume: vi.fn(() => new Promise<void>(() => {})),
+      } as unknown as AudioContext
+
+      const running = audioService.ensureRunning(1500)
+      await vi.advanceTimersByTimeAsync(1500)
+
+      expect(await running).toBe(false)
+      vi.useRealTimers()
     })
   })
 

@@ -265,6 +265,10 @@ export class QueuePlaybackService extends BasePlaybackService {
 
     this.media.currentTime = 0
 
+    if (isAudioContextSupported) {
+      await audioService.ensureRunning()
+    }
+
     try {
       await this.media.play()
       navigator.mediaSession && (navigator.mediaSession.playbackState = 'playing')
@@ -451,7 +455,7 @@ export class QueuePlaybackService extends BasePlaybackService {
     this.media.setAttribute('title', isSong(playable) ? `${playable.artist_name} - ${playable.title}` : playable.title)
 
     if (isAudioContextSupported) {
-      await audioService.context.resume()
+      await audioService.ensureRunning()
     }
   }
 
