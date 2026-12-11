@@ -2,19 +2,27 @@
 
 declare const self: ServiceWorkerGlobalScope
 
-const AUDIO_CACHE_NAME = 'koel-audio-v1'
+const AUDIO_CACHE_NAME = 'koel-audio-v2'
 const STATIC_CACHE_NAME = 'koel-static-v2'
 const IMAGE_CACHE_NAME = 'koel-images-v1'
 const MAX_CACHED_IMAGES = 500
 
+/** Query params that only authorize or bust the request; everything else (transcode, lossless, bitRate) changes the bytes. */
+const VOLATILE_CACHE_KEY_PARAMS = new Set(['t', 'expires', 'signature', 'token', 'user', '_'])
+
 /**
- * Normalize a play URL to a stable cache key by stripping the query (auth and lossless format params).
+ * Normalize a play URL to a stable cache key by dropping only the volatile query params, so that two
+ * stream variants of the same song never share an entry.
  * e.g. "https://example.com/play/abc123?t=token" -> "https://example.com/play/abc123"
- *      "https://example.com/play/abc123/1?expires=1&user=u&signature=s" -> "https://example.com/play/abc123/1"
+ *      "https://example.com/play/1?lossless%5B%5D=flac&expires=1&signature=s" -> "https://example.com/play/1?lossless%5B%5D=flac"
  */
 const normalizeCacheKey = (url: string): string => {
   const u = new URL(url)
-  u.search = ''
+  const variantParams = [...u.searchParams].filter(([name]) => !VOLATILE_CACHE_KEY_PARAMS.has(name))
+
+  variantParams.sort(([left], [right]) => left.localeCompare(right))
+  u.search = new URLSearchParams(variantParams).toString()
+
   return u.toString()
 }
 

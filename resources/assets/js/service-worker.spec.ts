@@ -86,7 +86,7 @@ describe('service worker', () => {
   })
 
   it('serves cached audio for a signed play URL with lossless formats', async () => {
-    const audioCache = createFakeCache(['https://koel.test/play/song-id'])
+    const audioCache = createFakeCache(['https://koel.test/play/song-id?lossless%5B0%5D=flac&lossless%5B1%5D=wav'])
 
     vi.stubGlobal('caches', {
       open: vi.fn(async () => audioCache),
@@ -99,8 +99,31 @@ describe('service worker', () => {
       'https://koel.test/play/song-id?lossless%5B0%5D=flac&lossless%5B1%5D=wav&user=user-id&expires=1&signature=sig',
     )
 
-    expect(audioCache.match).toHaveBeenCalledWith('https://koel.test/play/song-id')
+    expect(audioCache.match).toHaveBeenCalledWith(
+      'https://koel.test/play/song-id?lossless%5B0%5D=flac&lossless%5B1%5D=wav',
+    )
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('never shares a cache entry between stream variants', async () => {
+    const audioCache = createFakeCache([])
+
+    vi.stubGlobal('caches', {
+      open: vi.fn(async () => audioCache),
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('audio')),
+    )
+
+    const fetchListener = await loadFetchListener()
+    await fetchThroughWorker(fetchListener, 'https://koel.test/play/1?lossless%5B%5D=flac&t=x')
+    await fetchThroughWorker(fetchListener, 'https://koel.test/play/1?transcode=1&t=x')
+
+    expect(audioCache.match.mock.calls.map(([key]) => key)).toEqual([
+      'https://koel.test/play/1?lossless%5B%5D=flac',
+      'https://koel.test/play/1?transcode=1',
+    ])
   })
 
   it('does not evict fonts or stylesheets', async () => {
