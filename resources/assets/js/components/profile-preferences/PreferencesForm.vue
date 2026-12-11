@@ -9,7 +9,7 @@
 <script lang="ts" setup>
 import isMobile from 'ismobilejs'
 import type { Component } from 'vue'
-import { computed, toRef } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
@@ -21,7 +21,6 @@ import { canUploadFromThisDevice } from '@/utils/uploadAccess'
 
 import FormRow from '@/components/ui/form/FormRow.vue'
 import PreferenceToggleRow from '@/components/profile-preferences/PreferenceToggleRow.vue'
-import TranscodingPreferenceRow from '@/components/profile-preferences/TranscodingPreferenceRow.vue'
 import CrossfadePreferenceRow from '@/components/profile-preferences/CrossfadePreferenceRow.vue'
 
 export interface PreferenceRow {
@@ -38,7 +37,6 @@ const { currentUserCan } = usePolicies()
 const canUpload = canUploadFromThisDevice()
 
 const isGuest = computed(() => currentUser.value.role === 'guest')
-const showTranscodingOption = toRef(commonStore.state, 'supports_transcoding')
 
 const formatMediaTypeList = (types: string[], separatorKey: string) => {
   const translated = types.map(type => t(`preferences.mediaType.${type}`))
@@ -109,8 +107,6 @@ const rows = computed(() =>
       ? [toggleRow('show_now_playing_notification', t('preferences.showNowPlayingNotification'), 'notify')]
       : []),
     ...(!onMobile ? [toggleRow('confirm_before_closing', t('preferences.confirmClosing'), 'confirm_closing')] : []),
-    ...(showTranscodingOption.value ? [{ id: 'transcoding', component: TranscodingPreferenceRow }] : []),
-    toggleRow('stream_lossless_when_supported', t('preferences.streamLossless')),
     toggleRow('show_album_art_overlay', t('preferences.showAlbumArtOverlay')),
     ...(isPlus.value
       ? [

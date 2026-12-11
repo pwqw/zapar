@@ -32,16 +32,12 @@ describe('preferencesForm', () => {
     screen.getByTestId('extension-row')
   })
 
-  it('has "Transcode on mobile" option if supported', () => {
+  it('hides the transcoding and lossless options', () => {
     commonStore.state.supports_transcoding = true
-    h.render(Component)
-    screen.getByTestId('transcode_on_mobile')
-  })
+    const { container } = h.render(Component)
 
-  it('does not have "Transcode on mobile" option if not supported', () => {
-    commonStore.state.supports_transcoding = false
-    h.render(Component)
     expect(screen.queryByTestId('transcode_on_mobile')).toBeNull()
+    expect(container.querySelector('[name="stream_lossless_when_supported"]')).toBeNull()
   })
 
   it('shows crossfade controls', () => {
