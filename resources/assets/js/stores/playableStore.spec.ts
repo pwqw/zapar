@@ -226,7 +226,7 @@ describe('playableStore', () => {
     const song = h.factory('song').make()
     const fetchMock = h.mock(signedUrlService, 'fetch').mockResolvedValue('http://test/play/signed')
     h.mock(HTMLMediaElement.prototype, 'canPlayType').mockImplementation((type: string) =>
-      ['audio/flac', 'audio/wav'].includes(type) ? 'maybe' : '',
+      ['audio/flac', 'audio/wav'].includes(type) ? 'probably' : '',
     )
 
     await playableStore.resolveSourceUrl(song)

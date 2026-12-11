@@ -31,8 +31,9 @@ export const getNativelyPlayableLosslessFormats = () => {
   formatProbe ??= document.createElement('audio')
   const probe = formatProbe
 
+  // "maybe" means the browser has to try, which is how Chrome on Android ends up with a FLAC it can't decode.
   return Object.entries(losslessFormatMimeTypes)
-    .filter(([, mimeType]) => probe.canPlayType(mimeType) !== '')
+    .filter(([, mimeType]) => probe.canPlayType(mimeType) === 'probably')
     .map(([format]) => format)
 }
 
