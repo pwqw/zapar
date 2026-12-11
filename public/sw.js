@@ -1,18 +1,7 @@
-//#region resources/assets/js/service-worker.ts
-var AUDIO_CACHE_NAME = "koel-audio-v1";
+// resources/assets/js/service-worker.ts
 var STATIC_CACHE_NAME = "koel-static-v2";
 var IMAGE_CACHE_NAME = "koel-images-v1";
 var MAX_CACHED_IMAGES = 500;
-/**
-* Normalize a play URL to a stable cache key by stripping the query (auth and lossless format params).
-* e.g. "https://example.com/play/abc123?t=token" -> "https://example.com/play/abc123"
-*      "https://example.com/play/abc123/1?expires=1&user=u&signature=s" -> "https://example.com/play/abc123/1"
-*/
-var normalizeCacheKey = (url) => {
-	const u = new URL(url);
-	u.search = "";
-	return u.toString();
-};
 /**
 * Check if a request URL is a play (audio streaming) URL.
 */
@@ -38,52 +27,12 @@ var isStaticAsset = (url) => {
 };
 self.addEventListener("fetch", (event) => {
 	const { request } = event;
-	if (isPlayUrl(request.url)) {
-		event.respondWith(handlePlayRequest(request));
-		return;
-	}
+	if (isPlayUrl(request.url)) return;
 	if (isStaticAsset(request.url)) {
 		event.respondWith(handleStaticAsset(request));
 		return;
 	}
 });
-/**
-* For audio play requests: serve from cache if available, otherwise fetch from network.
-* Audio is cached under a normalized key (without auth token).
-* Supports HTTP Range requests for seeking in cached audio.
-*/
-var handlePlayRequest = async (request) => {
-	const cache = await caches.open(AUDIO_CACHE_NAME);
-	const cacheKey = normalizeCacheKey(request.url);
-	const cached = await cache.match(cacheKey);
-	if (cached) return handleRangeRequest(request, cached);
-	return fetch(request);
-};
-/**
-* Handle Range requests for cached audio to enable seeking.
-* The browser sends Range headers when the user seeks in the audio player.
-*/
-var handleRangeRequest = async (request, cached) => {
-	const rangeHeader = request.headers.get("Range");
-	if (!rangeHeader) return cached;
-	const blob = await cached.blob();
-	const totalSize = blob.size;
-	const match = rangeHeader.match(/bytes=(\d+)-(\d*)/);
-	if (!match) return cached;
-	const start = Number(match[1]);
-	const end = match[2] ? Number(match[2]) : totalSize - 1;
-	const sliced = blob.slice(start, end + 1);
-	return new Response(sliced, {
-		status: 206,
-		statusText: "Partial Content",
-		headers: {
-			"Content-Type": cached.headers.get("Content-Type") || "audio/mpeg",
-			"Content-Length": String(sliced.size),
-			"Content-Range": `bytes ${start}-${end}/${totalSize}`,
-			"Accept-Ranges": "bytes"
-		}
-	});
-};
 /**
 * Static assets: network-first for JS (to pick up new deploys), cache-first for images/fonts.
 */
@@ -123,103 +72,9 @@ var handleOtherStaticAsset = async (request) => {
 	});
 	return response;
 };
-self.addEventListener("message", (event) => {
-	const data = event.data;
-	switch (data.type) {
-		case "CACHE_AUDIO":
-			event.waitUntil(cacheAudio(data, event.source));
-			break;
-		case "DELETE_AUDIO_CACHE":
-			event.waitUntil(deleteAudioCache(data, event.source));
-			break;
-		case "GET_CACHE_STATUS": event.waitUntil(getCacheStatus(data, event.source));
-	}
-});
-var cacheAudio = async (data, client) => {
-	const { songId, sourceUrl } = data;
-	const cacheKey = normalizeCacheKey(sourceUrl);
-	const cache = await caches.open(AUDIO_CACHE_NAME);
-	if (await cache.match(cacheKey)) {
-		client.postMessage({
-			type: "CACHE_AUDIO_COMPLETE",
-			songId
-		});
-		return;
-	}
-	try {
-		const response = await fetch(sourceUrl);
-		if (!response.ok) throw new Error(`HTTP ${response.status}`);
-		const contentLength = Number(response.headers.get("Content-Length") || 0);
-		const reader = response.body?.getReader();
-		if (!reader) throw new Error("ReadableStream not supported");
-		const chunks = [];
-		let received = 0;
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			chunks.push(value);
-			received += value.length;
-			if (contentLength > 0) client.postMessage({
-				type: "CACHE_AUDIO_PROGRESS",
-				songId,
-				progress: received / contentLength,
-				received,
-				total: contentLength
-			});
-		}
-		const blob = new Blob(chunks, { type: response.headers.get("Content-Type") || "audio/mpeg" });
-		const cachedResponse = new Response(blob, {
-			status: response.status,
-			statusText: response.statusText,
-			headers: {
-				"Content-Type": response.headers.get("Content-Type") || "audio/mpeg",
-				"Content-Length": String(blob.size)
-			}
-		});
-		await cache.put(cacheKey, cachedResponse);
-		client.postMessage({
-			type: "CACHE_AUDIO_COMPLETE",
-			songId
-		});
-	} catch (error) {
-		client.postMessage({
-			type: "CACHE_AUDIO_ERROR",
-			songId,
-			error: error instanceof Error ? error.message : "Unknown error"
-		});
-	}
-};
-var deleteAudioCache = async (data, client) => {
-	const { songId, sourceUrl } = data;
-	const cacheKey = normalizeCacheKey(sourceUrl);
-	const deleted = await (await caches.open(AUDIO_CACHE_NAME)).delete(cacheKey);
-	client.postMessage({
-		type: "DELETE_AUDIO_CACHE_COMPLETE",
-		songId,
-		deleted
-	});
-};
-var getCacheStatus = async (data, client) => {
-	const cache = await caches.open(AUDIO_CACHE_NAME);
-	const statuses = {};
-	for (const url of data.sourceUrls) {
-		const cacheKey = normalizeCacheKey(url);
-		const match = await cache.match(cacheKey);
-		statuses[url] = Boolean(match);
-	}
-	client.postMessage({
-		type: "CACHE_STATUS",
-		statuses
-	});
-};
 self.addEventListener("install", () => {
 	self.skipWaiting();
 });
 self.addEventListener("activate", (event) => {
-	event.waitUntil(caches.keys().then((names) => Promise.all(names.filter((name) => ![
-		AUDIO_CACHE_NAME,
-		STATIC_CACHE_NAME,
-		IMAGE_CACHE_NAME
-	].includes(name)).map((name) => caches.delete(name)))).then(() => self.clients.claim()));
+	event.waitUntil(caches.keys().then((names) => Promise.all(names.filter((name) => ![STATIC_CACHE_NAME, IMAGE_CACHE_NAME].includes(name)).map((name) => caches.delete(name)))).then(() => self.clients.claim()));
 });
-//#endregion
