@@ -27,6 +27,21 @@ const loadFetchListener = async () => {
   return fetchListener
 }
 
+const loadActivateListener = async () => {
+  let activateListener: (event: Partial<ExtendableEvent>) => void = () => {}
+
+  vi.spyOn(self, 'addEventListener').mockImplementation((type: string, listener: any) => {
+    if (type === 'activate') {
+      activateListener = listener
+    }
+  })
+
+  vi.resetModules()
+  await import('./service-worker')
+
+  return activateListener
+}
+
 const fetchThroughWorker = async (fetchListener: (event: Partial<FetchEvent>) => void, url: string) => {
   let responsePromise: Promise<Response> | undefined
 
@@ -85,45 +100,55 @@ describe('service worker', () => {
     expect(staticCache.put).not.toHaveBeenCalled()
   })
 
-  it('serves cached audio for a signed play URL with lossless formats', async () => {
-    const audioCache = createFakeCache(['https://koel.test/play/song-id?lossless%5B0%5D=flac&lossless%5B1%5D=wav'])
+  it.each(['https://koel.test/play/song-id?t=token', 'https://koel.test/play/song-id/1?expires=1&signature=sig'])(
+    'leaves %s to the network without caching it',
+    async url => {
+      const openCache = vi.fn()
+      const networkFetch = vi.fn()
+
+      vi.stubGlobal('caches', { open: openCache })
+      vi.stubGlobal('fetch', networkFetch)
+
+      const fetchListener = await loadFetchListener()
+      let respondedWith: Promise<Response> | undefined
+
+      fetchListener({
+        request: new Request(url),
+        respondWith: (response: Promise<Response>) => void (respondedWith = response),
+      })
+
+      expect(respondedWith).toBeUndefined()
+      expect(openCache).not.toHaveBeenCalled()
+      expect(networkFetch).not.toHaveBeenCalled()
+    },
+  )
+
+  it('drops the retired audio caches on activate', async () => {
+    const cachesDelete = vi.fn(async () => true)
 
     vi.stubGlobal('caches', {
-      open: vi.fn(async () => audioCache),
+      keys: vi.fn(async () => [
+        'koel-audio-v1',
+        'koel-audio-v2',
+        'koel-static-v2',
+        'koel-images-v1',
+        'workbox-precache',
+      ]),
+      delete: cachesDelete,
     })
-    vi.stubGlobal('fetch', vi.fn())
+    vi.stubGlobal('clients', { claim: vi.fn(async () => {}) })
 
-    const fetchListener = await loadFetchListener()
-    await fetchThroughWorker(
-      fetchListener,
-      'https://koel.test/play/song-id?lossless%5B0%5D=flac&lossless%5B1%5D=wav&user=user-id&expires=1&signature=sig',
-    )
+    const activateListener = await loadActivateListener()
+    let activation: Promise<unknown> | undefined
 
-    expect(audioCache.match).toHaveBeenCalledWith(
-      'https://koel.test/play/song-id?lossless%5B0%5D=flac&lossless%5B1%5D=wav',
-    )
-    expect(fetch).not.toHaveBeenCalled()
-  })
+    activateListener({ waitUntil: promise => void (activation = promise) })
+    await activation
 
-  it('never shares a cache entry between stream variants', async () => {
-    const audioCache = createFakeCache([])
-
-    vi.stubGlobal('caches', {
-      open: vi.fn(async () => audioCache),
-    })
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('audio')),
-    )
-
-    const fetchListener = await loadFetchListener()
-    await fetchThroughWorker(fetchListener, 'https://koel.test/play/1?lossless%5B%5D=flac&t=x')
-    await fetchThroughWorker(fetchListener, 'https://koel.test/play/1?transcode=1&t=x')
-
-    expect(audioCache.match.mock.calls.map(([key]) => key)).toEqual([
-      'https://koel.test/play/1?lossless%5B%5D=flac',
-      'https://koel.test/play/1?transcode=1',
-    ])
+    expect(cachesDelete).toHaveBeenCalledWith('koel-audio-v1')
+    expect(cachesDelete).toHaveBeenCalledWith('koel-audio-v2')
+    expect(cachesDelete).toHaveBeenCalledWith('workbox-precache')
+    expect(cachesDelete).not.toHaveBeenCalledWith('koel-static-v2')
+    expect(cachesDelete).not.toHaveBeenCalledWith('koel-images-v1')
   })
 
   it('does not evict fonts or stylesheets', async () => {
