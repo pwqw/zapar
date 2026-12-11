@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\NativelyPlayableLosslessFormat;
 use App\Http\Requests\SongPlayRequest;
 use App\Models\User;
 use App\Repositories\SongRepository;
@@ -18,7 +17,7 @@ class PlayController extends Controller
 
     /**
      * @param User $user
-     * @param ?bool $transcode Whether to **force** transcoding (on mobile devices).
+     * @param ?bool $transcode Still accepted from legacy URLs and ignored: the stored file is always served as is.
      */
     public function __invoke(Authenticatable $user, SongPlayRequest $request, string $songId, ?bool $transcode = null)
     {
@@ -30,15 +29,9 @@ class PlayController extends Controller
 
         $this->authorize('access', $song);
 
-        $transcodeBitRate = $transcode
-            ? (int) filter_var($user->preferences->transcodeQuality, FILTER_SANITIZE_NUMBER_INT)
-            : null;
-
         return (new Streamer(song: $song, config: RequestedStreamingConfig::make(
-            transcode: (bool) $transcode,
-            bitRate: $transcodeBitRate,
             startTime: (float) $request->time,
-            clientLosslessFormats: $request->enums('lossless', NativelyPlayableLosslessFormat::class),
+            streamOriginal: true,
         )))->stream();
     }
 }

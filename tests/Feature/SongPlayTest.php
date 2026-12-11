@@ -8,7 +8,6 @@ use App\Services\Auth\TokenManager;
 use App\Services\Streamer\Adapters\LocalStreamerAdapter;
 use App\Services\Streamer\Adapters\TranscodingStreamerAdapter;
 use App\Values\CompositeToken;
-use App\Values\RequestedStreamingConfig;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -197,7 +196,7 @@ class SongPlayTest extends TestCase
     }
 
     #[Test]
-    public function transcodeAFlacWhenTheClientDeclaresNoLosslessSupport(): void
+    public function serveTheStoredFlacEvenWhenTheClientDeclaresNoLosslessSupport(): void
     {
         config(['koel.streaming.transcode_flac' => true]);
         $user = create_user();
@@ -210,54 +209,46 @@ class SongPlayTest extends TestCase
             'mime_type' => 'audio/flac',
         ]);
 
-        $this->mock(LocalStreamerAdapter::class)->expects('stream')->never();
-        $this
-            ->mock(TranscodingStreamerAdapter::class)
-            ->expects('stream')
-            ->once()
-            ->andReturn(new StreamedFileResponse($path));
+        $this->mock(TranscodingStreamerAdapter::class)->expects('stream')->never();
+        $this->mock(LocalStreamerAdapter::class)->expects('stream')->once()->andReturn(new StreamedFileResponse($path));
 
-        $this->get("play/{$song->id}?t=$token->audioToken")->assertOk();
+        $this
+            ->get("play/{$song->id}?t=$token->audioToken")
+            ->assertOk()
+            ->assertHeader('content-type', 'audio/flac')
+            ->assertHeader('accept-ranges', 'bytes');
 
         config(['koel.streaming.transcode_flac' => false]);
     }
 
     #[Test]
-    public function forceTranscoding(): void
+    public function serveTheStoredFileEvenWhenTheUrlAsksForTranscoding(): void
     {
         $user = create_user();
 
         /** @var CompositeToken $token */
         $token = app(TokenManager::class)->createCompositeToken($user);
-        $song = Song::factory()->createOne(['path' => '/var/songs/blank.mp3']);
+        $path = test_path('songs/blank.mp3');
+        $song = Song::factory()->createOne(['path' => $path]);
 
-        $this
-            ->mock(TranscodingStreamerAdapter::class)
-            ->expects('stream')
-            ->andReturn(new StreamedFileResponse(test_path('songs/blank.mp3')));
+        $this->mock(TranscodingStreamerAdapter::class)->expects('stream')->never();
+        $this->mock(LocalStreamerAdapter::class)->expects('stream')->once()->andReturn(new StreamedFileResponse($path));
 
-        $this->get("play/{$song->id}/1?t=$token->audioToken")->assertOk();
+        $this->get("play/{$song->id}/1?t=$token->audioToken")->assertOk()->assertHeader('content-type', 'audio/mpeg');
     }
 
     #[Test]
-    public function forceTranscodingWithABitRateInTheUrl(): void
+    public function serveTheStoredFileEvenWhenTheUrlCarriesABitRate(): void
     {
         $user = create_user(['preferences' => ['transcode_quality' => 256]]);
 
         /** @var CompositeToken $token */
         $token = app(TokenManager::class)->createCompositeToken($user);
-        $song = Song::factory()->createOne(['path' => '/var/songs/blank.mp3']);
+        $path = test_path('songs/blank.mp3');
+        $song = Song::factory()->createOne(['path' => $path]);
 
-        $this
-            ->mock(TranscodingStreamerAdapter::class)
-            ->expects('stream')
-            ->withArgs(
-                static fn (Song $streamedSong, RequestedStreamingConfig $config): bool => (
-                    $streamedSong->is($song)
-                    && $config->bitRate === 256
-                ),
-            )
-            ->andReturn(new StreamedFileResponse(test_path('songs/blank.mp3')));
+        $this->mock(TranscodingStreamerAdapter::class)->expects('stream')->never();
+        $this->mock(LocalStreamerAdapter::class)->expects('stream')->once()->andReturn(new StreamedFileResponse($path));
 
         $this->get("play/{$song->id}/1/128?t=$token->audioToken")->assertOk();
     }
