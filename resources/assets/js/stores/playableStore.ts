@@ -1,4 +1,3 @@
-import isMobile from 'ismobilejs'
 import { chunk, differenceBy, orderBy, unionBy, uniqBy } from 'lodash-es'
 import { nextTick, Reactive, reactive } from 'vue'
 import { arrayify, flattenParams, moveItemsInList, use } from '@/utils/helpers'
@@ -10,14 +9,12 @@ import { cache } from '@/services/cache'
 import { http } from '@/services/http'
 import { signedUrlService } from '@/services/signedUrlService'
 import { useVault } from '@/composables/useVault'
-import { preferenceStore } from '@/stores/preferenceStore'
 import { commonStore } from '@/stores/commonStore'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { overviewStore } from '@/stores/overviewStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { clientUrl } from '@/utils/clientUrl'
-import { getNativelyPlayableLosslessFormats } from '@/utils/supports'
 
 const BULK_FETCH_BATCH_SIZE = 5
 
@@ -58,25 +55,9 @@ export interface SongUpdateResult {
 export type SongListPaginateParams = PaginateParams<PlayableListSortField>
 export type SongListCursorPaginateParams = CursorPaginateParams<PlayableListSortField>
 
-const shouldTranscode = () => isMobile.any && preferenceStore.transcode_on_mobile
-
 const hasOfflineCopy = async (unsignedUrl: string) => 'caches' in window && Boolean(await caches.match(unsignedUrl))
 
-const getPlayUrlEndpoint = (playable: Playable) => {
-  const endpoint = `songs/${playable.id}/play-url`
-
-  if (shouldTranscode()) {
-    return `${endpoint}?transcode=1`
-  }
-
-  if (!preferenceStore.stream_lossless_when_supported) {
-    return endpoint
-  }
-
-  const params = new URLSearchParams(getNativelyPlayableLosslessFormats().map(format => ['lossless[]', format]))
-
-  return params.size ? `${endpoint}?${params}` : endpoint
-}
+const getPlayUrlEndpoint = (playable: Playable) => `songs/${playable.id}/play-url`
 
 /**
  * Episodes play from the provider's own enclosure. No signed URL and no relay: the browser
@@ -269,11 +250,7 @@ export const playableStore = {
     return result
   },
 
-  getUnsignedSourceUrl: (playable: Playable) => {
-    return shouldTranscode()
-      ? `${commonStore.state.cdn_url}play/${playable.id}/1`
-      : `${commonStore.state.cdn_url}play/${playable.id}`
-  },
+  getUnsignedSourceUrl: (playable: Playable) => `${commonStore.state.cdn_url}play/${playable.id}`,
 
   async resolveSourceUrl(playable: Playable) {
     if (isEpisode(playable)) {

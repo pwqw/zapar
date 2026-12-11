@@ -1,6 +1,5 @@
 import { reactive } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
-import isMobile from 'ismobilejs'
 import { createHarness } from '@/__tests__/TestHarness'
 import { signedUrlService } from '@/services/signedUrlService'
 import { cache } from '@/services/cache'
@@ -11,15 +10,11 @@ import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
 import { overviewStore } from '@/stores/overviewStore'
-import { preferenceStore } from '@/stores/preferenceStore'
 import { playlistStore } from '@/stores/playlistStore'
 
 describe('playableStore', () => {
   const h = createHarness({
     afterEach: () => {
-      isMobile.any = false
-      preferenceStore.temporary.transcode_on_mobile = false
-      preferenceStore.temporary.stream_lossless_when_supported = true
       playlistStore.state.playlists = []
     },
   })
@@ -178,25 +173,14 @@ describe('playableStore', () => {
     const song = h.factory('song').make()
 
     expect(playableStore.getUnsignedSourceUrl(song)).toBe(`http://test/play/${song.id}`)
-
-    isMobile.any = true
-    preferenceStore.temporary.transcode_on_mobile = true
-    expect(playableStore.getUnsignedSourceUrl(song)).toBe(`http://test/play/${song.id}/1`)
   })
 
   it('resolves a signed source URL', async () => {
     const song = h.factory('song').make()
     const fetchMock = h.mock(signedUrlService, 'fetch').mockResolvedValue('http://test/play/signed')
 
-    isMobile.any = false
-
     expect(await playableStore.resolveSourceUrl(song)).toBe('http://test/play/signed')
     expect(fetchMock).toHaveBeenCalledWith(`songs/${song.id}/play-url`)
-
-    isMobile.any = true
-    preferenceStore.temporary.transcode_on_mobile = true
-    await playableStore.resolveSourceUrl(song)
-    expect(fetchMock).toHaveBeenLastCalledWith(`songs/${song.id}/play-url?transcode=1`)
   })
 
   it('plays an episode from the provider enclosure without signing a URL', async () => {
@@ -222,29 +206,12 @@ describe('playableStore', () => {
     expect(await playableStore.resolveSourceUrl(episode)).toBe('https://tracker.example.net/episodes/42.mp3')
   })
 
-  it('asks for the lossless codecs this browser can play', async () => {
-    const song = h.factory('song').make()
-    const fetchMock = h.mock(signedUrlService, 'fetch').mockResolvedValue('http://test/play/signed')
-    h.mock(HTMLMediaElement.prototype, 'canPlayType').mockImplementation((type: string) =>
-      ['audio/flac', 'audio/wav'].includes(type) ? 'probably' : '',
-    )
-
-    await playableStore.resolveSourceUrl(song)
-    expect(fetchMock).toHaveBeenLastCalledWith(`songs/${song.id}/play-url?lossless%5B%5D=flac&lossless%5B%5D=wav`)
-
-    preferenceStore.temporary.stream_lossless_when_supported = false
-    await playableStore.resolveSourceUrl(song)
-    expect(fetchMock).toHaveBeenLastCalledWith(`songs/${song.id}/play-url`)
-  })
-
   it('falls back to the unsigned source URL of an offline copy when signing fails', async () => {
     commonStore.state.cdn_url = 'http://test/'
     const song = h.factory('song').make()
     h.mock(signedUrlService, 'fetch').mockRejectedValue(new Error('offline'))
     const matchMock = vi.fn().mockResolvedValue(new Response('audio'))
     vi.stubGlobal('caches', { match: matchMock })
-
-    isMobile.any = false
 
     expect(await playableStore.resolveSourceUrl(song)).toBe(`http://test/play/${song.id}`)
     expect(matchMock).toHaveBeenCalledWith(`http://test/play/${song.id}`)
